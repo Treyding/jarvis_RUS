@@ -59,7 +59,7 @@ class BridgeUI:
             data: 事件数据，任意可 JSON 序列化的对象。
         """
         msg = json.dumps({"event": event, "data": data}, ensure_ascii=False)
-        self._queue.put(msg)  # 线程安全
+        self._queue.put(msg)  # потокобезопасно
 
         # 转发关键事件到电脑终端 UI（RichCLI），实现手机和电脑同屏
         if self._desktop_ui is not None:
@@ -73,7 +73,7 @@ class BridgeUI:
                 elif event == "error":
                     self._desktop_ui.error(data)
                 elif event == "ask_user":
-                    self._desktop_ui.info(f"[手机端询问] {data}")
+                    self._desktop_ui.info(f"[Запрос с телефона] {data}")
             except Exception:
                 # 电脑终端 UI 可能处于输入状态，转发失败不阻塞手机端
                 pass
@@ -111,7 +111,7 @@ class BridgeUI:
                 if fn is not None:
                     fn("phone", text)
                 else:
-                    self._desktop_ui.info(f"[手机] {text}")
+                    self._desktop_ui.info(f"[Телефон] {text}")
             except Exception:
                 pass
         # 手机端也显示自己发的消息（from=phone 用于前端去重）
@@ -189,7 +189,7 @@ class BridgeUI:
 
         @author aceFelix
         """
-        self._queue.put(None)  # 线程安全
+        self._queue.put(None)  # потокобезопасно
         if self._desktop_ui is not None:
             try:
                 done = getattr(self._desktop_ui, "assistant_done", None)

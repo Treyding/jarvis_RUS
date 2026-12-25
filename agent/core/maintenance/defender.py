@@ -43,7 +43,7 @@ SCANS_DIR = Path.home() / ".jarvis" / "maintenance" / "scans"
 #: ``Get-MpThreatDetection`` 的 ThreatStatusID → 人话
 #: 依据 Microsoft Defender 的 MP_THREAT_STATUS 枚举
 THREAT_STATUS = {
-    0: "未知",
+    0: "неизвестно",
     1: "已检测",
     2: "已清除",
     3: "已隔离",

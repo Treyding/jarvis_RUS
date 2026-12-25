@@ -333,7 +333,7 @@ async def _fetch_page_browser(url: str, timeout_s: float) -> tuple[str, int]:
     playwright 相关依赖，也避免与 browser 模块形成导入环。
 
     Args:
-        url: 目标 URL。
+        url: цель URL。
         timeout_s: 导航超时秒数。
 
     Returns:
@@ -594,7 +594,7 @@ class CrawlTool(Tool):
         extract_defs = [dict(item) for item in (args.get("extract") or []) if isinstance(item, dict)]
 
         if ctx.ui:
-            ctx.ui.info(f"爬取中: {start}（≤{max_pages} 页 / 深度 {max_depth}）")
+【нужно】             ctx.ui.info(f"Идёт обход: {start}（≤{max_pages} страниц / глубина {max_depth}）")
 
         base_host = (urlsplit(start).hostname or "").lower()
         frontier: deque[tuple[str, str | None, int]] = deque([(start, None, 0)])

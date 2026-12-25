@@ -14,8 +14,8 @@ UI_THEME_APPLY = "ui_theme"
 UI_SPECS: tuple[ConfigSpec, ...] = (
     ConfigSpec(
         "ui_theme", "ui", "theme", "ui_theme", "enum",
-        "终端主题",
-        "切换启动反应炉与终端配色；当前会话即时生效，启动动画下次启动生效",
+        "Тема терминала",
+        "Переключить цвета стартового реактора и терминала; в текущей сессии действует сразу, стартовая анимация — со следующего запуска",
         apply_mode=UI_THEME_APPLY,
         choices=("jarvis", "neon"),
         default="jarvis",

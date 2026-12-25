@@ -20,7 +20,7 @@ from typing import Any
 def pick_from_list(
     items: list[tuple[str, str, str]],
     *,
-    title: str = "选择",
+    title: str = "выбрать",
     current: str = "",
     space_tags: set[str] | None = None,
 ) -> str | None:
@@ -121,7 +121,7 @@ def pick_from_list(
             lines.append((style, f"{prefix} {label:<24}"))
             lines.append(("dim #888888", f"  {desc}"))
             if is_current:
-                lines.append(("italic #5bc8ff", "  当前"))
+                lines.append(("italic #5bc8ff", "  текущий"))
             lines.append(("", "\n"))
 
         lines.append(("", "\n"))
@@ -188,7 +188,7 @@ def _scroll_offset(offset: int, start: int, end: int, *, height: int, total: int
 def pick_from_grouped_list(
     groups: list[tuple[str, list[tuple[str, str, str]]]],
     *,
-    title: str = "选择",
+    title: str = "выбрать",
     current: str = "",
     space_tags: set[str] | None = None,
 ) -> str | None:
@@ -413,7 +413,7 @@ def input_text(
     """在终端内弹出内联文本输入框。
 
     Args:
-        title: 提示文字
+        title: подсказкатекст
         placeholder: 占位文字（灰色显示，未输入时）
         default: 默认值（Enter 直接确认时返回）
         password: 密码模式（输入字符显示为 *）

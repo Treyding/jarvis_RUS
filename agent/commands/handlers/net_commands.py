@@ -48,7 +48,7 @@ def handle_net(ctx: "CommandContext", stripped: str) -> bool:
     """
     ui = ctx.ui
     # 出口只报一次，用必然要访问的地址做样本
-    ui.info(f"出口：{net.describe_egress('https://www.baidu.com')}")
+    ui.info(f"исходящий трафик:{net.describe_egress('https://www.baidu.com')}")
 
     engine_items = list(_PROBE_URLS.items())
     site_urls = [f"https://{host}" for host, _desc in _SITES]
@@ -61,14 +61,14 @@ def handle_net(ctx: "CommandContext", stripped: str) -> bool:
             pool.submit(net.probe, url, timeout=_TIMEOUT) for url in site_urls
         ]
 
-        ui.info("引擎可达性（按此顺序选引擎；不可达的 5 分钟内自动跳过）")
+【нужно】         ui.info("доступность движков（выбор движка в этом порядке；недоступные 5 минут автоматически пропускаются）")
         for (name, _url), fut in zip(engine_items, engine_futures):
             ok, ms = fut.result()
             mark = "✓" if ok else "✗"
             detail = f"{ms:.0f}ms" if ok else "不可达"
             ui.info(f"  {mark} {name}：{detail}")
 
-        ui.info("站点可达性")
+        ui.info("доступность сайта")
         for (host, desc), fut in zip(_SITES, site_futures):
             ok, ms = fut.result()
             mark = "✓" if ok else "✗"

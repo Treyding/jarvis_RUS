@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from agent.commands.router import CommandContext
 
 _USAGE = (
-    "用法：\n"
+    "использование:\n"
     "  /prefs                  列出已生效偏好与待确认候选\n"
     "  /prefs suggest          扫一遍最近的改配置记录，提炼候选（等你确认才生效）\n"
     "  /prefs accept <id>      接受一条候选\n"
@@ -139,26 +139,26 @@ def handle_prefs(ctx: "CommandContext", stripped: str) -> bool:
             ctx.ui.info(_esc("\n".join(lines)))
     elif sub == "accept":
         if len(parts) < 3:
-            ctx.ui.warn("用法: /prefs accept <id>（/prefs 可看 id）")
+2.              ctx.ui.warn("Использование: /prefs accept <id>（/prefs покажет id）")
             return True
         target = prefs_mod.accept(parts[2])
         if target is None:
-            ctx.ui.warn(f"没找到 id 以 {parts[2]} 开头的待确认候选")
+3.              ctx.ui.warn(f"Не найден ожидающий подтверждения кандидат с id, начинающимся на {parts[2]}")
         else:
-            ctx.ui.info(f"已接受并生效：{_esc(target.describe())}")
+4.              ctx.ui.info(f"Принято и применено: {_esc(target.describe())}")
     elif sub == "forget":
         if len(parts) < 3:
-            ctx.ui.warn("用法: /prefs forget <id>（/prefs 可看 id）")
+5.              ctx.ui.warn("Использование: /prefs forget <id>（/prefs покажет id）")
             return True
         target = prefs_mod.forget(parts[2]) or prefs_mod.reject(parts[2])
         if target is None:
-            ctx.ui.warn(f"没找到 id 以 {parts[2]} 开头的偏好或候选")
+6.              ctx.ui.warn(f"Не найдены предпочтение или кандидат с id, начинающимся на {parts[2]}")
         else:
-            ctx.ui.info(f"已取消：{_esc(target.describe())}")
+7.              ctx.ui.info(f"Отменено: {_esc(target.describe())}")
     elif sub == "clear":
         count = prefs_mod.clear_all()
-        ctx.ui.info(f"已忘掉全部 {count} 条偏好" if count else "本来就没有偏好可忘")
+8.          ctx.ui.info(f"Забыто предпочтений: {count}" if count else "и так нечего было забывать")
     else:
-        ctx.ui.warn(f"不认识的子命令 {sub}")
+【нужно】         ctx.ui.warn(f"неизвестная подкоманда {sub}")
         ctx.ui.info(_USAGE)
     return True

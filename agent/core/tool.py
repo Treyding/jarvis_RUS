@@ -149,7 +149,7 @@ class Tool(abc.ABC):
 class PermissionMatcher:
     """权限规则匹配器。
 
-    用法: matcher.matches(pattern) -> bool
+    использование:: matcher.matches(pattern) -> bool
     pattern 形如 "Bash(git *)" / "Read(src/**)" / "Write(~/.ssh/*)"
     """
 
@@ -189,7 +189,7 @@ class ToolRegistry:
     """工具注册中心。管理工具的注册、查找、去重。
 
     对应原项目 tools.ts 的 getTools/assembleToolPool。这里简化为：
-    - register(tool) 注册
+    - register(tool) зарегистрировано
     - get(name) 按名查找（含别名）
     - all() 返回全部
     """
@@ -260,6 +260,7 @@ def _build_default_registry_impl() -> ToolRegistry:
     from agent.tools.pref_tool import PreferenceTool
     from agent.tools.memory.memory_update import MemoryUpdateTool
     from agent.tools.memory.recall_profile import RecallProfileTool
+    from agent.tools.bridge.deepseek_tool import AskDeepSeekTool
     from agent.tools.location import LocationTool
     from agent.tools.extensions.dev_server_tool import DevServerTool
     from agent.tools.extensions.email_box import EmailBoxTool
@@ -289,6 +290,7 @@ def _build_default_registry_impl() -> ToolRegistry:
     registry.register(MemoryUpdateTool())
     # 画像按需检索（P5）：只在注入段没覆盖时按 query 捞取；deferred 不占每轮 schema
     registry.register(RecallProfileTool())
+    registry.register(AskDeepSeekTool())
     registry.register(AskUserTool())
     registry.register(WebFetchTool())
     registry.register(WebSearchTool())
@@ -330,7 +332,7 @@ def register_dynamic_tools(
     在 build_default_registry 之后调用，用于注入运行时发现的工具。
 
     Args:
-        registry: ToolRegistry 实例。
+        registry: ToolRegistry экземпляр。
         mcp_client: 已连接的 MCPClient 实例（None 则跳过 MCP 工具）。
         workdir: 当前工作目录，用于加载项目级 harness。
     """

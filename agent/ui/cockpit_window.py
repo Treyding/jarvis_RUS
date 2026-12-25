@@ -766,7 +766,7 @@ class _Hud:
             self._text(PAD + 12, top + 18, "● 待命", fill=DIM, font=("Microsoft YaHei UI", 10, "bold"))
             self._text(PAD + 12, top + 38, "等待第一次工具调用", fill=DIM, font=FONT_SMALL)
         else:
-            self._text(PAD + 12, top + 18, "● 等待下一步", fill=DIM, font=("Microsoft YaHei UI", 10, "bold"))
+            self._text(PAD + 12, top + 18, "● ожиданиедалее", fill=DIM, font=("Microsoft YaHei UI", 10, "bold"))
             self._text(PAD + 12, top + 38, f"已完成 {state.display_steps()} 步", fill=DIM, font=FONT_SMALL)
 
     def _draw_steps(self, state: CockpitState) -> None:

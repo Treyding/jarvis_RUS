@@ -99,7 +99,7 @@ def discover_harnesses(
                 harness = parse_skill_md(skill_path)
                 # 跳过被禁用的 harness
                 if harness.id in disabled_ids:
-                    logger.debug("跳过被禁用的 harness: %s", harness.id)
+                    logger.debug("пропуск отключённого harness: %s", harness.id)
                     continue
                 harness.dir_path = subdir
                 # 项目级 harness 覆盖用户级同名 harness
@@ -108,7 +108,7 @@ def discover_harnesses(
                 results.append(harness)
                 seen_ids.add(harness.id)
             except Exception as e:
-                logger.warning("解析 harness 失败 %s: %s", skill_path, e)
+                logger.warning("ошибка разбора harness %s: %s", skill_path, e)
     return results
 
 
@@ -146,18 +146,18 @@ def parse_skill_md(path: Path) -> Harness:
     text = path.read_text(encoding="utf-8")
     match = _FRONTMATTER_RE.match(text)
     if not match:
-        raise ValueError("SKILL.md 缺少 frontmatter（--- ... ---）")
+        raise ValueError("SKILL.md не содержит frontmatter（--- ... ---）")
 
     front_text = match.group(1)
     try:
         meta: dict[str, Any] = yaml.safe_load(front_text) or {}
     except Exception as e:
-        raise ValueError(f"frontmatter YAML 解析失败: {e}") from e
+        raise ValueError(f"ошибка разбора frontmatter YAML: {e}") from e
 
     required = ("id", "name", "description", "command")
     missing = [k for k in required if not meta.get(k)]
     if missing:
-        raise ValueError(f"frontmatter 缺少必要字段: {missing}")
+        raise ValueError(f"в frontmatter отсутствуют обязательные поля: {missing}")
 
     args: list[HarnessArg] = []
     for raw in meta.get("args", []):

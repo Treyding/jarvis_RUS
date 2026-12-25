@@ -50,9 +50,9 @@ def _is_missing_signal(text: str) -> bool:
 def _run_isolated(code: str, *, timeout_s: float) -> tuple[int, str, str]:
     """在**当前解释器**的子进程里跑一段脚本。
 
-    只认 `sys.executable`：用别的 python 跑，验的就不是用户手上这个环境（版本、
-    内核 revision 都跟着解释器走）。返回 (returncode, stdout, stderr)，超时用
-    returncode=-1 表示，由调用方判成 PROBE_FAILED 而不是缺件。
+    Принимается только `sys.executable`：при запуске другим python проверяется не это окружение пользователя（версия、
+    revision ядра тоже идёт за интерпретатором）。Возвращает (returncode, stdout, stderr)，для таймаута
+    returncode=-1 означает，вызывающая сторона квалифицирует как PROBE_FAILED，а не отсутствие компонента。
     """
     try:
         proc = subprocess.run(
@@ -101,30 +101,30 @@ def smoke_browser_launch(timeout_s: float = SMOKE_TIMEOUT_S) -> RequirementStatu
     这一条直接回答"交付自查能不能亲眼看过"：静态档只能证明内核目录存在，而本次
     事故要防的是下一层——目录在、内容不完整，或包与内核版本漂移。
     """
-    label = "浏览器内核冒烟（真启动一次）"
+    label = "дымовой тест ядра браузера（реальный запуск один раз）"
     rc, out, err = _run_isolated(_BROWSER_LAUNCH_CODE, timeout_s=timeout_s)
     tail = (err.strip() or out.strip())[-400:]
 
     if rc == 0 and "SMOKE_OK" in out:
         return RequirementStatus(
             kind="smoke", label=label, state=ReqState.OK,
-            evidence="headless 启动并打开 about:blank 成功",
+            evidence="headless запуск и открытие about:blank успешно",
         )
     if rc == -1:
         return RequirementStatus(
             kind="smoke", label=label, state=ReqState.PROBE_FAILED,
-            evidence=tail or f"探针超时（>{timeout_s:.0f}s）",
+            evidence=tail or f"таймаут пробы（>{timeout_s:.0f}s）",
         )
     if _is_missing_signal(err + "\n" + out):
         return RequirementStatus(
             kind="smoke", label=label, state=ReqState.MISSING,
-            evidence=f"启动时报缺件：{tail}",
+            evidence=f"при запуске сообщено об отсутствии компонента：{tail}",
             fix_hint=f'& "{sys.executable}" -m playwright install chromium --only-shell',
         )
     # 认不出来的失败：不判缺件。让能力变"结论不可信"，而不是编一个安装建议。
     return RequirementStatus(
         kind="smoke", label=label, state=ReqState.PROBE_FAILED,
-        evidence=f"启动失败（exit={rc}，非缺件特征）：{tail}",
+        evidence=f"ошибка запуска（exit={rc}，не признак отсутствия компонента）：{tail}",
     )
 
 
@@ -141,8 +141,8 @@ print("SMOKE_OK", w, h)
 def smoke_screen_capture(timeout_s: float = 30.0) -> RequirementStatus:
     """真截一帧屏，确认拿得到像素而不是只装得上库。
 
-    远程会话、无桌面、锁屏都会让这里失败——那些情况判 `PROBE_FAILED`：能力表
-    说"看不清"比说"没装 pyautogui"诚实，用户也不会照着去重装一个本来就在的包。
+    Удалённая сессия、без рабочего стола、блокировка экрана приводят к сбою здесь——такие случаи оцениваются как `PROBE_FAILED`：таблица возможностей
+    сказать "не видно" честнее，чем сказать "не установлен pyautogui"，и пользователь не пойдёт переустанавливать пакет，который уже есть。
     """
     label = "屏幕截图冒烟（真截一帧）"
     rc, out, err = _run_isolated(_SCREEN_GRAB_CODE, timeout_s=timeout_s)
@@ -175,8 +175,8 @@ SMOKE_PROBES: dict[str, Callable[..., RequirementStatus]] = {
 def run_smoke_for(meta: CapabilityMeta) -> list[RequirementStatus]:
     """跑某个能力声明的冒烟探针（没声明就返回空表）。
 
-    调用方是 `probe.deep_check`，它负责两件本层管不了的事：静态档已判缺件时
-    直接跳过（没必要花 90s 往一个注定失败的浏览器上撞），以及把结果合并进报告。
+    Вызывающий — `probe.deep_check`，он отвечает за две вещи вне контроля этого слоя：когда статический уровень уже определил отсутствие компонента
+    сразу пропустить（нет смысла тратить 90s на заведомо провальный браузер），а также объединить результат в отчёт。
     """
     if not meta.smoke_probe:
         return []
@@ -200,10 +200,10 @@ def describe_smoke(name: str) -> str:
     """给报告用的一行说明：这个能力有没有冒烟探针、实现在不在。"""
     meta: CapabilityMeta | None = get_meta(name)
     if meta is None or not meta.smoke_probe:
-        return "无冒烟探针"
+        return "нет дымовой пробы"
     return (
-        f"冒烟探针 {meta.smoke_probe}"
-        f"（{'已实现' if meta.smoke_probe in SMOKE_PROBES else '未实现'}）"
+        f"дымовая проба {meta.smoke_probe}"
+        f"（{'реализовано' if meta.smoke_probe in SMOKE_PROBES else 'не реализовано'}）"
     )
 
 

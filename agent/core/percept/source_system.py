@@ -153,7 +153,7 @@ class SystemSource:
                         disk_trend_days=self._thresholds["disk_trend_days"],
                         work_break_interval=self._thresholds["work_break_interval"],
                     ),
-                    on_alert=lambda _a: None,   # 不用回调：本源自己拉快照
+                    on_alert=lambda _a: None,   # без колбэка: источник сам тянет снимок
                 )
         if not bool(getattr(self._monitor, "available", False)):
             if not self.unavailable:

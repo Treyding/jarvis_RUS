@@ -340,9 +340,9 @@ class WaitForTool(Tool):
                 if box is not None:
                     center = pyautogui.center(box)
                     return ToolResult.ok(
-                        f"找到目标，中心坐标: ({int(center.x)},{int(center.y)})，"
-                        f"匹配区域: ({box.left},{box.top},{box.width},{box.height})，"
-                        f"尝试次数: {attempts}"
+                        f"цель найдена, центр: ({int(center.x)},{int(center.y)})，"
+                        f"зона совпадения: ({box.left},{box.top},{box.width},{box.height})，"
+                        f"попыток: {attempts}"
                     )
             except TypeError:
                 # 旧版 pyautogui 不支持 confidence，回退到普通匹配
@@ -351,8 +351,8 @@ class WaitForTool(Tool):
                     if box is not None:
                         center = pyautogui.center(box)
                         return ToolResult.ok(
-                            f"找到目标（未使用 confidence），中心坐标: "
-                            f"({int(center.x)},{int(center.y)})，尝试次数: {attempts}"
+                            f"цель найдена (без confidence), центр: "
+                            f"({int(center.x)},{int(center.y)})，попыток: {attempts}"
                         )
                 except Exception as e:
                     return ToolResult.error(f"模板匹配失败: {type(e).__name__}: {e}")
@@ -408,7 +408,7 @@ class WaitForTool(Tool):
                 diff_count = sum(mask.getdata())
                 if diff_count >= threshold_pixels:
                     return ToolResult.ok(
-                        f"监控区域画面发生变化，差异像素 {diff_count} >= {threshold_pixels}"
+                        f"изменение в зоне наблюдения, отличий пикселей {diff_count} >= {threshold_pixels}"
                     )
 
         scope = f"区域 {region}" if region else "全屏"

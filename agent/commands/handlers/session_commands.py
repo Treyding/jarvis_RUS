@@ -49,7 +49,7 @@ async def handle_load(ctx: "CommandContext", stripped: str) -> bool:
         else:
             matches = [s for s in sessions if s.name.lower().startswith(want)]
             if not matches:
-                ctx.ui.warn(f"无匹配会话: {want}（用 /sessions 查看保存列表）")
+9.                  ctx.ui.warn(f"Нет подходящей сессии: {want}（используйте /sessions для просмотра сохранённого списка）")
             elif len(matches) == 1:
                 info = _load_by_name(ctx.ui, ctx.settings, matches[0].name, ctx.messages)
                 if info:
@@ -65,7 +65,7 @@ async def handle_load(ctx: "CommandContext", stripped: str) -> bool:
                     if info:
                         ctx.last_load_info = info
     else:
-        ctx.ui.warn("用法: /load <会话名前缀>（用 /sessions 查看并选择会话）")
+10.          ctx.ui.warn("Использование: /load <префикс имени сессии>（используйте /sessions для просмотра и выбора сессии）")
     return True
 
 
@@ -86,20 +86,20 @@ def _show_memory_file(ui, settings) -> None:
     from agent.core.memory.store import get_memory_files, load_long_term_memory
 
     files = get_memory_files(settings.workdir)
-    ui.info("长期记忆文件:")
+    ui.info("Файлы долгосрочной памяти:")
     for label, path in files.items():
         exists = "✓" if path and path.exists() else "✗"
         ui.info(f"  [{label}] {exists} {path}")
 
     mem = load_long_term_memory(settings.workdir)
     if mem:
-        ui.info("当前加载的记忆内容:")
+        ui.info("Текущее загруженное содержимое памяти:")
         if ui._console:
             ui._console.print(mem)
         else:
             print(mem)
     else:
-        ui.info("（暂无长期记忆。可手动创建上述文件写入需要记住的信息。）")
+        ui.info("(Долгосрочной памяти пока нет. Можно вручную создать указанные файлы и записать туда информацию, которую нужно запомнить.)")
 
 
 def _format_last_refine(state) -> str:
@@ -115,20 +115,20 @@ def _format_last_refine(state) -> str:
         return ""
     when = time.strftime("%m-%d %H:%M", time.localtime(ts))
     if not report:
-        return f"上次提炼 {when}：暂无新事实入库"
+        return f"Последнее извлечение {when}: новых фактов не добавлено"
     labels = (
         ("extracted", "抽取"),
         ("added", "新增"),
-        ("updated", "更新"),
-        ("deleted", "删除"),
+        ("updated", "обновлено"),
+        ("deleted", "удалить"),
         ("merged", "合并"),
-        ("noop", "跳过"),
-        ("rejected", "拒绝"),
+        ("noop", "пропустить"),
+        ("rejected", "отказ"),
         ("memory_md_skip", "长期重复跳过"),
         ("conflict", "疑冲突"),
     )
     parts = [f"{name} {int(report.get(key, 0))}" for key, name in labels if report.get(key)]
-    return f"上次提炼 {when}：{' / '.join(parts)}"
+    return f"Последнее извлечение {when}: {' / '.join(parts)}"
 
 
 def _show_persona(ui, settings, *, rebuild: bool = False) -> None:
@@ -136,10 +136,10 @@ def _show_persona(ui, settings, *, rebuild: bool = False) -> None:
     from agent.core.memory import profile_persona
 
     if not getattr(settings, "profile_enabled", False):
-        ui.warn("画像记忆未开启（settings.toml [memory] profile_enabled）")
+11.          ui.warn("Память профиля не включена（settings.toml [memory] profile_enabled）")
         return
     if not getattr(settings, "profile_persona_enabled", True):
-        ui.warn("人设卡未启用（settings.toml [memory] profile_persona_enabled）")
+12.          ui.warn("Карточка персонажа не включена（settings.toml [memory] profile_persona_enabled）")
         return
     if rebuild:
         profile_persona.maybe_rebuild_async(settings, force=True, wait_seconds=20.0)
@@ -152,7 +152,7 @@ def _show_persona(ui, settings, *, rebuild: bool = False) -> None:
 
     persona = profile_persona.load_persona()
     if persona is None:
-        ui.info("人设卡未构建（需要有效画像条目；构建失败会保留旧卡，可稍后重试）")
+13.          ui.info("Карточка персонажа не построена（нужны действительные записи профиля；при сбое построения старая карточка сохранится，можно повторить позже）")
         return
     when = (
         time.strftime("%m-%d %H:%M", time.localtime(persona.built_at))
@@ -197,10 +197,10 @@ def _show_profile(ui, settings, session_name: str = "") -> None:
     dormant = sum(1 for w, _ in weighted if w < DORMANT_WEIGHT_FLOOR)
     limit = getattr(settings, "profile_inject_token_limit", 300)
     mode = getattr(settings, "profile_inject_token_budget_mode", "pseudo") or "pseudo"
-    extra = f"，其中休眠 {dormant} 条" if dormant else ""
+    extra = f", из них {dormant} спящих" if dormant else ""
     ui.info(
-        f"画像记忆（{len(entries)} 条{extra}，按权重排序；"
-        f"注入限额 {limit} token，口径 {mode}）:"
+        f"Память профиля ({len(entries)} записей{extra}, отсортировано по весу;"
+        f"Лимит внедрения {limit} token, режим {mode}):"
     )
     if telemetry:
         ui.info(f"  {telemetry}")
@@ -212,28 +212,28 @@ def _show_profile(ui, settings, session_name: str = "") -> None:
         if ps["exists"]:
             when = time.strftime("%m-%d %H:%M", time.localtime(ps["built_at"])) if ps["built_at"] else "-"
             ui.info(
-                f"  人设卡：{ps['token_count']} tokens · {ps['source_count']} 条来源 · "
-                f"构建于 {when}（/memory persona 查看）"
+                f"  Карточка личности: {ps['token_count']} tokens · {ps['source_count']} источников · "
+                f"Построено {when} (см. /memory persona)"
             )
         else:
-            ui.info("  人设卡：未构建（退出时自动构建，或 /memory persona rebuild）")
+            ui.info("  Карточка личности: не создана (будет создана автоматически при выходе или через /memory persona rebuild)")
     except Exception:
         pass
     for weight, e in weighted:
         label = CATEGORY_LABELS.get(e.category, e.category)
         src = e.source_session or "-"
         # 提及次数 > 0 时才展示：这是“被反复确认”的事实，比单纯置信度更能说明分量
-        seen = f" | 提及 {e.ref_count} 次" if e.ref_count else ""
+        seen = f" | упоминаний: {e.ref_count}" if e.ref_count else ""
         # 权重 = 置信度 × 新鲜度；低于阈值标“休眠”（不注入但仍在库里）
         state = " | 休眠" if weight < DORMANT_WEIGHT_FLOOR else ""
         ui.info(
             f"  [{e.id}] {label} | {e.content}\n"
-            f"      置信度 {e.confidence:.2f} | 权重 {weight:.2f}{state} | 来源 {src}{seen}"
+            f"      Уверенность {e.confidence:.2f} | Вес {weight:.2f}{state} | Источник {src}{seen}"
         )
     # P2b：被新事实取代的旧条目不再展示，但告诉用户它们还在（历史可追）
     history_n = len(store.entries(include_invalidated=True)) - len(entries)
     if history_n:
-        ui.info(f"  （另有 {history_n} 条已被新事实取代，保留为历史）")
+        ui.info(f"  (Ещё {history_n} записей были заменены новыми фактами и сохранены как история)")
 
 
 def _rebuild_system_prompt(ctx) -> None:
@@ -271,17 +271,17 @@ async def _sync_profile_to_kg(ctx, confirm: bool) -> None:
     server = getattr(ctx.settings, "profile_bridge_server", "acefelix-knowledge")
     config = load_mcp_config()
     if server not in config:
-        ctx.ui.warn(f"~/.jarvis/mcp.json 未配置 MCP server [{server}]，无法同步")
+14.          ctx.ui.warn(f"~/.jarvis/mcp.json: MCP server [{server}] не настроен，синхронизация невозможна")
         return
 
     # 临时连接目标 server（命令低频显式触发，不复用启动时长驻连接，避免线程/循环归属问题）
     client = MCPClient()
     if not client.available:
-        ctx.ui.warn("mcp SDK 未安装（pip install mcp）")
+15.          ctx.ui.warn("mcp SDK не установлен（pip install mcp）")
         return
     conn = await client.connect(server, config[server])
     if conn is None:
-        ctx.ui.warn(f"连接图谱 MCP server [{server}] 失败，请确认后端依赖已安装")
+16.          ctx.ui.warn(f"Не удалось подключиться к MCP server графа [{server}]，проверьте установку зависимостей бэкенда")
         return
 
     try:
@@ -290,13 +290,13 @@ async def _sync_profile_to_kg(ctx, confirm: bool) -> None:
         await client.disconnect_all()
 
     if not outcome["ok"]:
-        ctx.ui.warn(f"同步失败: {outcome['error']}")
+17.          ctx.ui.warn(f"Синхронизация не удалась: {outcome['error']}")
         return
 
     result = outcome["result"]
     # 门禁拦截（密度/价值预判）：直接展示原因，无写入也无预览
     if "rejected" in str(result.get("gate", "")):
-        ctx.ui.info(f"图谱抽取管线拒绝本次同步: {result['gate']}")
+18.          ctx.ui.info(f"Конвейер извлечения графа отклонил эту синхронизацию: {result['gate']}")
         return
 
     created_e = result.get("created_entities", [])
@@ -330,10 +330,10 @@ async def _sync_profile_to_kg(ctx, confirm: bool) -> None:
             f"  跳过重复实体 {len(dup_e)} 个、重复关系 {len(dup_r)} 条"
         )
         if pending:
-            ctx.ui.info(f"  待人工确认 {len(pending)} 个（类型不在白名单，不会写入）")
+19.              ctx.ui.info(f"  Ожидают ручного подтверждения: {len(pending)}（тип не в белом списке，не будет записан）")
         if skipped_r:
-            ctx.ui.info(f"  跳过无效关系 {len(skipped_r)} 条（类型不在白名单/端点不存在）")
-        ctx.ui.info("确认写入请输入: /memory sync yes")
+20.              ctx.ui.info(f"  Пропущено недействительных связей: {len(skipped_r)}（тип не в белом списке/конечная точка не существует）")
+21.          ctx.ui.info("Для подтверждения записи введите: /memory sync yes")
         return
 
     # 确认写入模式：展示实际写入结果（图谱为唯一事实源，写入前管线已自动备份）
@@ -342,12 +342,12 @@ async def _sync_profile_to_kg(ctx, confirm: bool) -> None:
         f"（跳过重复实体 {len(dup_e)} 个、重复关系 {len(dup_r)} 条）"
     )
     if created_e:
-        ctx.ui.info(f"  实体: {_fmt_entities(created_e)}")
+22.          ctx.ui.info(f"  Сущности: {_fmt_entities(created_e)}")
     if created_r:
-        ctx.ui.info(f"  关系: {_fmt_relations(created_r)}")
+23.          ctx.ui.info(f"  Связи: {_fmt_relations(created_r)}")
     if pending:
-        ctx.ui.info(f"  另有 {len(pending)} 个待人工确认（类型不在白名单），可在图谱 Web 端处理")
-    ctx.ui.info("图谱已自动备份，如需回滚可在 Web 端操作；新画像下次启动时自动注入 system prompt")
+24.          ctx.ui.info(f"  Ещё {len(pending)} ожидают ручного подтверждения（тип не в белом списке），можно обработать в веб-интерфейсе графа")
+25.      ctx.ui.info("Граф автоматически сохранён в резервную копию，для отката можно выполнить операцию в веб-интерфейсе；новый профиль автоматически внедрится в system prompt при следующем запуске")
 
 
 async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
@@ -400,7 +400,7 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
                 "默认不注入对话。"
             )
             return True
-        ctx.ui.info(f"最近 {len(events)} 条事件（未过期，默认不注入）:")
+26.          ctx.ui.info(f"Последние {len(events)} событий（не истекли，по умолчанию не внедряются）:")
         for ev in events:
             when = time.strftime("%m-%d %H:%M", time.localtime(ev.ts))
             expire = (
@@ -413,10 +413,10 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
 
     if action == "refine":
         if not getattr(ctx.settings, "profile_enabled", False):
-            ctx.ui.warn("画像记忆未开启（settings.toml [memory] profile_enabled）")
+27.              ctx.ui.warn("Память профиля не включена（settings.toml [memory] profile_enabled）")
             return True
         if len(ctx.messages) < 2:
-            ctx.ui.warn("当前会话消息太少，先和贾维斯聊聊再提炼")
+28.              ctx.ui.warn("В текущей сессии слишком мало сообщений，сначала поговорите с Джарвисом，потом извлекайте")
             return True
         from agent.core.memory.profile_refiner import maybe_refine_async
 
@@ -426,9 +426,9 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
         sid = str(getattr(ctx, "session_name", "") or "manual-refine")
         started = maybe_refine_async(list(ctx.messages), sid, ctx.settings, force=True)
         if started:
-            ctx.ui.info("已开始后台提炼新增消息（只喂增量，不会重跑历史）")
+29.              ctx.ui.info("Запущено фоновое извлечение новых сообщений（подаётся только прирост，история не перезапускается）")
         else:
-            ctx.ui.info("没有需要提炼的新消息（或已有提炼在进行中）")
+30.              ctx.ui.info("Нет новых сообщений для извлечения（или извлечение уже выполняется）")
         return True
 
     if action == "sync":
@@ -437,7 +437,7 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
 
     if action == "add":
         if not rest:
-            ctx.ui.warn("用法: /memory add <要记住的内容>（如 /memory add 习惯用 GLM 写代码）")
+31.              ctx.ui.warn("Использование: /memory add <что запомнить>（например /memory add привычка писать код на GLM）")
             return True
         from agent.core.memory.profile_store import ProfileEntry
 
@@ -446,25 +446,25 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
         kept, merged = ProfileStore().merge_or_add(entry)
         _rebuild_system_prompt(ctx)
         if merged:
-            ctx.ui.info(f"已并入相似记忆: [{kept.id}] {kept.content}（未新增重复条目）")
+32.              ctx.ui.info(f"Объединено с похожей памятью: [{kept.id}] {kept.content}（дублирующая запись не добавлена）")
         else:
-            ctx.ui.info(f"已记住: {rest}（[{kept.id}]）当前会话即生效")
+33.              ctx.ui.info(f"Запомнено: {rest}（[{kept.id}]）действует уже в текущей сессии")
         return True
 
     if action == "del":
         if not rest:
-            ctx.ui.warn("用法: /memory del <id>（id 用 /memory 查看）")
+34.              ctx.ui.warn("Использование: /memory del <id>（id посмотреть через /memory）")
             return True
         if ProfileStore().delete(rest):
             _rebuild_system_prompt(ctx)
-            ctx.ui.info(f"已删除画像条目 {rest}")
+35.              ctx.ui.info(f"Удалена запись профиля {rest}")
         else:
-            ctx.ui.warn(f"未找到条目: {rest}（id 用 /memory 查看）")
+36.              ctx.ui.warn(f"Запись не найдена: {rest}（id посмотреть через /memory）")
         return True
 
     if action == "clear":
         if rest.lower() != "yes":
-            ctx.ui.warn("清空全部画像不可恢复。确认请输入: /memory clear yes")
+37.              ctx.ui.warn("Очистка всего профиля необратима。Для подтверждения введите: /memory clear yes")
             return True
         from agent.core.memory import profile_events, profile_persona
 
@@ -474,13 +474,13 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
         persona_dropped = profile_persona.discard()
         events_removed = profile_events.clear_events()
         _rebuild_system_prompt(ctx)
-        ctx.ui.info(f"已清空画像记忆（{n} 条）")
+38.          ctx.ui.info(f"Память профиля очищена（{n} записей）")
         if persona_dropped:
-            ctx.ui.info("已丢弃常驻人设卡（下次提炼后会重新生成）")
+39.              ctx.ui.info("Постоянная карточка персонажа сброшена（после следующего извлечения будет создана заново）")
         else:
-            ctx.ui.warn("人设卡未丢弃（可能正在重建），请稍后重试 /memory clear yes")
+40.              ctx.ui.warn("Карточка персонажа не сброшена（возможно，сейчас перестраивается），повторите /memory clear yes позже")
         if events_removed:
-            ctx.ui.info(f"已清空事件轨（{events_removed} 条临时事项）")
+41.              ctx.ui.info(f"Лента событий очищена（{events_removed} временных пунктов）")
         return True
 
     if action == "dedup":
@@ -488,18 +488,18 @@ async def handle_memory(ctx: "CommandContext", stripped: str) -> bool:
         store = ProfileStore()
         groups = store.duplicate_group_report()
         if not groups:
-            ctx.ui.info("画像记忆没有可归并的深重复条目，无需整理。")
+42.              ctx.ui.info("В памяти профиля нет глубоких дубликатов для объединения，упорядочивание не требуется。")
             return True
         total = sum(len(g) - 1 for g in groups)
         if rest.lower() != "yes":
-            ctx.ui.info(f"发现 {len(groups)} 组深重复记忆，可归并 {total} 条：")
+43.              ctx.ui.info(f"Найдено {len(groups)} групп глубоких дубликатов памяти，можно объединить {total} записей：")
             for g in groups:
                 ctx.ui.info("  「" + g[0].content + "」 × " + str(len(g)))
-            ctx.ui.info("确认整理请输入: /memory dedup yes（manual 手动条目优先保留）")
+44.              ctx.ui.info("Для подтверждения упорядочивания введите: /memory dedup yes（ручные записи manual сохраняются в приоритете）")
             return True
         n = store.dedup_all()
         _rebuild_system_prompt(ctx)
-        ctx.ui.info(f"已归并 {n} 条重复记忆（{len(groups)} 组），画像库更清爽了。")
+45.          ctx.ui.info(f"Объединено {n} дублирующихся записей памяти（{len(groups)} групп），хранилище профиля стало чище。")
         return True
 
     ctx.ui.warn(

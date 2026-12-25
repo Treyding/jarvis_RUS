@@ -40,7 +40,7 @@ from agent.ui.themes import DEFAULT_THEME, CliTheme, get_theme
 # 作者：aceFelix
 
 # 命令提示行：必须单行展示。加入 /theme 后仍由 _banner_content_width 动态定宽。
-_HELP_HINT = "/help 命令 · /theme 主题 · /voice 语音 · /talk 实时聊天 · /exit 退出"
+_HELP_HINT = "/help команды · /theme темы · /voice голос · /talk живой чат · /exit выход"
 _BANNER_MIN_CONTENT_WIDTH = 40
 _BANNER_WIDTH_SLACK = 4
 _BANNER_MAX_PAD = 20
@@ -69,10 +69,10 @@ def _compose(canvas: BrailleCanvas, _geo: ReactorGeo,
 
     if phase == "boot":
         dots = "." * (int(elapsed * 5) % 4)
-        parts.append(Align.center(Text(f"系统启动中{dots}", style=theme.primary_dim)))
+        parts.append(Align.center(Text(f"Система запускается{dots}", style=theme.primary_dim)))
     elif phase == "showcase":
         parts.append(Align.center(
-            Text("系统就绪", style=f"{theme.primary_bright} {theme.primary}")
+            Text("Система готова", style=f"{theme.primary_bright} {theme.primary}")
         ))
     return Group(*parts)
 
@@ -339,7 +339,7 @@ def _static_reactor_frame(geo: ReactorGeo, info: tuple[str, str, str],
     draw_reactor(canvas, geo, elapsed=2.0, power=1.0, theme=theme)
     title = Text("J.A.R.V.I.S", style=f"bold {theme.primary}")
     subtitle = Text("Just A Rather Very Intelligent System", style=theme.dim)
-    ready = Text("系统就绪", style=theme.primary_bright)
+    ready = Text("Система готова", style=theme.primary_bright)
     return Group(
         Align.center(canvas.render(theme)),
         Align.center(title),

@@ -401,7 +401,7 @@ class MailSource:
     def _event(self, env: dict[str, str]) -> PerceptEvent:
         """来件事件：命中白名单的先验更高（用户明确说过这个人重要）。"""
         sender = env.get("from") or "未知发件人"
-        subject = env.get("subject") or "（无主题）"
+        subject = env.get("subject") or "（неттема）"
         hint = 0.75 if self._watch else 0.5
         return PerceptEvent(
             source=SOURCE_MAIL,

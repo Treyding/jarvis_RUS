@@ -21,11 +21,11 @@ if TYPE_CHECKING:
     from agent.commands.router import CommandContext
 
 _USAGE = (
-    "用法：\n"
-    "  /theme                 查看当前与可用主题\n"
-    "  /theme <name>          切换并保存（jarvis / neon）\n"
-    "  /theme preview <name>  只预览，不保存\n"
-    "  /theme reset           恢复默认 jarvis"
+    "Использование:\n"
+    "  /theme                 текущий и доступные темы\n"
+    "  /theme <name>          переключить и сохранить (jarvis / neon)\n"
+    "  /theme preview <name>  только предпросмотр, не сохранять\n"
+    "  /theme reset           вернуть по умолчанию jarvis"
 )
 
 
@@ -37,13 +37,13 @@ def _current(ctx: CommandContext) -> str:
 def _show(ctx: CommandContext) -> None:
     """显示当前主题与全部可选主题。"""
     current = _current(ctx)
-    lines = [f"当前终端主题：{current}"]
+    lines = [f"Текущая тема терминала: {current}"]
     for name in theme_choices():
         theme = THEMES[name]
-        marker = "  ← 当前" if name == current else ""
+        marker = "  ← текущая" if name == current else ""
         lines.append(f"  {name:<7} {theme.label} — {theme.description}{marker}")
     lines.append("")
-    lines.append("切换：/theme neon    预览：/theme preview neon    恢复：/theme reset")
+    lines.append("Переключить: /theme neon    предпросмотр: /theme preview neon    сброс: /theme reset")
     ctx.ui.info("\n".join(lines))
 
 
@@ -53,7 +53,7 @@ def _preview(ctx: CommandContext, name: str) -> None:
 
     theme = THEMES.get(name)
     if theme is None:
-        ctx.ui.warn(f"没有主题 {name}；可选：{', '.join(theme_choices())}")
+        ctx.ui.warn(f"Нет темы {name}; доступно: {', '.join(theme_choices())}")
         return
     console = getattr(ctx.ui, "_console", None)
     if console is not None:
@@ -65,18 +65,18 @@ def _preview(ctx: CommandContext, name: str) -> None:
 def _set(ctx: CommandContext, name: str) -> None:
     """校验、落盘并通过一次性 hook 立即切换当前 CLI。"""
     if name not in THEMES:
-        ctx.ui.warn(f"没有主题 {name}；可选：{', '.join(theme_choices())}")
+        ctx.ui.warn(f"Нет темы {name}; доступно: {', '.join(theme_choices())}")
         return
     settings = getattr(ctx, "settings", None)
     if settings is None:
-        ctx.ui.warn("当前上下文没有配置实例，无法保存主题")
+        ctx.ui.warn("В текущем контексте нет экземпляра конфигурации, не могу сохранить тему")
         return
 
     # apply hook 只在 apply_config_patch 有实际变更时执行；即使值没变，
     # 后面也会再调用一次 set_theme，保证当前 Console 与配置一致。
     def _apply_current() -> tuple[bool, str]:
         ctx.ui.set_theme(name)
-        return True, "当前终端已切换；启动动画下次启动生效"
+        return True, "Терминал переключён; стартовая анимация применится при следующем запуске"
 
     register_apply_hook(UI_THEME_APPLY, _apply_current)
     try:
@@ -85,7 +85,7 @@ def _set(ctx: CommandContext, name: str) -> None:
             {"ui_theme": name},
             workdir=str(getattr(settings, "workdir", "") or ""),
             permission_mode=str(getattr(settings, "permission_mode", "default") or "default"),
-            reason="用户通过 /theme 切换终端主题",
+            reason="Пользователь переключил тему терминала через /theme",
             entry=ENTRY_TERMINAL,
         )
     finally:
@@ -95,7 +95,7 @@ def _set(ctx: CommandContext, name: str) -> None:
         return
     ctx.ui.set_theme(name)
     ctx.ui.info(outcome.text)
-    ctx.ui.info("启动动画将在下次启动时使用新主题。")
+    ctx.ui.info("Стартовая анимация при следующем запуске возьмёт новую тему.")
 
 
 def handle_theme(ctx: CommandContext, stripped: str) -> bool:

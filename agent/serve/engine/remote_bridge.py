@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 class _StatusUI:
     """微信桥接状态输出适配器：把 info/warn/error 转成桌面事件。
 
-    WeChatBridge.login 会调用 ui.info/warn/error 播报扫码进度（终端是 RichCLI）。
+72. 【нужно】     WeChatBridge.login будет вызывать ui.info/warn/error для оповещения о прогрессе сканирования QR-кода（терминал — RichCLI）。
     桌面宿主下把这些降级为引擎 info/warn/error 事件，前端聊天区以系统提示呈现。
 
     @author aceFelix

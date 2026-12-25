@@ -592,11 +592,11 @@ def completion_line(state: "CockpitState", tail: str = "窗口保留") -> str:
 
     @author aceFelix
     """
-    line = f"共 {state.display_steps()} 步 · {fmt_elapsed(state.elapsed_ms())}"
+    line = f"Всего {state.display_steps()} шагов · {fmt_elapsed(state.elapsed_ms())}"
     split = state.split_ms()
     if split is not None:
         tool_ms, model_ms = split
-        line += f"（模型 {fmt_elapsed(model_ms)} · 工具 {fmt_elapsed(tool_ms)}）"
+        line += f"（модель {fmt_elapsed(model_ms)} · инструмент {fmt_elapsed(tool_ms)}）"
     return f"{line} · {tail}" if tail else line
 
 

@@ -95,7 +95,7 @@ class AgentActivity:
 class AgentActivityRegistry:
     """线程安全的活动台账。
 
-    用法::
+    Использование::
 
         reg = get_activity_registry()
         reg.start_agent("sub-explorer-1", "explorer-1", role="explorer")
@@ -218,8 +218,8 @@ class AgentActivityRegistry:
     def has_listener(self) -> bool:
         """是否有宿主在消费台账（桌面右栏）；无消费者时保留子代理原始 UI 输出。
 
-        终端 REPL 不注册监听器，子代理的进度仍应打在终端上；只有桌面 serve
-        需要把子代理事件收进右栏、避免污染主聊天。
+        Терминальный REPL не регистрирует слушатель, прогресс субагента всё равно должен выводиться в терминал; только десктопный serve
+        нужно собирать события субагентов в правую панель и не загрязнять основной чат.
         @author aceFelix
         """
         with self._lock:
@@ -228,8 +228,8 @@ class AgentActivityRegistry:
     def add_observer(self, observer: Callable[[list[dict[str, Any]]], None]) -> None:
         """注册只读观察者（终端子代理卡用）。
 
-        与 ``set_listener`` 不同：observer 不改变 ``has_listener``，因此不会
-        把子代理的原始输出从终端收走；observer 异常一律吞掉。
+        В отличие от ``set_listener``: observer не изменяет ``has_listener``, поэтому не
+        забирает исходный вывод субагента из терминала; исключения observer всегда проглатываются.
         @author aceFelix
         """
         with self._lock:
@@ -345,7 +345,7 @@ class AgentActivityUI:
             self._agent_id,
             status="running",
             current_tool=hint,
-            activity=f"调用 {tool_name}：{hint}" if hint else f"调用 {tool_name}",
+            activity=f"Вызов {tool_name}: {hint}" if hint else f"Вызов {tool_name}",
         )
 
     def tool_result(
@@ -360,7 +360,7 @@ class AgentActivityUI:
         get_activity_registry().update_agent(
             self._agent_id,
             current_tool="",
-            activity=f"{tool_name} 返回{'错误' if is_error else '结果'}",
+            activity=f"{tool_name} вернул {'ошибку' if is_error else 'результат'}",
             output=_clip(result or "", _OUTPUT_LIMIT),
         )
 
@@ -370,14 +370,14 @@ class AgentActivityUI:
         get_activity_registry().update_agent(
             self._agent_id,
             status="running",
-            activity="整理结论",
+            activity="Обобщение выводов",
             output=_clip(text or "", _OUTPUT_LIMIT),
         )
 
     def assistant_thinking(self, text: str) -> None:
         from .activity import get_activity_registry
 
-        get_activity_registry().update_agent(self._agent_id, status="thinking", activity="思考中")
+        get_activity_registry().update_agent(self._agent_id, status="thinking", activity="Думает")
 
     # ---- 其余接口转发给宿主 ----
 
@@ -431,7 +431,7 @@ class TeeActivityUI:
         self._think_buf += text or ""
         from .activity import get_activity_registry
 
-        get_activity_registry().update_agent(self._agent_id, status="thinking", activity="思考中")
+        get_activity_registry().update_agent(self._agent_id, status="thinking", activity="Думает")
 
     def flush(self) -> None:
         """把尚未输出的思考与正文一次性交给宿主 UI（轮次结束/工具边界调用）。"""
@@ -476,7 +476,7 @@ class TeeActivityUI:
             self._agent_id,
             status="running",
             current_tool=hint,
-            activity=f"调用 {tool_name}：{hint}" if hint else f"调用 {tool_name}",
+            activity=f"Вызов {tool_name}: {hint}" if hint else f"Вызов {tool_name}",
         )
 
     def tool_result(

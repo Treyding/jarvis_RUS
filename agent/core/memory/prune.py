@@ -33,14 +33,14 @@ def evict_old_images(messages: list) -> None:
                 continue
             if block.images:
                 if not found_latest:
-                    found_latest = True  # 最新一张保留
+                    found_latest = True  # последнее изображение сохраняется
                     continue
                 # 旧图 → 替换为文字
                 summary = (block.content or "截图").strip()[:80]
                 msg.content = [
                     ToolResultContent(
                         tool_use_id=block.tool_use_id,
-                        content=f"[截图已处理: {summary}]",
+                        content=f"[скриншот обработан: {summary}]",
                         is_error=block.is_error,
                     )
                     if isinstance(b, ToolResultContent) and b is block

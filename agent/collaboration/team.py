@@ -248,7 +248,7 @@ def team_task_dir(team_name: str) -> Path:
 class TeamManager:
     """团队生命周期管理器。
 
-    用法::
+    Использование::
 
         mgr = TeamManager()
         team = mgr.create("my-project", lead_session_id="abc123")
@@ -274,17 +274,17 @@ class TeamManager:
         """创建一个新团队。
 
         Args:
-            name: 团队名。
-            lead_session_id: leader 的会话 ID。
-            description: 团队描述。
-            cwd: 工作目录。
-            model: leader 的模型。
+            name: Имя команды.
+            lead_session_id: ID сессии leader.
+            description: Описание команды.
+            cwd: Рабочий каталог.
+            model: Модель leader.
 
         Returns:
-            创建的 TeamFile。
+            Созданный TeamFile.
 
         Raises:
-            RuntimeError: 当前已领导另一个团队。
+            RuntimeError: Уже руководишь другой командой.
         """
         if self._active_team is not None:
             raise RuntimeError(
@@ -376,8 +376,8 @@ class TeamManager:
         if active:
             names = ", ".join(m.name for m in active)
             raise RuntimeError(
-                f"团队 '{team_name}' 还有活跃成员 ({names})，不能删除。"
-                f"请先用 SendMessage shutdown_request 让队友关闭。"
+                f"В команде '{team_name}' ещё есть активные участники ({names}), поэтому её нельзя удалить."
+                f"Сначала используйте SendMessage shutdown_request, чтобы товарищи по команде завершили работу."
             )
 
         # 清理目录
@@ -411,7 +411,7 @@ class TeamManager:
         """向团队添加成员（含去重）。"""
         team = self.load(team_name)
         if team is None:
-            raise RuntimeError(f"团队不存在: {team_name}")
+            raise RuntimeError(f"Команда не существует: {team_name}")
 
         # 去重：同名覆盖
         existing = team.get_member(member.name)
@@ -476,8 +476,8 @@ class TeamManager:
     def is_teammate(self, agent_id: Optional[str] = None, name: Optional[str] = None) -> bool:
         """判断当前进程是否是某个团队的队友（非 leader）。
 
-        如果当前没有活跃团队，返回 False。
-        如果是 leader（或 agent_id 为空），返回 False。
+        Если сейчас нет активной команды, вернуть False.
+        Если это leader (или agent_id пуст), вернуть False.
         """
         if self._active_team is None:
             return False

@@ -26,7 +26,7 @@ class FileEditTool(Tool):
     input_schema: JSONSchema = {
         "type": "object",
         "properties": {
-            "file_path": {"type": "string", "description": "文件路径"},
+            "file_path": {"type": "string", "description": "файлпуть"},
             "old_string": {"type": "string", "description": "要被替换的原文（必须唯一）"},
             "new_string": {"type": "string", "description": "替换后的文本"},
         },
@@ -52,9 +52,9 @@ class FileEditTool(Tool):
             return ValidationResult.fail(f"文件不存在: {path}")
         old = args.get("old_string", "")
         if not old:
-            return ValidationResult.fail("old_string 不能为空")
+            return ValidationResult.fail("old_string не может быть пустым")
         if args.get("new_string") is None:
-            return ValidationResult.fail("new_string 不能为空")
+            return ValidationResult.fail("new_string не может быть пустым")
         return ValidationResult.pass_()
 
     def get_path(self, args: dict[str, Any]) -> str:
@@ -101,10 +101,10 @@ class FileEditTool(Tool):
         record_file_write(ctx, str(path))
 
         return ToolResult.ok(
-            data=f"已编辑 {path}\n替换 {len(old_string)} -> {len(new_string)} 字符"
+            data=f"Отредактировано {path}\nзамена {len(old_string)} -> {len(new_string)} символов"
         )
 
     def activity_description(self, args: dict[str, Any] | None = None) -> str | None:
         if args and args.get("file_path"):
-            return f"编辑 {args['file_path']}"
+            return f"редактировать {args['file_path']}"
         return None

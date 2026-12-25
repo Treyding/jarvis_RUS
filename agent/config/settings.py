@@ -404,7 +404,7 @@ class Settings(ResidentFields, ThemeFields):
     # 开关那一套）。以前的 ``monitor_enabled`` 字段没有任何代码读它，留着只会让
     # 人在 ``[monitor]`` 段关了半天而监控照跑，已于本次删除。
     monitor_cpu_threshold: float = 85.0    # CPU 使用率 %，超过告警
-    monitor_memory_threshold: float = 90.0 # 内存使用率 %
+    monitor_memory_threshold: float = 90.0 # использование памяти %
     monitor_disk_threshold: float = 10.0   # 磁盘剩余 %，低于告警
     # 采样间隔（秒）：感知源 SystemSource 真读它。默认 60 与
     # source_system.DEFAULT_INTERVAL_S 必须一致，否则“没配”的人的采样频率会
@@ -481,58 +481,58 @@ class Settings(ResidentFields, ThemeFields):
     notify_reminder_channels: list = field(
         default_factory=lambda: ["screen"]
     )
-    notify_quiet_email_to: str = ""        # 邮件通道收件人（留空 = 用 [email].default_recipient）
+    notify_quiet_email_to: str = ""        # получатель почтового канала (пусто = использовать [email].default_recipient)
 
     # W2 感知层（阶段 9，见 core/percept/）：统一事件总线 + 逐源采集。
     # 隐私口径已拍板（PLAN 第 8 节决策 2）：总开关与**逐源开关全部默认关**，
     # 未获同意时源的 collect() 一次都不会被调用；默认值一律偏保守（关/少/短）。
     # @author aceFelix
-    percept_enabled: bool = False          # 感知层总开关（关=不起线程、不采一个字节）
-    percept_dedup_window_s: int = 300      # 同一事件去重窗口（秒）
-    percept_min_salience: float = 0.0      # 总线地板分（0=不裁，重要度裁决交给 W1）
-    percept_history_max: int = 200         # 内存环形历史条数（留痕行数上限=此值×10）
-    percept_log_events: bool = True        # 事件本地留痕（false=完全不碰磁盘）
-    percept_auto_disable_after_errors: int = 3  # 源连败自动停用阈值（0=只隔离不罢工）
+    percept_enabled: bool = False          # общий переключатель слоя восприятия (выкл = не запускать поток, не собирать ни байта)
+    percept_dedup_window_s: int = 300      # окно дедупликации одного события (сек)
+    percept_min_salience: float = 0.0      # минимальный балл шины (0 = не отсекать, решение важности передано W1)
+    percept_history_max: int = 200         # число записей кольцевой истории в памяти (лимит строк журнала = это значение × 10)
+    percept_log_events: bool = True        # локальный журнал событий (false = не касаться диска вообще)
+    percept_auto_disable_after_errors: int = 3  # порог автоотключения источника после серии ошибок (0 = только изолировать, не отключать)
 
     # 前台窗口源——唯一有明显隐私属性的源，默认只留「进程名 + 标题前 40 字」
     percept_window_enabled: bool = False
-    percept_window_interval_s: int = 5     # 采样间隔（秒）
+    percept_window_interval_s: int = 5     # интервал выборки (сек)
     percept_window_title_max_chars: int = 40
-    percept_window_title_full_enabled: bool = False   # 显式开才保留完整标题
-    percept_window_exclude_apps: list = field(default_factory=list)  # 排除应用（子串、不分大小写）
-    percept_window_linger_minutes: int = 0  # >0 才发「在同一应用待太久」
+    percept_window_title_full_enabled: bool = False   # полный заголовок сохраняется только при явном включении
+    percept_window_exclude_apps: list = field(default_factory=list)  # исключаемые приложения (подстрока, без учёта регистра)
+    percept_window_linger_minutes: int = 0  # >0 только тогда отправлять «слишком долго в одном приложении»
 
     # 文件守望源——只订阅白名单目录（空列表=该源即使开了也不采）
     percept_file_enabled: bool = False
     percept_file_watch_dirs: list = field(default_factory=list)
     percept_file_interval_s: int = 30
-    percept_file_max_entries: int = 2000   # 单目录快照条目上限（超出截断并记 truncated）
-    percept_file_grow_threshold: int = 5   # 新增文件达此数才聚合提醒（避免一个个刷）
-    percept_file_ignore_suffixes: list = field(default_factory=list)  # 额外忽略后缀
-    percept_file_min_interval_s: int = 0   # 文件源同源投递最小间隔（0=不额外节流）
+    percept_file_max_entries: int = 2000   # лимит записей снимка одного каталога (при превышении обрезать и записать truncated)
+    percept_file_grow_threshold: int = 5   # агрегировать уведомление только при достижении этого числа новых файлов (чтобы не спамить по одному)
+    percept_file_ignore_suffixes: list = field(default_factory=list)  # дополнительные игнорируемые суффиксы
+    percept_file_min_interval_s: int = 0   # минимальный интервал доставки из одного источника файлов (0 = без дополнительного троттлинга)
 
     # 仓库与邮件源（第 3 步）、既有源收编（第 4 步）
     percept_vcs_enabled: bool = False
     percept_vcs_repos: list = field(default_factory=list)
     percept_vcs_interval_s: int = 120
-    percept_vcs_min_interval_s: int = 60   # 同源投递最小间隔（总线节流）
+    percept_vcs_min_interval_s: int = 60   # минимальный интервал доставки из одного источника (троттлинг шины)
     percept_mail_enabled: bool = False
-    percept_mail_min_interval_s: int = 0   # 0=靠 IDLE 事件驱动，不额外节流
-    percept_mail_watch_senders: list = field(default_factory=list)  # 发件人白名单（空=全报）
+    percept_mail_min_interval_s: int = 0   # 0 = управление событиями IDLE, без дополнительного троттлинга
+    percept_mail_watch_senders: list = field(default_factory=list)  # белый список отправителей (пусто = сообщать обо всех)
     # 收编型源（阶段 11 接入 calendar/system；schedule 仍留位，理由见
     # core/percept/factory.py 的 PENDING_SOURCES 注释）：底层能力本来就在 daemon/ 里
     # 休眠，这里只放“要不要采”的开关——后端与阈值一律复用既有字段，
     # 不另造一份真相（否则面板调的那个值压根不是真实生效值）
-    percept_calendar_enabled: bool = False  # 后端/提前量复用 [calendar] 段
-    percept_system_enabled: bool = False    # 阈值复用 monitor_* 那一组字段
-    percept_schedule_enabled: bool = False  # 留位未接入（会重复播报，详见 factory.py）
+    percept_calendar_enabled: bool = False  # бэкенд/запас по времени берутся из секции [calendar]
+    percept_system_enabled: bool = False    # пороги берутся из группы полей monitor_*
+    percept_schedule_enabled: bool = False  # место зарезервировано, не подключено (будет повторное оповещение, см. factory.py)
     # 视觉在场源（唯一会碰摄像头的源，默认关）：在场事实与手势进总线
     percept_vision_enabled: bool = False
     percept_vision_camera_index: int = 0
-    percept_vision_fps: int = 2          # 低帧率：常驻 CPU 成本按帧率线性增长
+    percept_vision_fps: int = 2          # низкий FPS: постоянная нагрузка CPU растёт линейно с частотой кадров
     percept_vision_gesture_enabled: bool = True
-    percept_vision_auto_stop_minutes: int = 0   # >0 空闲自动关摄像头（代价：关闭期间检测不到回来）
-    percept_vision_interval_s: int = 5          # 总线排空本源的节拍（秒）
+    percept_vision_auto_stop_minutes: int = 0   # >0 автоматически выключать камеру при простое (цена: во время выключения не обнаруживать возвращение)
+    percept_vision_interval_s: int = 5          # такт опустошения источника шиной (сек)
 
     # W3 兑现层（阶段 10，见 core/actions/journal.py 与 core/tasks/spine.py）：
     # 副作用账本 + 不可逆动作延时窗口 + 跨会话任务脊柱。
@@ -540,24 +540,24 @@ class Settings(ResidentFields, ThemeFields):
     # 把已经发生的副作用记不住，/undo 就无从补偿；任务脊柱**默认关**，它会自主调
     # LLM 花钱、还会自己动手执行，必须用户显式授权（同 W2 逐源默认关的口径）。
     # @author aceFelix
-    actions_journal_enabled: bool = True        # 副作用账本总开关（关=不记账也不延时）
-    actions_undo_window_s: int = 30             # 不可逆动作延时窗口（秒）；0=不拦直接执行
-    actions_track_local_writes: bool = True     # 本地破坏性写是否记一条可回滚条目
-    actions_irreversible_tools: list = field(default_factory=list)  # 额外当不可逆处理的工具名
-    actions_hold_blocks_equivalent: bool = True  # 待发窗口未结案时，等价外发命令不再自动放行
+    actions_journal_enabled: bool = True        # общий переключатель журнала побочных эффектов (выкл = не записывать и не задерживать)
+    actions_undo_window_s: int = 30             # окно задержки необратимых действий (сек); 0 = не блокировать, выполнять сразу
+    actions_track_local_writes: bool = True     # записывать ли локальную разрушительную запись как откатываемую запись
+    actions_irreversible_tools: list = field(default_factory=list)  # имена инструментов, дополнительно считаемых необратимыми
+    actions_hold_blocks_equivalent: bool = True  # пока окно ожидающей отправки не закрыто, эквивалентные внешние команды не пропускаются автоматически
     # yolo 下是否仍然挂延时窗口：默认 False——用户在 yolo 里已经"点头一次"，
     # 再挂一道倒计时等于把同一个决定问两遍。@author aceFelix
     actions_hold_in_yolo: bool = False
     # 文件级撤销（2026-10）：工具写文件前把原文留底，改错可按文件恢复，
     # 不必等整轮检查点。留底是**复制**，因此有体积闸。@author aceFelix
-    actions_file_snapshots: int = 50            # 文件留底保留条数（超出滚最旧的）
-    actions_file_snapshot_mb: int = 64          # 单次留底体积上限（MB），目录超限则不留底
+    actions_file_snapshots: int = 50            # число хранимых резервных копий файлов (при превышении удалять самые старые)
+    actions_file_snapshot_mb: int = 64          # лимит объёма одной резервной копии (MB); при превышении для каталога не сохранять
 
-    tasks_enabled: bool = False                 # 任务脊柱驱动器总开关（关=只读台账不自走）
-    tasks_blocked_ask_days: int = 3             # 阻塞超此天数主动问一次（走 W1 预算闸门）
-    tasks_step_max_attempts: int = 3            # 单步失败重试上限
-    tasks_retry_backoff_s: int = 60             # 重试退避间隔（秒）；本期固定间隔不翻倍
-    tasks_wait_deadline_hours: int = 72         # 条件等待最长时限（超时转 blocked_timeout 来问）
+    tasks_enabled: bool = False                 # общий переключатель драйвера позвоночника задач (выкл = только чтение реестра, без автозапуска)
+    tasks_blocked_ask_days: int = 3             # при блокировке дольше этого числа дней спросить один раз (через бюджетный шлюз W1)
+    tasks_step_max_attempts: int = 3            # лимит повторов при сбое одного шага
+    tasks_retry_backoff_s: int = 60             # интервал backoff повтора (сек); в этой версии фиксированный, без удвоения
+    tasks_wait_deadline_hours: int = 72         # максимальный срок ожидания условия (по таймауту переходить в blocked_timeout для запроса)
     # 后台值守每推一步打一个 shadow git 检查点（改动可回退）；该配额与
     # [checkpoint].max_per_session 分开计，避免把 /rewind 的消息级回溯挤没
     tasks_checkpoint_max: int = 8
@@ -566,21 +566,21 @@ class Settings(ResidentFields, ThemeFields):
     # 清理总开关**默认关**：这是唯一会主动删用户文件的子系统，想用时显式开。
     # 关着的时候 /disk 与 /health 仍可用（只读），只有 /clean 报“未启用”。@author aceFelix
     maintenance_enabled: bool = False
-    maintenance_rules_file: str = ""          # 自定义规则文件；留空用内置 cleaners.toml
-    maintenance_quarantine_days: int = 7       # 隔离区保留天数（到期自动清）
-    maintenance_scan_max_dir_gb: float = 50.0  # 单条规则体积上限，超过停止累加（防卡死）
-    maintenance_scan_timeout: int = 120        # 扫描总超时（秒）
-    maintenance_report_min_mb: float = 100.0   # 只读报告的最低展示阈值（MB）
+    maintenance_rules_file: str = ""          # файл пользовательских правил; пусто = встроенный cleaners.toml
+    maintenance_quarantine_days: int = 7       # срок хранения карантина в днях (автоочистка по истечении)
+    maintenance_scan_max_dir_gb: float = 50.0  # лимит объёма одного правила; при превышении остановить накопление (защита от зависания)
+    maintenance_scan_timeout: int = 120        # общий таймаут сканирования (сек)
+    maintenance_report_min_mb: float = 100.0   # минимальный порог показа для отчёта только для чтения (MB)
     # 允许自动执行到的最高风险档（low/medium/high）；high 项默认不勾选
     maintenance_auto_clean_max_risk: str = "low"
-    maintenance_allow_full_scan: bool = False  # 是否允许 Defender 全盘扫描（默认只给快速）
+    maintenance_allow_full_scan: bool = False  # разрешить полное сканирование Defender (по умолчанию только быстрое)
 
     # 无人值守自动清理（只动 cleaners.toml 里 auto_ok=true 的那几条，当前是
     # crash_dumps / wer_reports——删了永远察觉不到的垃圾）。
     # 默认开，但生效前提是 maintenance_enabled=true：用户不想要就关这一项。
     # 注意：**不看 risk 档**，auto_ok 是独立许可，原因见 maintenance/auto_clean.py。@author aceFelix
     maintenance_auto_clean_enabled: bool = True
-    maintenance_auto_clean_time: str = "04:30"    # 每日自动清理时间（HH:MM）
+    maintenance_auto_clean_time: str = "04:30"    # время ежедневной автоочистки (HH:MM)
     # 低于这个可回收量就不建隔离区批次：零感知垃圾常只有几 MB，
     # 天天建一个批次目录、再 7 天后删一遍，成本高于收益
     maintenance_auto_clean_min_mb: float = 20.0
@@ -615,8 +615,8 @@ class Settings(ResidentFields, ThemeFields):
     # 纯聊天检测：短消息 + 无动作意图 + 不含文件名/路径形态 → 不发任何工具（0 token）。
     # 结构判据是 2026-10-22 加的：只枚举口语说法补不全，误判会让本轮 0 工具、
     # 模型改吐文本态 DSML（见 docs/fixlogs/llm/deepseek-dsml-toolcall-leak-fix.md）。
-    tools_deferred_loading: bool = True    # 总开关（false = 回退到全量发送）
-    tools_chat_detection: bool = True      # 纯聊天零工具检测
+    tools_deferred_loading: bool = True    # общий переключатель (false = откат к полной отправке)
+    tools_chat_detection: bool = True      # обнаружение чистого чата без инструментов
 
     # 版本自更新（Phase 1）：启动时后台检查 PyPI 最新版并提示，/update 一键升级。
     # 仅检查不自动改文件，避免运行中替换自身；可用 --no-update-check 或
@@ -653,15 +653,15 @@ def _read_toml(path: Path) -> dict:
 def load_settings(workdir: str | None = None, *, launch_dir: str | None = None, follow_launch_cwd: bool = False) -> Settings:
     """加载配置，按优先级合并。
 
-    workdir 用于解析相对配置路径；follow_launch_cwd=True 时安全启动 cwd 覆盖配置 workdir，--workdir 最优先。
+    workdir используется для разрешения относительных путей конфигурации; при follow_launch_cwd=True безопасный запуск cwd перекрывает конфигурационный workdir, --workdir имеет наивысший приоритет.
 
-    项目配置查找策略（按优先级）：
-    1. ``<workdir>/configs/settings.toml`` — 先从工作目录找（支持多项目各自配置）
-    2. ``<agent_pkg>/../configs/settings.toml`` — 回退到 agent 包同级（贾维斯自身配置）
-    3. 不存在则使用默认值
+    стратегия поиска конфигурации проекта (по приоритету):
+    1. ``<workdir>/configs/settings.toml`` — сначала искать в рабочем каталоге (поддержка отдельной конфигурации для нескольких проектов)
+    2. ``<agent_pkg>/../configs/settings.toml`` — откат на уровень пакета agent (собственная конфигурация Джарвиса)
+    3. если отсутствует, использовать значения по умолчанию
 
-    同层模型域文件 ``models.toml`` 紧随其后应用（模型域专属文件优先）；
-    用户级同样先 settings.toml 后 models.toml，整体覆盖项目级。
+    файл модели того же уровня ``models.toml`` применяется следом (приоритет у файла модели);
+    пользовательский уровень также: сначала settings.toml, затем models.toml, полностью перекрывая уровень проекта.
     """
     # workdir 三档解析：显式值原样；cwd 是普通项目目录就用它；系统目录/盘根/
     # 主目录根回退到 ~/.jarvis/workspace（自动创建，2026-11-20）。
@@ -784,11 +784,11 @@ def load_settings(workdir: str | None = None, *, launch_dir: str | None = None, 
 def _resolve_local_path(raw: str, cwd: Path, pkg_root: Path) -> Path | None:
     """解析本地市场目录路径。
 
-    优先按原样（绝对路径直接使用），否则相对于 cwd 解析；
-    若 cwd 解析后的路径不存在，则回退到相对于 jarvis 项目根目录解析。
+    сначала использовать как есть (абсолютный путь напрямую), иначе разрешать относительно cwd;
+    если путь после разрешения относительно cwd не существует, откатиться к разрешению относительно корня проекта jarvis.
 
     Returns:
-        解析后的绝对路径；若均不存在则返回 cwd 下的解析结果（让用户看到原路径）。
+    разрешённый абсолютный путь; если ни одного не существует, вернуть результат разрешения под cwd (чтобы пользователь видел исходный путь).
 
     @author aceFelix
     """
@@ -807,9 +807,9 @@ def _resolve_local_path(raw: str, cwd: Path, pkg_root: Path) -> Path | None:
 def _apply_toml(s: Settings, data: dict) -> Settings:
     """把 TOML 顶层字段与各功能域表映射到 Settings。
 
-    表 → 字段的映射是纯数据，声明在 agent/config/settings_domains.py（原先是
-    20+ 个同构循环，加一个域就抄一遍，文件因此突破 800 行上限）。本函数只保留
-    顶层平铺键、permission_mode 解析与 [llm] 模型域归一这三处真正的逻辑。
+    сопоставление таблица → поле — чистые данные, объявлены в agent/config/settings_domains.py (ранее было
+    20+ однотипных циклов, при добавлении домена копировали заново, файл поэтому превысил лимит 800 строк). Эта функция сохраняет только
+    три реальные логики: плоские ключи верхнего уровня, разбор permission_mode и нормализация модели [llm].
     """
     if not data:
         return s

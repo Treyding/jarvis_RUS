@@ -19,14 +19,14 @@ if TYPE_CHECKING:
     from agent.commands.router import CommandContext
 
 _USAGE = (
-    "用法：\n"
+    "использование:\n"
     "  /schedule                    列出活动任务（待触发/暂停/执行中）\n"
     "  /schedule list [--all]       列出任务（--all 含已结束）\n"
-    "  /schedule pause <id>         暂停\n"
-    "  /schedule resume <id>        恢复\n"
+    "  /schedule pause <id>         пауза\n"
+    "  /schedule resume <id>        восстановить\n"
     "  /schedule reschedule <id> <ISO时间>  改期\n"
     "  /schedule run <id>           立即执行\n"
-    "  /schedule cancel <id>        取消\n"
+    "  /schedule cancel <id>        отмена\n"
     "  /schedule result <id>        查看 run_tool 的完整结果"
 )
 
@@ -49,7 +49,7 @@ def handle_schedule(ctx: CommandContext, stripped: str) -> bool:
     """处理 ``/schedule`` 的列表与生命周期操作。"""
     scheduler = getattr(ctx, "scheduler", None)
     if scheduler is None:
-        ctx.ui.warn("当前环境未装配调度器，/schedule 不可用（请使用 CLI 或 serve 宿主）")
+【нужно】         ctx.ui.warn("в текущей среде планировщик не установлен，/schedule недоступен（используйте CLI или serve хост）")
         return True
 
     parts = stripped.split()
@@ -58,7 +58,7 @@ def handle_schedule(ctx: CommandContext, stripped: str) -> bool:
         include_all = any(a in ("--all", "-a") for a in args)
         tasks = scheduler.list_all() if include_all else scheduler.list_active()
         if not tasks:
-            ctx.ui.info("当前没有定时任务。")
+【нужно】             ctx.ui.info("сейчас нет запланированных задач。")
             return True
         header = (
             f"定时任务 {len(tasks)} 个"
@@ -76,29 +76,29 @@ def handle_schedule(ctx: CommandContext, stripped: str) -> bool:
 
     if op in ("pause", "resume", "cancel", "run", "run_now"):
         if len(args) < 2:
-            ctx.ui.warn(f"用法：/schedule {op} <任务ID>")
+            ctx.ui.warn(f"использование: /schedule {op} <ID задачи>")
             return True
         task, error = _resolve(scheduler, args[1])
         if error:
             ctx.ui.warn(error)
             return True
         if op == "pause":
-            ok, label = scheduler.pause_task(task.id), "暂停"
+            ok, label = scheduler.pause_task(task.id), "пауза"
         elif op == "resume":
-            ok, label = scheduler.resume_task(task.id), "恢复"
+            ok, label = scheduler.resume_task(task.id), "восстановить"
         elif op == "cancel":
-            ok, label = scheduler.cancel_task(task.id), "取消"
+            ok, label = scheduler.cancel_task(task.id), "отмена"
         else:
             ok, label = scheduler.run_now(task.id), "安排立即执行"
         if not ok:
-            ctx.ui.warn(f"任务 {task.id} 当前状态为 {task.status}，无法{op}")
+【нужно】             ctx.ui.warn(f"задача {task.id} текущий статус {task.status}，невозможно{op}")
         else:
-            ctx.ui.info(f"✓ 已{label}任务 {task.id}（{task.content}）")
+            ctx.ui.info(f"✓ задача {task.id} {label} ({task.content})")
         return True
 
     if op == "reschedule":
         if len(args) < 3:
-            ctx.ui.warn("用法：/schedule reschedule <任务ID> <ISO时间>")
+            ctx.ui.warn("использование: /schedule reschedule <ID задачи> <ISO-время>")
             return True
         task, error = _resolve(scheduler, args[1])
         if error:
@@ -110,7 +110,7 @@ def handle_schedule(ctx: CommandContext, stripped: str) -> bool:
             ctx.ui.warn(str(exc))
             return True
         if not ok:
-            ctx.ui.warn(f"任务 {task.id} 当前状态为 {task.status}，无法改期")
+【нужно】             ctx.ui.warn(f"задача {task.id} текущий статус {task.status}，невозможно перенести срок")
         else:
             ctx.ui.info(
                 f"✓ 已把任务 {task.id} 改到 {args[2]}（若处于暂停，恢复后生效）"
@@ -119,21 +119,21 @@ def handle_schedule(ctx: CommandContext, stripped: str) -> bool:
 
     if op == "result":
         if len(args) < 2:
-            ctx.ui.warn("用法：/schedule result <任务ID>")
+            ctx.ui.warn("использование: /schedule result <ID задачи>")
             return True
         task, _error = _resolve(scheduler, args[1])
         if task is not None and task.action != ACTION_RUN_TOOL:
-            ctx.ui.warn(f"任务 {task.id} 不是 run_tool 动作，没有工具结果文件")
+【нужно】             ctx.ui.warn(f"задача {task.id} не является run_tool действием，нет файла результата инструмента")
             return True
         task_id = task.id if task is not None else args[1]
         data = read_tool_result(task_id)
         if data is None:
-            ctx.ui.warn(f"没有找到任务 {args[1]} 的工具结果文件")
+【нужно】             ctx.ui.warn(f"не найден для задачи {args[1]} файл результата инструмента")
         else:
             ctx.ui.info(data)
         return True
 
-    ctx.ui.warn("未知子命令。\n" + _USAGE)
+【нужно】     ctx.ui.warn("неизвестная подкоманда。\n" + _USAGE)
     return True
 
 

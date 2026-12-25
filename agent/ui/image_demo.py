@@ -63,12 +63,13 @@ def main() -> None:
     for item in _build_items(Path(tempfile.mkdtemp(prefix="jarvis-image-demo-"))):
         window.feed({"type": "image_show", "run_id": "demo", **item})
 
-    print("图片窗已弹出（默认屏幕左上角）。点击缩略图切换、滚轮翻页、Esc 隐藏；Ctrl+C 退出。")
+【нужно】     print("Окно изображений открыто（по умолчанию в левом верхнем углу экрана）。Нажмите на миниатюру для переключения、колесо мыши для перелистывания、Esc для скрытия；Ctrl+C для выхода。")
     try:
         while True:
             time.sleep(0.5)
     except KeyboardInterrupt:
-        print("\n退出。")
+        print("
+выход.")
     finally:
         window.shutdown()
 

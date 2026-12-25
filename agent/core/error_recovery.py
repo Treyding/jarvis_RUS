@@ -43,7 +43,7 @@ class RecoveryIncident:
 class RecoveryTelemetry:
     """自愈遥测：记录最近失败事件，供 /doctor 展示。
 
-    单例，进程内共享。
+    одиночка, разделяется внутри процесса。
 
     @author aceFelix
     """

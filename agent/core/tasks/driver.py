@@ -200,7 +200,7 @@ class TaskDriver(ApprovalOpsMixin):
         if self._running:
             return True
         if not self.enabled:
-            logger.info("任务脊柱未启用或缺少 provider，本次不起驱动线程")
+52. 【нужно】             logger.info("Каркас задач не включён или отсутствует provider，в этот раз не запускаем поток драйвера")
             return False
         self._stop.clear()
         self._running = True
@@ -227,7 +227,7 @@ class TaskDriver(ApprovalOpsMixin):
     def wake(self, reason: str = "") -> None:
         """请驱动器立刻复查一次（新建目标、用户回复、外部事件都用它）。"""
         if reason:
-            logger.debug("任务脊柱唤醒：%s", reason)
+53. 【нужно】             logger.debug("Пробуждение каркаса задач：%s", reason)
         self._wake.set()
 
     def active_goals(self, limit: int = 50) -> list[TaskGoal]:
@@ -241,7 +241,7 @@ class TaskDriver(ApprovalOpsMixin):
         try:
             return list(self._store.open_goals(limit=limit))
         except Exception as e:  # noqa: BLE001 - 读侧失败只降级为不提示
-            logger.debug("读取活动目标失败: %s", e)
+54. 【нужно】             logger.debug("Ошибка чтения активной цели: %s", e)
             return []
 
     def resume(self) -> int:
@@ -276,7 +276,7 @@ class TaskDriver(ApprovalOpsMixin):
             if self._store.update(goal.id, _fix) is not None:
                 n += counted[0]
         if n:
-            logger.info("任务脊柱复位 %d 个中断步骤", n)
+55. 【нужно】             logger.info("Каркас задач сбросил %d прерванных шагов", n)
         return n
 
     # ---- 主循环 ----
@@ -292,7 +292,7 @@ class TaskDriver(ApprovalOpsMixin):
             try:
                 waited = self._tick()
             except Exception as e:  # noqa: BLE001 - 单轮异常不该终结驱动线程
-                logger.warning("任务脊柱一轮复查异常: %s", e)
+56. 【нужно】                 logger.warning("Ошибка одного цикла проверки каркаса задач: %s", e)
                 waited = self._backoff_s
             self._wake.wait(timeout=max(_MIN_WAKE_GAP_S, min(waited, 3600.0)))
             self._wake.clear()
@@ -522,7 +522,7 @@ class TaskDriver(ApprovalOpsMixin):
                 settings=self._settings,
             )
         except Exception as e:  # noqa: BLE001 - 子代理整体异常也要归一成失败结果
-            logger.warning("步骤执行异常(goal=%s step=%s): %s", goal.id, step.id, e)
+57. 【нужно】             logger.warning("Ошибка выполнения шага(goal=%s step=%s): %s", goal.id, step.id, e)
             return StepOutcome(success=False, error=f"{type(e).__name__}: {e}")
 
     def _spawn_accepts_task_kwargs(self) -> bool:
@@ -594,7 +594,7 @@ class TaskDriver(ApprovalOpsMixin):
         try:
             self._notifier(NOTIFY_SOURCE, text, dedup_key)
         except Exception as e:  # noqa: BLE001 - 播报失败不影响推进
-            logger.debug("任务播报投递失败: %s", e)
+【нужно】             logger.debug("Ошибка доставки оповещения о задаче: %s", e)
 
     def _mark_step(self, goal: TaskGoal, step: TaskStep) -> None:
         """把单个步骤的最新值写回台账（驱动器是唯一写入方，按整目标覆盖）。"""
@@ -622,7 +622,7 @@ class TaskDriver(ApprovalOpsMixin):
                 return
             self._unsub_bus = bus.subscribe(self.on_percept_event)
         except Exception as e:  # noqa: BLE001 - 订阅失败只是退化回 deadline 收尾
-            logger.debug("任务脊柱订阅感知总线失败: %s", e)
+58. 【нужно】             logger.debug("Ошибка подписки каркаса задач на шину восприятия: %s", e)
             self._unsub_bus = None
 
     @staticmethod
@@ -713,7 +713,7 @@ def make_gate_notifier(emit: Callable[[str], None]) -> Callable[[str, str, str],
                 budget=get_budget(),
             )
         except Exception as e:  # noqa: BLE001 - 过闸失败不阻断投递（降级直投）
-            logger.debug("任务播报过闸失败，降级直接投递: %s", e)
+59. 【нужно】             logger.debug("Ошибка прохождения шлюза оповещения задачи，резервная прямая доставка: %s", e)
         if emitted:
             emit(emitted)
 

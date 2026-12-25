@@ -23,8 +23,8 @@ import threading
 import time
 from pathlib import Path
 
-_LOCK_TTL = 60          # 锁过期秒数（心跳中断超过此时长视为持锁进程已崩溃）
-_HEARTBEAT_INTERVAL = 30  # 心跳续约间隔，须明显小于 _LOCK_TTL
+_LOCK_TTL = 60          # время жизни блокировки в секундах (если heartbeat прерван дольше, процесс-владелец считается упавшим)
+_HEARTBEAT_INTERVAL = 30  # интервал продления heartbeat, должен быть заметно меньше _LOCK_TTL
 
 # 心跳线程状态（模块级单例，同一进程内只会持有一把语音锁）
 _heartbeat_thread: threading.Thread | None = None
@@ -54,8 +54,8 @@ def acquire_voice_lock() -> tuple[bool, str]:
     """尝试获取语音独占锁，成功后启动心跳线程保活。
 
     Returns:
-        (success, info) 元组。success=True 表示获取成功；
-        success=False 时 info 包含占用者信息或失败原因。
+        кортеж (success, info). success=True означает успешное получение;
+        при success=False info содержит данные владельца или причину ошибки.
     """
     global _heartbeat_thread, _heartbeat_stop
     try:

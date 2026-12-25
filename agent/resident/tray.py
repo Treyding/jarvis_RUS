@@ -127,13 +127,13 @@ class ResidentTray(QObject):
         self.friday_action = QAction("Friday talk", menu)
         self.friday_action.setCheckable(True)
         self.friday_action.setToolTip("全双工语音：随时插话，和星期五实时对话")
-        self.autostart_action = QAction("开机自启", menu)
+        self.autostart_action = QAction("автозапуск при включении", menu)
         self.autostart_action.setCheckable(True)
         enabled, _ = autostart.status()
         self.autostart_action.setChecked(enabled)
         self.autostart_action.setToolTip("登录 Windows 后自动拉起常驻托盘，不依赖快捷方式")
         log_action = QAction("打开日志", menu)
-        quit_action = QAction("退出", menu)
+        quit_action = QAction("выход", menu)
         menu.addAction(self.jarvis_action)
         menu.addAction(self.friday_action)
         menu.addAction(self.autostart_action)
@@ -189,7 +189,7 @@ class ResidentTray(QObject):
             self.autostart_action.blockSignals(False)
             self._bubble.show_message("JARVIS", msg)
             return
-        self._log.info("开机自启：%s", msg)
+        self._log.info("автозапуск при включении：%s", msg)
         self._bubble.show_message(
             "JARVIS",
             "已开启开机自启：下次登录 Windows 会自动拉起托盘。"

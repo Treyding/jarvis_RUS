@@ -74,17 +74,17 @@ class EchoCanceller:
     def __init__(self) -> None:
         if not _HAS_AEC:
             raise RuntimeError(
-                "aec-audio-processing 未安装，请运行: pip install aec-audio-processing"
+                "aec-audio-processing не установлен, выполните: pip install aec-audio-processing"
             )
         if not _HAS_NUMPY:
-            raise RuntimeError("numpy 未安装，AEC 重采样需要 numpy")
+            raise RuntimeError("numpy не установлен, для ресемплинга AEC нужен numpy")
 
         # 创建 WebRTC AudioProcessor，启用 AEC + NS（噪声抑制）
         self._apm = AudioProcessor(
             enable_aec=True,
-            enable_ns=True,      # 噪声抑制，提升 ASR 识别率
-            enable_agc=False,    # 自动增益关闭，避免影响服务端 VAD 灵敏度
-            enable_vad=False,    # 不用 WebRTC VAD，服务端已有 smart_turn
+            enable_ns=True,      # шумоподавление, повышает качество распознавания ASR
+            enable_agc=False,    # автогейн выключен, чтобы не влиять на чувствительность VAD на сервере
+            enable_vad=False,    # WebRTC VAD не используется, на сервере уже есть smart_turn
         )
         # 近端（麦克风）格式：16kHz mono
         self._apm.set_stream_format(sample_rate_in=_RATE, channel_count_in=1)

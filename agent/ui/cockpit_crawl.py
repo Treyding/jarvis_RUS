@@ -432,8 +432,8 @@ class CrawlWindow:
         info = summarize(state.fetches, state.stats)
         cells = (
             ("抓取 TOTAL", str(info["total"]), _C.accent),
-            ("成功 OK", str(info["ok"]), _C.ok),
-            ("失败 FAIL", str(info["failed"]), _C.fail if info["failed"] else _C.ok),
+            ("успешно OK", str(info["ok"]), _C.ok),
+            ("сбой FAIL", str(info["failed"]), _C.fail if info["failed"] else _C.ok),
             ("去重 DUP", str(info["duplicates"]), _C.accent),
         )
         cell_w = (CRAWL_W - 2 * CRAWL_PAD - 24) // 4

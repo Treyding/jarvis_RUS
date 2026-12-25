@@ -62,7 +62,7 @@ CONSOLE_HINT = "https://bailian.console.aliyun.com/"
 #: 用户看到的结果一样（有值），没必要为此做一次额外的文件读取。
 SOURCE_LABELS: dict[str, str] = {
     "configured": "dashscope_api_key 已有值（配置文件写入或环境变量灌入）",
-    "env": f"环境变量 {ENV_VAR}",
+    "env": f"переменные окружения {ENV_VAR}",
     "llm": "复用主 LLM 的 api_key（当前 LLM 就是 DashScope）",
     "default": "复用配置顶层的 api_key（顶层 provider 就是 DashScope）",
     "": "未配置",

@@ -507,7 +507,7 @@ PowerShell 命令里的 `$` 变量会被 bash 当作 bash 变量展开。必须�
 ✅ `powershell -Command '$sh = New-Object -ComObject WScript.Shell; ...'`
 ❌ `powershell -Command "$sh = New-Object ..."`
 
-**CLI-Anything harness 路径**：
+**CLI-Anything harness путь**：
 harness 工具的 `target`/`output_path` 等参数用 Windows 路径格式：
 ✅ `E:\\2.MyProjects\\...`
 ❌ `/e/2.MyProjects/...`

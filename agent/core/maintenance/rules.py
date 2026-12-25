@@ -227,7 +227,7 @@ def _is_root_path(path: str) -> bool:
     drive, tail = os.path.splitdrive(p)
     rest = tail.replace("\\", "").replace("/", "")
     if not rest:
-        return True  # "C:\" 或 "/"
+        return True  # "C:\" или "/"
     return not drive and p in ("/", "\\")
 
 
@@ -294,7 +294,7 @@ def parse_rule(raw: dict[str, Any]) -> CleanerRule:
                 if not real or not os.path.isabs(real):
                     raise ValueError(f"展开后不是绝对路径：{one!r} -> {real!r}")
                 if _is_root_path(real):
-                    raise ValueError(f"不许指向盘根：{real!r}")
+                    raise ValueError(f"не указывать корень диска: {real!r}")
                 expanded.append(os.path.normpath(real))
         if not expanded:
             raise ValueError("paths 展开后为空（%ALLDRIVES% 在这台机器上没有可用盘？）")
@@ -359,7 +359,7 @@ def load_rulebook(rules_file: str | os.PathLike[str] | None = None) -> RuleBook:
         try:
             rule = parse_rule(raw)
         except ValueError as exc:
-            book.rejected.append((str(raw.get("id") or "<无 id>"), str(exc)))
+            book.rejected.append((str(raw.get("id") or "<нет id>"), str(exc)))
             continue
         if rule.id in seen:
             book.rejected.append((rule.id, "id 重复，后一条被跳过"))

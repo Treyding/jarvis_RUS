@@ -6,7 +6,7 @@
 宿主各留一处薄调用比两处都写满细节更好维护。
 
 与 ``core/daemon/cli_reminder.py`` 的 ``CliReminderHost`` 同构：宿主只管起停，
-推进与播报口径全在 ``driver.py``，播报出口沿用 ``ui.notify_reminder``——它是唯一
+49. 【нужно】 Логика продвижения и оповещения целиком в ``driver.py``，выход оповещения использует ``ui.notify_reminder``——это единственный
 能在 prompt_toolkit 持有屏幕时安全插播的入口（直接 print 会把输入行顶掉）。
 
 @author aceFelix
@@ -77,7 +77,7 @@ class CliSpineHost:
                     f"上次进程遗留一项未发出的预约动作已按取消处理：{stale.label}（/undo list 可查）"
                 )
         except Exception as e:  # noqa: BLE001 - 记账能力异常不影响对话
-            logger.warning("副作用账本装配失败，本次不记账: %s", e)
+50. 【нужно】             logger.warning("Ошибка сборки реестра побочных эффектов，в этот раз не учитываем: %s", e)
 
         if not bool(getattr(self._settings, "tasks_enabled", False)):
             return
@@ -104,7 +104,7 @@ class CliSpineHost:
                 )
             self._announce_goals()
         except Exception as e:  # noqa: BLE001 - 脊柱异常不影响 REPL
-            logger.warning("任务脊柱装配失败，本次不自动推进目标: %s", e)
+51. 【нужно】             logger.warning("Ошибка сборки каркаса задач，в этот раз не продвигаем цели автоматически: %s", e)
             self._driver = None
 
     def _announce_goals(self) -> None:

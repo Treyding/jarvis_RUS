@@ -64,7 +64,7 @@ def inject_teammate_notifications(ctx: ToolContext) -> None:
             has_info = True
         elif msg.type == "permission_request":
             action = msg.action or "执行操作"
-            tool = msg.tool or "未知工具"
+            tool = msg.tool or "неизвестноинструмент"
             lines.append(
                 f"- {msg.from_name}: 请求权限 (request_id={msg.request_id})\n"
                 f"  操作: {action} | 工具: {tool}"

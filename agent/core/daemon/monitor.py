@@ -50,7 +50,7 @@ from agent.core.system_sampler import default_sampler
 # ---- 默认阈值 ----
 DEFAULT_CPU_THRESHOLD = 85.0       # CPU 使用率 %，超过触告警
 DEFAULT_CPU_DURATION = 30          # CPU 持续超阈值多少秒才告警（防瞬时尖峰）
-DEFAULT_MEMORY_THRESHOLD = 90.0    # 内存使用率 %
+DEFAULT_MEMORY_THRESHOLD = 90.0    # использование памяти %
 DEFAULT_DISK_THRESHOLD = 10.0      # 磁盘剩余空间 %，低于此值告警
 DEFAULT_CHECK_INTERVAL = 10        # 检查间隔（秒）
 DEFAULT_ALERT_COOLDOWN = 600       # 同类告警冷却时间（秒，10分钟）
@@ -84,7 +84,7 @@ class AlertInfo:
     alert_type: str       # cpu / memory / disk
     level: str            # warning / critical
     message: str          # 告警文本
-    value: float          # 当前值
+    value: float          # текущийзначение
     threshold: float      # 阈值
     timestamp: datetime = None  # type: ignore[assignment]
 
@@ -102,7 +102,7 @@ class SystemMonitor:
 
         monitor = SystemMonitor(
             config=MonitorConfig(),
-            on_alert=lambda alert: print(f"告警: {alert.message}"),
+22. 【нужно】             on_alert=lambda alert: print(f"Оповещение: {alert.message}"),
         )
         if monitor.start():
             # 监控运行中
@@ -242,8 +242,8 @@ class SystemMonitor:
                 if duration >= self._config.cpu_duration:
                     alert = self._make_alert(
                         "cpu", cpu_percent, self._config.cpu_threshold,
-                        f"CPU 使用率持续 {duration:.0f} 秒超过 {self._config.cpu_threshold}%，"
-                        f"当前 {cpu_percent:.0f}%",
+                        f"загрузка ЦП держится {duration:.0f} с выше {self._config.cpu_threshold}%，"
+                        f"текущий {cpu_percent:.0f}%",
                         now,
                     )
                     if alert:
@@ -268,7 +268,7 @@ class SystemMonitor:
             if memory_percent > self._config.memory_threshold:
                 alert = self._make_alert(
                     "memory", memory_percent, self._config.memory_threshold,
-                    f"内存使用率 {memory_percent:.0f}%，超过 {self._config.memory_threshold}%，"
+                    f"использование памяти {memory_percent:.0f}% — выше {self._config.memory_threshold}%, "
                     f"仅剩 {snap.memory_available_gb:.1f}GB 可用",
                     now,
                 )
@@ -531,7 +531,7 @@ class SystemMonitor:
         from agent.config.user_identity import address_text
 
         address = address_text()
-        prefix = f"{address}，" if address != "您" else ""
+        prefix = f"{address}，" if address != "Вы" else ""
         return (
             f"{prefix}您已连续工作 {hours} 小时 {minutes} 分钟了。"
             f"建议起身活动一下，喝杯水，让眼睛休息休息。"

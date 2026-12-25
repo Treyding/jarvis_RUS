@@ -64,34 +64,34 @@ class ActionSpec:
 
 REPAIR_ACTIONS: dict[str, ActionSpec] = {
     "fetch-browser": ActionSpec(
-        title="下载 playwright 浏览器内核",
+        title="Скачать ядро браузера playwright",
         # 无头壳 112.4MB + 完整内核 181.9MB（2026-11-03 HEAD 实测）合计约 296MB；
         # 400 是留出余量后的硬顶，超过它就不是「补一个自查工具」的量级了。
         hard_cap_mb=400.0,
         auto_executable=True,
         writes="%LOCALAPPDATA%\\ms-playwright\\",
-        undo_hint="删除 ms-playwright 下本次新增的 revision 目录（回收请走 /clean）",
+        undo_hint="Удалить каталог revision, добавленный в ms-playwright за этот раз（очистку выполнять через /clean）",
     ),
     "fetch-model": ActionSpec(
-        title="下载 OCR / 视觉模型权重",
-        hard_cap_mb=500.0,       # 估算值，未实测：所以它只给命令，不给代执行
+        title="Скачать веса OCR / визуальных моделей",
+        hard_cap_mb=500.0,       # оценочное значение, не измерено：поэтому даётся только команда, без выполнения за пользователя
         auto_executable=False,
         writes="~/.jarvis/assets/",
-        undo_hint="整目录删除 ~/.jarvis/assets/<本次新增的子目录>",
+        undo_hint="Удалить весь каталог ~/.jarvis/assets/<подкаталог, добавленный в этот раз>",
     ),
     "pip-extras": ActionSpec(
-        title="安装可选依赖 extras 组",
+        title="Установить группу extras с опциональными зависимостями",
         hard_cap_mb=300.0,
         auto_executable=True,
-        writes="当前 sys.executable 所在环境的 site-packages",
-        undo_hint="pip uninstall 本次新增的包（包名见回执）",
+        writes="site-packages окружения текущего sys.executable",
+        undo_hint="pip uninstall пакеты, добавленные в этот раз（имена пакетов см. в квитанции）",
     ),
     "config-fix": ActionSpec(
-        title="修正配置项（如 model_type 标错）",
+        title="Исправить элемент конфигурации（например, неверно указан model_type）",
         hard_cap_mb=0.0,
-        auto_executable=False,   # 必须走 ConfigSet：那里有权限判定与配置留痕
+        auto_executable=False,   # обязательно через ConfigSet：там проверка прав и аудит конфигурации
         writes="~/.jarvis/settings.toml / models.toml",
-        undo_hint="用 /config 改回原值（ConfigSet 会记 before 值，可 /undo）",
+        undo_hint="Вернуть исходное значение через /config（ConfigSet запишет значение before, можно /undo）",
     ),
 }
 
@@ -118,9 +118,9 @@ class RepairPlan:
     def timeout_s(self) -> float:
         """命令超时：预估耗时的 4 倍，但不低于下限。
 
-        取 4 倍而不是 1.5 倍，是因为网络下载的预估只是量级判断；而一旦超时，
-        本层的动作是**停手并如实报告**，不是重试——宁可多等一轮再认失败，
-        也不要把「慢」误判成「坏」，那正是本次事故里被误读成「进程被回收」的同类错误。
+        Берётся 4x, а не 1.5x, потому что оценка сетевой загрузки — лишь порядок величины；а при таймауте
+        действие этого слоя — **остановиться и честно сообщить**, а не повторять——лучше подождать лишний раунд, прежде чем признать неудачу，
+        и не путать «медленно» с «сломано» — это та же ошибка, что в этой аварии была прочитана как «процесс был реклеймлен».
         """
         return max(_MIN_TIMEOUT_S, self.est_seconds * 4)
 
@@ -195,9 +195,9 @@ def _revision_dirs(root: Path) -> set[str]:
 def plans_for_capability(cap_name: str) -> list[RepairPlan]:
     """按能力表的声明与实际缺件，生成候选修复计划。
 
-    刻意只认**必需项的 missing**：可选项缺失不催装（否则每次自查都要装 mediapipe
-    这种几百 MB 的东西，而用户可能根本不用手势识别）；`probe_failed` 更不生成计划
-    ——不知道缺什么就动手，那不叫修复，叫猜。
+    Нарочно учитывается только **missing обязательных пунктов**：отсутствие опциональных не требует установки（иначе каждая самопроверка будет ставить mediapipe
+    такие сотни MB, хотя пользователь может вообще не использовать распознавание жестов）；`probe_failed` тем более не создаёт план
+    ——действовать, не зная, чего не хватает, — это не исправление, а угадывание。
     """
     meta = get_meta(cap_name)
     if meta is None or not meta.repair_actions:
@@ -241,11 +241,11 @@ def _browser_plan(cap: str, missing, spec: ActionSpec) -> RepairPlan | None:
         capability=cap,
         argv=argv,
         display=_quote_join(argv),
-        est_mb=112.4,           # 2026-11-03 HEAD 实测的无头壳体积
-        est_seconds=120.0,      # 网速不可控，所以它注定走后台而不是前台阻塞
-        reason=f"浏览器内核缺失（实测：{evidence}）",
+        est_mb=112.4,           # объём headless-оболочки, измеренный на HEAD 2026-11-03
+        est_seconds=120.0,      # скорость сети не контролируется, поэтому только в фоне, а не блокируя передний план
+        reason=f"Отсутствует ядро браузера（измерено：{evidence}）",
         undo_hint=spec.undo_hint,
-        note="装完不用重启：探测缓存带过期时间，下次用到该能力会重新确认",
+        note="после установки перезапуск не нужен：кэш проб имеет срок жизни, при следующем использовании возможности будет повторная проверка",
     )
 
 
@@ -276,7 +276,7 @@ def _extras_plan(extras_group: str, missing, spec: ActionSpec) -> RepairPlan | N
     channel = _update.detect_installer()
     if channel in ("pip", "uv"):
         argv = (sys.executable, "-m", "pip", "install", f"jarvis-agent[{extras_group}]")
-        hint = f"pip uninstall 后重装旧版本；本次装的是 jarvis-agent[{extras_group}]"
+        hint = f"после pip uninstall переустановить старую версию；в этот раз установлен jarvis-agent[{extras_group}]"
     else:
         from agent.capabilities.registry import extras_for_group
 
@@ -290,11 +290,11 @@ def _extras_plan(extras_group: str, missing, spec: ActionSpec) -> RepairPlan | N
         capability=next(r.label for r in python_gaps),
         argv=argv,
         display=_quote_join(argv),
-        est_mb=60.0,            # 逐包差异大，取一个「量级」估算；真实值以回执为准
+        est_mb=60.0,            # разброс по пакетам большой, берётся оценка «порядка величины»；точное значение — по квитанции
         est_seconds=90.0,
-        reason="缺包：" + "、".join(r.label for r in python_gaps) + f"（渠道 {channel}）",
+        reason="Нет пакетов：" + "、".join(r.label for r in python_gaps) + f"（канал {channel}）",
         undo_hint=hint,
-        note=f"extras 组 {extras_group}；渠道 {channel} 决定命令形态",
+        note=f"группа extras {extras_group}；канал {channel} определяет форму команды",
     )
 
 
@@ -405,7 +405,7 @@ def execute_plan(plan: RepairPlan, meta: _JournalMeta) -> RepairOutcome:
 
     outcome = RepairOutcome(plan=plan, state="failed")
     try:
-        proc = subprocess.run(  # noqa: S603 - 命令由程序按白名单生成，不接受自由输入
+        proc = subprocess.run(  # noqa: S603 - команда генерируется программой по белому списку, свободный ввод не принимается
             plan.argv,
             capture_output=True,
             text=True,
@@ -413,22 +413,22 @@ def execute_plan(plan: RepairPlan, meta: _JournalMeta) -> RepairOutcome:
             errors="replace",
             timeout=plan.timeout_s,
             stdin=subprocess.DEVNULL,
-            check=False,  # 要看 returncode 区分「装失败」与「装上了但复测没过」
+            check=False,  # нужно смотреть returncode, чтобы различать «установка не удалась» и «установилось, но повторная проверка не прошла»
         )
         outcome.exit_code = proc.returncode
         outcome.detail = (proc.stdout.strip() or proc.stderr.strip())[-600:]
     except subprocess.TimeoutExpired:
-        outcome.detail = f"超过 {plan.timeout_s:.0f}s 未返回，已放弃本次修复（不重试）"
+        outcome.detail = f"не вернулось за {plan.timeout_s:.0f}s, исправление отменено（без повтора）"
     except OSError as exc:
-        outcome.detail = f"无法启动修复命令：{type(exc).__name__}: {exc}"
+        outcome.detail = f"Не удалось запустить команду исправления：{type(exc).__name__}: {exc}"
 
     if plan.action == "fetch-browser":
         added = _revision_dirs(_ms_playwright_root()) - before
         outcome.added_paths = tuple(sorted(added))
         if added:
-            plan.undo_hint = "本次新增：" + "、".join(
+            plan.undo_hint = "Добавлено в этот раз：" + "、".join(
                 str(_ms_playwright_root() / d) for d in added
-            ) + "（回收请走 /clean，不自行删除）"
+            ) + "（очистку выполнять через /clean, не удалять самостоятельно）"
 
     # 复测：以探测结论为准，而不是以命令退出码为准。
     # 退出码 0 但内核仍不可用是真实存在的情况（下载完整校验失败等），
@@ -468,7 +468,7 @@ def _record(plan: RepairPlan, outcome: RepairOutcome, meta: _JournalMeta) -> Non
         )
         get_journal().record(rec)
         outcome.journal_id = rec.id
-    except Exception:  # noqa: BLE001 - 记账失败不能把已完成的修复变成失败状态
+    except Exception:  # noqa: BLE001 - ошибка записи не должна превращать завершённое исправление в состояние ошибки
         outcome.journal_id = ""
 
 
@@ -499,9 +499,9 @@ def repair_capability(
 ) -> list[RepairOutcome]:
     """对一个能力尝试修复，返回逐计划的结果。
 
-    一次失败只试一条路：第一个计划跑过之后，无论成败都**不再试第二个**。
-    在同一次缺件上连续换路子正是本次事故里最烧时间的部分（8 条 Bash 换来一套
-    编造的机制）。真有第二个必要，由人看完回执后再发起。
+    При одной неудаче пробуется только один путь：после первого плана, независимо от результата, **второй не пробуется**.
+    Последовательная смена путей на одном и том же отсутствующем элементе — самая затратная часть этой аварии（8 команд Bash дали одну
+    выдуманную схему）。Если действительно нужен второй, человек инициирует после просмотра квитанции。
     """
     plans = plans_for_capability(cap_name)
     if not plans:
@@ -526,7 +526,7 @@ def _away_kwargs(settings: Any) -> dict[str, Any]:
 
         away, note = get_policy_state().is_away(int(_get(settings, "away_idle_minutes", 0) or 0))
         return {"away": away, "away_note": note or ""}
-    except Exception:  # noqa: BLE001 - 在场状态读不到时不拦修复
+    except Exception:  # noqa: BLE001 - если состояние присутствия не читается, не блокировать исправление
         return {"away": False}
 
 
@@ -566,7 +566,7 @@ def history(limit: int = 10) -> list[dict[str, Any]]:
     """最近的修复记录（读 `actions.jsonl`，`/health caps --history` 用）。"""
     try:
         rows = get_journal().recent(limit=200)
-    except Exception:  # noqa: BLE001 - 账本不可读时给空表，报告里如实标「读不到」
+    except Exception:  # noqa: BLE001 - если журнал не читается, вернуть пустую таблицу; в отчёте честно пометить «не читается»
         return []
     out: list[dict[str, Any]] = []
     for rec in rows:

@@ -338,7 +338,7 @@ class BashTool(Tool):
         cmd = args.get("command", "")
         kind = classify(cmd)
         if kind == "dangerous":
-            return PermissionResult.deny(f"命令匹配危险模式: {cmd}")
+            return PermissionResult.deny(f"Команда соответствует опасному шаблону: {cmd}")
         if kind == "readonly":
             return PermissionResult.allow("只读命令自动放行")
 
@@ -684,5 +684,5 @@ class BashTool(Tool):
     def activity_description(self, args: dict[str, Any] | None = None) -> str | None:
         if args and args.get("command"):
             cmd = args["command"]
-            return f"运行 {cmd[:60]}{'...' if len(cmd) > 60 else ''}"
+            return f"запуск {cmd[:60]}{'...' if len(cmd) > 60 else ''}"
         return None

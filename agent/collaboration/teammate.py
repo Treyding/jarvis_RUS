@@ -455,7 +455,7 @@ class TeammateRunner:
     ) -> None:
         """执行一轮对话（用户消息 → LLM → 工具 → 回灌）。"""
         if parent_ui:
-            parent_ui.info(f"  [{self._identity.agent_name}] 开始处理: {user_text[:60]}...")
+            parent_ui.info(f"  [{self._identity.agent_name}] Начинаю обработку: {user_text[:60]}...")
 
         try:
             stats = await loop.run(user_text, ctx)
@@ -471,7 +471,7 @@ class TeammateRunner:
             get_activity_registry().update_agent(
                 self._identity.agent_id,
                 status="idle",
-                activity="本轮完成，等待新任务",
+                activity="Текущий раунд завершён, ожидание новой задачи",
                 iterations=stats.iterations,
                 tool_calls=stats.tool_calls,
                 current_tool="",
@@ -481,7 +481,7 @@ class TeammateRunner:
 
             flush_ui(ctx.ui)
             if parent_ui:
-                parent_ui.error(f"  [{self._identity.agent_name}] 执行异常: {e}")
+                parent_ui.error(f"  [{self._identity.agent_name}] Ошибка выполнения: {e}")
             try:
                 from .activity import get_activity_registry
 
@@ -568,7 +568,7 @@ class TeammateRunner:
     def _claim_available_task(self, parent_ui: Any) -> bool:
         """从 TaskList 领取一个可执行的 pending 任务。
 
-        使用 TaskList.update 的原子性保证并发安全；返回 True 表示领取成功。
+        Используй атомарность TaskList.update для обеспечения потокобезопасности; возврат True означает успешное получение.
         """
         if self._task_list is None:
             return False
@@ -619,7 +619,7 @@ class TeammateRunner:
                     return True
         except Exception as e:
             if parent_ui:
-                parent_ui.error(f"  [{self._identity.agent_name}] 领取任务失败: {e}")
+25.                  parent_ui.error(f"  [{self._identity.agent_name}] Не удалось получить задачу: {e}")
         return False
 
     async def _maybe_complete_current_task(self) -> None:
@@ -638,7 +638,7 @@ class TeammateRunner:
                             from_name=self._identity.agent_name,
                             task_id=task_id,
                             status="completed",
-                            summary=f"{self._identity.agent_name} 完成任务 #{task_id}",
+                            summary=f"{self._identity.agent_name} завершил задачу #{task_id}",
                         ),
                         self._identity.team_name,
                     )
@@ -676,11 +676,11 @@ class TeammateRunner:
         """向 leader 请求计划审批。
 
         Args:
-            plan_text: 计划内容。
-            timeout: 等待超时（秒）。
+            plan_text: Содержимое плана.
+            timeout: Таймаут ожидания (сек).
 
         Returns:
-            (是否批准, 反馈文本)。超时视为驳回。
+            (одобрено ли, текст обратной связи). Таймаут считается отклонением.
         """
         request_id = self._reset_approval_events()
         self._state.pending_request_id = request_id
@@ -713,13 +713,13 @@ class TeammateRunner:
         """向 leader 请求执行某操作的权限。
 
         Args:
-            action: 操作描述。
-            tool: 涉及工具名。
-            args: 工具参数快照。
-            timeout: 等待超时（秒）。
+            action: Описание операции.
+            tool: Имя задействованного инструмента.
+            args: Снимок параметров инструмента.
+            timeout: Таймаут ожидания (сек).
 
         Returns:
-            (是否批准, 反馈文本)。超时视为驳回。
+            (одобрено ли, текст обратной связи). Таймаут считается отклонением.
         """
         request_id = self._reset_approval_events()
         self._state.pending_request_id = request_id

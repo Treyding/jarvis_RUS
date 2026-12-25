@@ -260,7 +260,7 @@ def remove_shortcut() -> tuple[bool, str]:
             return True, f"已删除 {lnk}"
         return True, f"快捷方式不存在：{lnk}"
     except OSError as e:
-        return False, f"删除失败：{e}"
+        return False, f"удалитьсбой：{e}"
 
 
 def status_text() -> str:
@@ -288,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     if action == "status":
         print(status_text())
         return 0
-    print("用法：python -m agent.resident.shortcut install|uninstall|status")
+    print("использование: python -m agent.resident.shortcut install|uninstall|status")
     return 2
 
 

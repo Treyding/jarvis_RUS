@@ -68,22 +68,22 @@ _KV_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
 # 新建 models.toml 时写入的头部说明
 HEADER_LINES: tuple[str, ...] = (
-    "# jarvis 模型配置（models.toml）",
+    "# конфигурация моделей jarvis (models.toml)",
     "#",
-    "# 与 settings.toml 同层：项目级 configs/models.toml、用户级 ~/.jarvis/models.toml。",
-    "# 加载顺序（后者覆盖前者）：",
+    "# на одном уровне с settings.toml: проектный configs/models.toml, пользовательский ~/.jarvis/models.toml.",
+    "# порядок загрузки (последующий перекрывает предыдущий):",
     "#   configs/settings.toml → configs/models.toml",
     "#   → ~/.jarvis/settings.toml → ~/.jarvis/models.toml",
-    "#   → 环境变量（JARVIS_* / DASHSCOPE_API_KEY 等）→ CLI 参数",
+    "#   → переменные окружения (JARVIS_* / DASHSCOPE_API_KEY и т.п.) → параметры CLI",
     "#",
-    "# 本文件承载模型域配置：当前模型、密钥、可选模型列表与自定义模型。",
+    "# файл содержит конфигурацию моделей: текущую модель, ключи, список доступных и пользовательские модели.",
     "# provider / provider_sdk / model / last_model / api_key / base_url / max_tokens /",
-    "# temperature / enable_thinking / thinking_budget / vendor_fallback 等顶层键",
-    "# 必须写在任何 [section] 之前——[llm.models] 之后的顶层键会被 TOML 静默解析进",
-    "# 该子表，导致「配置写了不生效」。",
+    "# верхнеуровневые ключи temperature / enable_thinking / thinking_budget / vendor_fallback",
+    "# должны идти до любой [section] — верхнеуровневые ключи после [llm.models] TOML молча помещает в",
+    "# эту подтаблицу, из-за чего «настройка задана, но не действует».",
     "#",
-    "# [llm.custom_models.\"*\"] 与 last_model 由程序回写（/models、jarvis init、",
-    "# 切换模型），手动编辑保留其结构即可；api_key 建议走环境变量或系统 keyring。",
+    "# [llm.custom_models.\"*\"] и last_model перезаписываются программой (/models, jarvis init,",
+    "# смена модели), при ручной правке сохраняйте структуру; api_key лучше через переменные окружения или системный keyring.",
 )
 
 
@@ -266,8 +266,8 @@ def upsert_custom_model(
 ) -> bool:
     """写入自定义模型到用户级 models.toml 的 ``[llm.custom_models."<name>"]`` 节。
 
-    已存在则整段替换，否则追加；注释与其他内容原样保留。api_key 非空时同步
-    写入系统 keyring（S-01，TOML 明文作降级兜底）。返回 True 表示写入成功。
+    Если существует — заменить весь блок, иначе добавить; комментарии и остальное содержимое сохраняются. Если api_key непустой, синхронно
+    записать в системный keyring (S-01, открытый TOML как резервный fallback). True означает успешную запись.
 
     @author aceFelix
     """
@@ -325,8 +325,8 @@ def upsert_last_model(model_name: str) -> bool:
 def remove_custom_model(name: str, *, path: Path | None = None) -> bool:
     """从用户级 models.toml 删除 ``[llm.custom_models."<name>"]`` 段（/models 删除）。
 
-    段不存在或文件不存在返回 False；其余内容与注释原样保留，顺带清掉旧版
-    追加的「# 自定义模型」孤立注释。
+    Если секции или файла нет — вернуть False; остальное содержимое и комментарии сохраняются, попутно удаляется старая
+    добавленная одиночная строка «# пользовательские модели».
 
     @author aceFelix
     """
@@ -363,10 +363,10 @@ def save_init_model(
 ) -> Path:
     """``jarvis init`` 落盘：用户级 models.toml 写自定义模型 + last_model + 顶层兜底。
 
-    与 /models 添加自定义模型同口径：写 [llm.custom_models."<model>"] 让模型可被
-    选中，写 last_model 让下次启动默认用它，并兜底 vendor / provider_sdk 顶层键
-    （仅缺失时补写，不覆盖用户已有选择）。api_key 非空时同步系统 keyring。
-    返回写入的文件路径（供 CLI 提示展示）。
+    Та же логика, что и добавление пользовательской модели в /models: записать [llm.custom_models."<model>"], чтобы модель можно было
+    Выбрать, записать last_model, чтобы следующий запуск использовал его по умолчанию, и подстраховать верхнеуровневые ключи vendor / provider_sdk
+    (дописывать только при отсутствии, не перезаписывать существующий выбор пользователя). При непустом api_key синхронизировать системный keyring.
+    Возвращает путь записанного файла (для отображения в подсказке CLI).
 
     @author aceFelix
     """
@@ -401,21 +401,21 @@ def save_init_model(
 def save_dashscope_api_key(api_key: str) -> Path | None:
     """把**语音专用**的 DashScope API Key 写入用户级 models.toml 顶层。
 
-    为什么写 models.toml 而不是 settings.toml：``dashscope_api_key`` 是
-    ``MODEL_TOP_KEYS`` 的成员，启动期 ``split_model_config`` 会把它从
-    settings.toml 搬进 models.toml。写错文件的效果是「引导里填了，重启后却没了」，
-    所以这里必须写拆分后的最终归属地。
+    Почему пишем models.toml, а не settings.toml: ``dashscope_api_key`` — это
+    член ``MODEL_TOP_KEYS``; при запуске ``split_model_config`` переносит его из
+    settings.toml в models.toml. Эффект записи не в тот файл: «в мастере заполнили, после перезапуска пропало»,
+    поэтому здесь нужно писать итоговое место после разделения.
 
-    为什么**同时**写 keyring 和 TOML 明文：``load_settings`` 只从 TOML 顶层读这个
-    字段（``env.py`` 也只会用 ``settings.vendor`` 去 keyring 查**主** key），
-    并不回填 dashscope 这一项。所以 keyring 在这里只是额外的安全副本，TOML 才是
-    真正被读取的那份——别"优化"成只写 keyring，那会让语音彻底取不到 key。
+    Почему **одновременно** пишем keyring и открытый TOML: ``load_settings`` читает это только с верхнего уровня TOML
+    поле (``env.py`` тоже ищет в keyring только **основной** key через ``settings.vendor``),
+    и не заполняет обратно пункт dashscope. Поэтому keyring здесь лишь дополнительная безопасная копия, а TOML —
+    реально читаемая копия — не «оптимизируйте» до записи только в keyring, иначе голос вообще не получит key.
 
     Args:
-        api_key: 明文 key；空串表示不写（返回 ``None``）。
+        api_key: открытый key; пустая строка означает не записывать (возвращает ``None``).
 
     Returns:
-        写入的文件路径；写入失败或 key 为空返回 ``None``。
+        Путь записанного файла; при ошибке записи или пустом key возвращает ``None``.
 
     @author aceFelix
     """
@@ -490,14 +490,14 @@ def _trim_blank(lines: list[str]) -> list[str]:
 def _detach_next_leading(body: list[str]) -> tuple[list[str], list[str]]:
     """摘出段体末尾「空行 + 注释」组，交还给下一个 section。
 
-    section 段的物理范围是「本节头 → 下一个节头前」，其中紧贴下一个节头的注释块
-    语义上属于下一个 section（人的写法：空行 + 说明 + 下一节头）。若不摘出，会把
-    下一段的说明注释一起搬进 models.toml，源文件反而丢注释。
+    Физический диапазон section — «заголовок этого раздела → перед следующим заголовком», причём блок комментариев вплотную к следующему заголовку
+    семантически относится к следующему section (человеческий стиль: пустая строка + пояснение + следующий заголовок). Если не отделить,
+    пояснительный комментарий следующего раздела перенёсся бы в models.toml, а исходный файл потерял бы комментарий.
 
-    注释块紧贴本节内容（无空行分隔）时不摘，视为本节内容的尾注释。
+    Блок комментариев вплотную к содержимому раздела (без пустой строки) не отделяем, считаем его хвостовым комментарием этого раздела.
 
     Returns:
-        ``(本节保留的段体, 交给下一块的尾部行)``（含分隔空行）。
+        ``(оставляемое тело раздела, хвостовые строки для следующего блока)`` (включая разделяющую пустую строку).
 
     @author aceFelix
     """
@@ -520,8 +520,8 @@ def _detach_next_leading(body: list[str]) -> tuple[list[str], list[str]]:
 def _render_blocks(blocks: list[tuple[bool, list[str]]]) -> list[str]:
     """把若干行块拼成输出行列表（保留源文件的分组空行）。
 
-    块元素为 ``(源文件中该块前是否有空行, 行列表)``：源文件里紧挨着的顶层键
-    保持紧凑（不强行插入空行），节块前始终空一行，用户手写的分组空行原样保留。
+    Элемент блока — ``(есть ли в исходном файле пустая строка перед блоком, список строк)``: верхнеуровневые ключи, идущие подряд в исходном файле,
+    остаются компактными (не вставляем пустую строку принудительно), перед блоком section всегда одна пустая строка, пользовательские групповые пустые строки сохраняются как есть.
 
     @author aceFelix
     """
@@ -561,14 +561,14 @@ def _block_header(block: list[str]) -> str | None:
 def split_model_config(settings_path: Path, models_path: Path | None = None) -> bool:
     """把 settings.toml 里的模型域内容拆分到同层 models.toml（幂等、保留注释）。
 
-    逐行扫描按「块」归属：块 = 前导注释/空行 + 一条顶层键行或一个 [section] 段。
-    模型域顶层键与 [llm*] 段移入 models.toml（顶层键统一排在段之前，顺带修正
-    顺序陷阱）；其余内容原地保留。models.toml 已有的同名键/段不覆盖（避免覆盖
-    用户新配置）。写回前把原 settings.toml 备份为 ``<name>.bak``（仅首次）。
+    Построчное сканирование по принадлежности к «блоку»: блок = ведущие комментарии/пустые строки + одна строка верхнеуровневого ключа или один раздел [section].
+    Верхнеуровневые ключи модельной области и разделы [llm*] переносятся в models.toml (верхнеуровневые ключи ставятся перед разделами, заодно исправляется
+    ловушка порядка); остальное остаётся на месте. Существующие одноимённые ключи/разделы в models.toml не перезаписываются (чтобы не перезаписать
+    новую конфигурацию пользователя). Перед записью исходный settings.toml сохраняется в ``<name>.bak`` (только в первый раз).
 
     Returns:
-        True 表示发生了拆分（写入了 models.toml 且清理了 settings.toml）；
-        False 表示无模型域内容可拆（已迁移过或本就干净）。
+        True означает, что разделение произошло (записан models.toml и очищен settings.toml);
+        False означает, что модельного содержимого для разделения нет (уже мигрировано или изначально чисто).
 
     @author aceFelix
     """
@@ -681,8 +681,8 @@ def split_model_config(settings_path: Path, models_path: Path | None = None) -> 
 def auto_split_user_config(settings_path: Path) -> bool:
     """启动期自动拆分（由 settings.load_settings 调用），失败静默不影响启动。
 
-    仅在 settings.toml 确实含模型域内容时才动文件；迁移是整理性操作，异常一律
-    吞掉（读写失败、权限不足等），并记 diag 日志留痕。
+    Файл трогаем только если settings.toml действительно содержит модельную область; миграция — упорядочивающая операция, исключения всегда
+    проглатываются (ошибки чтения/записи, недостаточно прав и т. п.) и фиксируются в diag-логе.
 
     @author aceFelix
     """

@@ -42,11 +42,11 @@ def discover_and_register(
         tool = CliAnythingTool(harness)
         tool.deferred = True  # harness 工具延迟加载，通过 ToolSearch 按需发现
         if tool.name in registry:
-            logger.debug("harness 已存在，跳过: %s", tool.name)
+            logger.debug("harness уже существует, пропуск: %s", tool.name)
             continue
         registry.register(tool)
         registered += 1
-        logger.info("已注册 cli_anything harness: %s", tool.name)
+        logger.info("Зарегистрирован cli_anything harness: %s", tool.name)
     return registered
 
 

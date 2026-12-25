@@ -127,7 +127,7 @@ class CameraShotTool(Tool):
             return ValidationResult.fail("camera_index 必须是非负整数")
         fmt = args.get("format", "jpeg")
         if fmt not in ("jpeg", "png"):
-            return ValidationResult.fail("format 必须是 jpeg 或 png")
+            return ValidationResult.fail("format должно быть jpeg или png")
         max_size = args.get("max_size", 1280)
         if not isinstance(max_size, int) or max_size < 0:
             return ValidationResult.fail("max_size 必须是非负整数")
@@ -199,9 +199,9 @@ class CameraShotTool(Tool):
         summary = (
             f"已拍摄摄像头照片\n"
             f"摄像头: {cam_idx}\n"
-            f"路径: {save_path}\n"
+            f"путь: {save_path}\n"
             f"尺寸: {w} x {h}\n"
-            f"时间: {ts}\n"
+            f"время: {ts}\n"
             + image_receipt(
                 bool(images), fmt=fmt, max_size=max_size, visible=vision_hint(ctx)
             )

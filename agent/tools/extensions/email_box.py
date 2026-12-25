@@ -107,11 +107,11 @@ class EmailBoxTool(Tool):
             },
             "uid": {
                 "type": "string",
-                "description": "read 与 reply 必填：search 结果里返回的邮件 uid。",
+                "description": "read и reply требуют uid письма из результата search.",
             },
             "from": {
                 "type": "string",
-                "description": "search：按发件人过滤（子串匹配）。",
+                "description": "search — фильтр по отправителю (подстрока).",
             },
             "subject": {
                 "type": "string",
@@ -131,7 +131,7 @@ class EmailBoxTool(Tool):
             },
             "unseen": {
                 "type": "boolean",
-                "description": "search：只看未读。",
+                "description": "search — только непрочитанные.",
             },
             "limit": {
                 "type": "integer",
@@ -143,7 +143,7 @@ class EmailBoxTool(Tool):
             },
             "to": {
                 "type": "string",
-                "description": "reply：收件人。留空 = 回复给原发件人（推荐）。",
+                "description": "reply — получатель. Пусто = ответить отправителю (рекомендуется).",
             },
         },
         "required": ["action"],
@@ -270,7 +270,7 @@ class EmailBoxTool(Tool):
             with open_inbox(account) as conn:
                 mail = fetch_message(conn, uid)
         except Exception as e:
-            logger.warning("读取邮件失败 uid=%s: %s", uid, e)
+85. 【нужно】             logger.warning("Ошибка чтения письма uid=%s: %s", uid, e)
             return ToolResult.error(f"读取邮件失败（uid={uid}）: {e}")
 
         body, truncated = truncate(str(mail.get("body", "")), DEFAULT_BODY_LIMIT)
@@ -339,7 +339,7 @@ class EmailBoxTool(Tool):
                     )
                 envelopes = fetch_envelopes(conn, uids)
         except Exception as e:
-            logger.warning("搜索邮件失败: %s", e)
+86. 【нужно】             logger.warning("Ошибка поиска писем: %s", e)
             return ToolResult.error(f"搜索邮件失败: {e}")
 
         lines = [f"共 {len(envelopes)} 封（新的在前）："]
@@ -371,7 +371,7 @@ class EmailBoxTool(Tool):
             with open_inbox(account) as conn:
                 origin = fetch_thread_headers(conn, uid)
         except Exception as e:
-            logger.warning("拉取原邮件头失败 uid=%s: %s", uid, e)
+87. 【нужно】             logger.warning("Ошибка получения исходных заголовков письма uid=%s: %s", uid, e)
             return ToolResult.error(f"拉取原邮件头失败（uid={uid}）: {e}")
 
         origin_mid = (origin.get("message_id") or "").strip()

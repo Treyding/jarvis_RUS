@@ -44,11 +44,11 @@ _ALIASES: dict[str, tuple[str, ...]] = {
     "打开": ("open", "navigate", "launch"),
     "抓取": ("fetch", "get", "crawl"),
     "获取": ("get", "fetch"),
-    "文本": ("text", "gettext"),
+    "текст": ("text", "gettext"),
     "截图": ("screenshot",),
     "点击": ("click",),
     "输入": ("type", "fill", "input"),
-    "搜索": ("search",),
+    "поиск": ("search",),
 }
 
 # 单个工具 schema 与整次返回体的字符上限：避免 56KB 级返回被截断后
@@ -157,7 +157,7 @@ class ToolSearchTool(Tool):
                 sample = ", ".join(all_names[:30])
                 hint += f"\n可用延迟工具（共 {len(all_names)} 个）: {sample}"
                 if len(all_names) > 30:
-                    hint += f" ... 等 {len(all_names) - 30} 个"
+                    hint += f"  и ещё {len(all_names) - 30}"
             # 兜底提示：避免模型换个关键词反复重试同一个不存在的工具空转
             hint += (
                 "\n\n提示：若你已换过多个关键词仍搜不到目标工具，"
@@ -182,7 +182,7 @@ class ToolSearchTool(Tool):
             lines.append(f"## {tool.name}")
             if tool.name not in deferred_names:
                 lines.append("状态: 已可用（常驻工具，直接调用）")
-            lines.append(f"描述: {tool.description.split(chr(10), 1)[0]}")
+            lines.append(f"описание: {tool.description.split(chr(10), 1)[0]}")
             # 能力前置状态：让模型在**决定调用之前**就知道这个工具现在跑不通。
             # 以前这里只写“已加载到可用列表”，而“可用”其实只意味着包能 import——
             # playwright 内核缺失时就是这句话让模型去撞一个必失败的调用，然后被自动重试。
@@ -190,7 +190,7 @@ class ToolSearchTool(Tool):
             note = _capability_note(tool.name)
             if note:
                 lines.append(note)
-            lines.append(f"参数:\n```json\n{schema_str}\n```\n")
+            lines.append(f"параметр:\n```json\n{schema_str}\n```\n")
             # 整体超长：保留已拼内容并明确告知还有多少条没展开
             if sum(len(line) for line in lines) >= _MAX_RESULT_CHARS:
                 remaining = len(matches) - index - 1

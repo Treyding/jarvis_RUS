@@ -81,7 +81,7 @@ class PreferenceTool(Tool):
             "action": {
                 "type": "string",
                 "enum": ["list", "remember", "forget", "accept"],
-                "description": "list=列出现有偏好与候选；remember=记一条；accept=接受一条候选；forget=忘掉/拒掉一条",
+                "description": "list — список предпочтений/кандидатов; remember — запомнить; accept — принять; forget — забыть/отклонить",
             },
             "key": {
                 "type": "string",
@@ -94,7 +94,7 @@ class PreferenceTool(Tool):
             "when_app": {
                 "type": "string",
                 "description": (
-                    "条件一：前台程序名（不分大小写，含即算）。多个用逗号分隔，"
+                    "условие 1: имя программы на переднем плане (без учёта регистра). Несколько — через запятую,"
                     "如 Code.exe,Qoder.exe,idea64.exe——用户说『写代码时』通常不止一个编辑器"
                 ),
             },
@@ -104,7 +104,7 @@ class PreferenceTool(Tool):
             },
             "when_hours": {
                 "type": "string",
-                "description": "条件三：时间段，如『22-7』（含端点，支持跨午夜）",
+                "description": "условие 3: интервал времени, напр. '22-7' (включая границы, через полночь)",
             },
             "said": {
                 "type": "string",
@@ -112,7 +112,7 @@ class PreferenceTool(Tool):
             },
             "id": {
                 "type": "string",
-                "description": "forget / accept 用：偏好 id 或前缀（list 里能看到）",
+                "description": "forget/accept — id предпочтения или префикс (виден в list)",
             },
         },
         "required": ["action"],
@@ -138,7 +138,7 @@ class PreferenceTool(Tool):
                 # 无条件偏好就是改配置，不该走这条路——否则"记一条偏好"会变成
                 # 偷偷永久改配置，而且不入账本、不可 /undo。
                 return ValidationResult.fail(
-                    "带条件的偏好至少要给一个条件（when_app / when_workdir / when_hours）；"
+                    "условное предпочтение — минимум одно условие (when_app / when_workdir / when_hours);"
                     "无条件地长期改，请直接用 ConfigSet（那会入账本、可 /undo）"
                 )
         if action in ("forget", "accept") and not str(args.get("id") or "").strip():

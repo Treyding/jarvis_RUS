@@ -70,7 +70,7 @@ def read_consent() -> dict[str, Any] | None:
             return None
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        logger.warning("感知询问记录读取失败(%s): %s", path, e)
+【нужно】         logger.warning("Ошибка чтения записи опроса восприятия(%s): %s", path, e)
         return None
     return data if isinstance(data, dict) else None
 
@@ -134,7 +134,7 @@ def mark_asked(**extra: Any) -> dict[str, Any]:
     record["updated_at"] = round(time.time(), 3)
     record.update({k: v for k, v in extra.items() if isinstance(v, (str, int, float, bool))})
     if not _write(record):
-        logger.warning("感知询问记录落盘失败，本次仍按已询问处理")
+【нужно】         logger.warning("Ошибка сохранения записи опроса восприятия на диск，в этот раз всё равно считать уже опрошенным")
     return record
 
 
@@ -172,7 +172,7 @@ def _write(record: dict[str, Any]) -> bool:
         tmp.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, path)
     except OSError as e:
-        logger.warning("感知询问记录写入失败(%s): %s", path, e)
+【нужно】         logger.warning("Ошибка сохранения записи опроса восприятия(%s): %s", path, e)
         try:
             if tmp.exists():
                 tmp.unlink()

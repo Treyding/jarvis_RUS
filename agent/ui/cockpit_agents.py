@@ -58,15 +58,15 @@ FAILED = "failed"
 #: 台账里未收尾的状态
 _ACTIVE_STATUSES = ("starting", "running", "thinking")
 
-#: 状态 → 中文展示
+#: статус → русское отображение (показать в карточке агента)
 _STATUS_TEXT = {
-    "starting": "启动中",
-    "running": "运行中",
-    "thinking": "思考中",
-    "idle": "空闲",
-    "done": "完成",
-    "failed": "失败",
-    "stopped": "已停止",
+    "starting": "запускается",
+    "running": "работает",
+    "thinking": "думает",
+    "idle": "бездействует",
+    "done": "завершено",
+    "failed": "сбой",
+    "stopped": "остановлено",
 }
 
 #: 参与“是否有变化”判断的展示字段（更新频繁的 updated_at 不算）
@@ -541,9 +541,9 @@ class AgentCardWindow:
     def _draw_identity(self, spec: AgentCardSpec) -> None:
         """身份行：``explorer · 子代理`` 或 ``coder · 队友 · team``。"""
         if spec.mode == "teammate":
-            identity = f"{spec.role} · 队友" + (f" · {spec.team}" if spec.team else "")
+            identity = f"{spec.role} · напарник" + (f" · {spec.team}" if spec.team else "")
         else:
-            identity = f"{spec.role} · 子代理"
+            identity = f"{spec.role} · субагент"
         self.canvas.create_text(
             14, 48, text=clip(identity, 44), fill=DIM, font=FONT_SMALL, anchor="w",
         )
@@ -566,15 +566,15 @@ class AgentCardWindow:
         if spec.state == FAILED and spec.error:
             line, color = spec.error, RED
         elif spec.state == IDLE:
-            line, color = "空闲 · 等待任务", DIM
+            line, color = "свободен · ждёт задачи", DIM
         elif spec.current_tool:
-            line, color = f"调用 {spec.current_tool}", AMBER
+            line, color = f"вызов {spec.current_tool}", AMBER
         elif spec.activity:
             line, color = spec.activity, AMBER
         elif spec.output:
             line, color = spec.output, DIM
         else:
-            line, color = "准备中", DIM
+            line, color = "подготовка", DIM
         self.canvas.create_text(
             14, 92, text=clip(line, 48), fill=color,
             font=FONT_MONO if spec.state == ACTIVE else FONT_SMALL, anchor="w",
@@ -583,7 +583,7 @@ class AgentCardWindow:
     def _draw_footer(self, spec: AgentCardSpec, now: float) -> None:
         """底部统计行；运行中叠加扫描线。"""
         status = _STATUS_TEXT.get(spec.status, spec.status)
-        line = f"{spec.iterations} 轮 · {spec.tool_calls} 工具 · {status}"
+        line = f"{spec.iterations} циклов · {spec.tool_calls} инструментов · {status}"
         self.canvas.create_text(
             14, AGENT_CARD_H - 14, text=clip(line, 44),
             fill=self._accent(spec), font=FONT_LABEL, anchor="w",
@@ -641,7 +641,7 @@ class AgentCardManager:
                     window = AgentCardWindow(self.root, self.options)
                 except Exception as exc:  # noqa: BLE001 - 卡片故障不影响主 HUD
                     self._disabled = True
-                    diag_info("ui", f"代理卡创建失败，已禁用: {exc}")
+                    diag_info("ui", f"Не удалось создать карточку агента, отключено: {exc}")
                     self.destroy_all()
                     return
                 self._windows[spec.agent_id] = window

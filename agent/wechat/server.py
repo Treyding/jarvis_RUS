@@ -125,13 +125,13 @@ class WeChatBridge:
             try:
                 data = await self._client.fetch_login_qrcode()
             except Exception as e:
-                self._ui.error(f"获取二维码失败: {e}")
+【нужно】                 self._ui.error(f"Ошибка получения QR-кода: {e}")
                 return False
 
             qrcode = data.get("qrcode", "")
             qrcode_url = data.get("qrcode_img_content", "") or qrcode
             if not qrcode:
-                self._ui.error("服务端未返回二维码")
+                self._ui.error("сервер не вернул QR-код")
                 return False
 
             # 通知上层渲染二维码
@@ -140,9 +140,9 @@ class WeChatBridge:
 
             def _status_cb(status: str) -> None:
                 if status == "scanned":
-                    self._ui.info("已扫码，等待手机端确认...")
+【нужно】                     self._ui.info("QR-код отсканирован，ожидание подтверждения на телефоне...")
                 elif status == "expired":
-                    self._ui.warn("二维码已过期")
+【нужно】                     self._ui.warn("QR-код истёк")
 
             result = await self._client.wait_login_confirmation(
                 qrcode,
@@ -158,20 +158,20 @@ class WeChatBridge:
                 self._login_time = time.time()
                 return True
             if result.get("already_connected"):
-                self._ui.info("服务端提示已连接过，沿用当前连接")
+【нужно】                 self._ui.info("Сервер сообщает о предыдущем подключении，используется текущее подключение")
                 self._login_time = time.time()
                 return True
             if result.get("expired"):
-                self._ui.warn(f"二维码过期，正在重新生成 ({attempt + 1}/{max_attempts})...")
+【нужно】                 self._ui.warn(f"QR-код истёк，идёт повторная генерация ({attempt + 1}/{max_attempts})...")
                 continue
             if result.get("timeout"):
-                self._ui.warn("扫码超时")
+【нужно】                 self._ui.warn("Тайм-аут сканирования QR-кода")
                 return False
             if result.get("verify_code_blocked"):
-                self._ui.warn("配对码多次错误，正在刷新二维码...")
+【нужно】                 self._ui.warn("Код сопряжения несколько раз введён неверно，идёт обновление QR-кода...")
                 continue
 
-        self._ui.error("多次登录失败，请稍后重试")
+【нужно】         self._ui.error("Несколько неудачных попыток входа，повторите попытку позже")
         return False
 
     # ---- 主消息循环 ----
@@ -185,7 +185,7 @@ class WeChatBridge:
         # 而 run_loop() 在独立线程的新 loop 中运行，必须重建 session。
         self._client.reset_session()
 
-        self._ui.info("微信消息监听已启动，发消息给 ClawBot 即可与贾维斯对话")
+10.          self._ui.info("Прослушивание сообщений WeChat запущено，отправка сообщения ClawBot позволяет поговорить с Джарвисом")
 
         # 启动重连监控
         reconnect_task = asyncio.create_task(self._reconnect_monitor())
@@ -198,7 +198,7 @@ class WeChatBridge:
                     if not self._running:
                         break
                     # 网络错误等，短暂等待后重试
-                    self._ui.warn(f"微信轮询异常: {e}，5s 后重试")
+11.                      self._ui.warn(f"Ошибка опроса WeChat: {e}，повтор через 5s")
                     await asyncio.sleep(5)
                     continue
 
@@ -277,7 +277,7 @@ class WeChatBridge:
             else:
                 await self._exec_query(text, wechat_ctx)
         except Exception as e:
-            ui.error(f"查询失败: {e}")
+【нужно】             ui.error(f"Сбой запроса: {e}")
 
         return ui.get_reply()
 
@@ -328,7 +328,7 @@ class WeChatBridge:
             try:
                 await self._client.send_message(to_id, context_token, chunk)
             except Exception as e:
-                self._ui.warn(f"微信消息发送失败: {e}")
+【нужно】                 self._ui.warn(f"Ошибка отправки сообщения WeChat: {e}")
             # 分段间短暂间隔，避免频率限制
             if len(chunks) > 1:
                 await asyncio.sleep(0.5)

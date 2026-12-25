@@ -93,7 +93,7 @@ def _run_tray(settings: Settings, log: Any) -> int:
         from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
         from PySide6.QtWidgets import QApplication
     except ImportError:
-        log.error("未安装 PySide6：pip install \"jarvis-agent[resident]\"")
+        log.error("не установлено PySide6：pip install \"jarvis-agent[resident]\"")
         _say("缺少 PySide6：pip install \"jarvis-agent[resident]\" 或 pip install \"PySide6>=6.5\"")
         return _EXIT_NO_QT
 
@@ -220,7 +220,7 @@ def _run_tray(settings: Settings, log: Any) -> int:
 def _say(message: str) -> None:
     """向控制台输出提示（pythonw 下 sys.stdout 为 None，静默跳过）。
 
-    生产形态是 pythonw（无控制台），`print()` 在这种环境会因为 stdout 为
+【нужно】     Производственная форма — pythonw（без консоли），`print()` в такой среде из-за того что stdout является
     None 抛 AttributeError——提示语先经本函数，保证无控制台也能正常启动。
     """
     if sys.stdout is None:

@@ -98,10 +98,10 @@ def _dist_available() -> bool:
 def latest_version(timeout: float = _HTTP_TIMEOUT_SECONDS) -> str | None:
     """查询最新版本：PyPI 优先，失败后回退 GitCode Release。
 
-    国内网络常连不上 pypi.org，但 GitCode 可用；两者都失败才返回 None。
+    В локальной сети часто нет доступа к pypi.org, но GitCode доступен; None возвращается, только если оба недоступны.
 
-    @param timeout: 单次请求超时秒数
-    @return 最新版本字符串；不可用时为 None
+    @param timeout: таймаут одного запроса в секундах
+    @return строка последней версии; None, если недоступно
     """
     pypi = _latest_from_pypi(timeout)
     if pypi:
@@ -146,10 +146,10 @@ def _latest_from_gitcode(timeout: float = 4.0) -> str | None:
 def _version_key(ver: str) -> tuple:
     """把版本号解析成可比较的元组（宽松，非严格 PEP 440）。
 
-    数字段按整数比较，预发布后缀（如 rc1）保留，保证 ``2.1.10 > 2.1.9``。
+    Числовые сегменты сравниваются как целые, суффикс предрелиза (например, rc1) сохраняется, чтобы ``2.1.10 > 2.1.9``.
 
-    @param ver: 版本字符串
-    @return 可比较元组
+    @param ver: строка версии
+    @return сравнимый кортеж
     """
     parts: list[tuple[int, int, str]] = []
     for seg in re.split(r"[.\-+]", ver):
@@ -166,11 +166,11 @@ def _version_key(ver: str) -> tuple:
 def is_newer(latest: str, current: str) -> bool:
     """判断 latest 是否比 current 更新。
 
-    优先使用 packaging 实现严格 PEP 440 比较；不可用时回退到宽松比较。
+    Предпочтительно использовать packaging для строгого сравнения PEP 440; при недоступности — откат к мягкому сравнению.
 
-    @param latest: 最新版本
-    @param current: 当前版本
-    @return True 表示存在更新
+    @param latest: последняя версия
+    @param current: текущая версия
+    @return True означает наличие обновления
     """
     try:
         from packaging.version import parse as _parse
@@ -265,7 +265,7 @@ def detect_installer() -> str:
     if install_root() is not None:
         return "installer"
     if not _dist_available():
-        return "unknown"  # 直接跑源码，未作为包安装
+        return "unknown"  # запуск из исходников, не установлен как пакет
     if _is_editable_install():
         return "editable"
     # uv tool 的隔离 venv 位于 .../uv/tools/<pkg>
@@ -333,7 +333,7 @@ def _http_download(
 ) -> None:
     """下载 URL 到本地文件（异常向上抛）。
 
-    @param on_progress: 可选回调 (已下载字节, 总字节)；总字节未知时为 0。
+    @param on_progress: необязательный callback (скачано байт, всего байт); если всего неизвестно — 0.
     """
     req = urllib.request.Request(url, headers={"User-Agent": f"jarvis/{current_version()}"})
     with urllib.request.urlopen(req, timeout=timeout) as resp, dest.open("wb") as fh:
@@ -414,13 +414,13 @@ def run_installer_upgrade(
     @return (是否已安排升级, 说明文字)
     """
     if not _IS_WINDOWS:
-        return False, "当前系统不支持安装器渠道升级。"
+        return False, "Текущая система не поддерживает обновление через установщик."
     root = install_root()
     if root is None:
-        return False, "未检测到安装器安装目录（install.json），无法自动升级。"
+        return False, "Каталог установки установщика (install.json) не обнаружен, автообновление невозможно."
     ver = latest or latest_version()
     if not ver:
-        return False, "无法获取最新版本号（离线或网络受限）。"
+        return False, "Не удалось получить номер последней версии (офлайн или сеть ограничена)."
 
     url = installer_setup_url(ver)
     setup = Path(tempfile.gettempdir()) / f"Jarvis-Setup-{ver}.exe"
@@ -440,7 +440,7 @@ def run_installer_upgrade(
             if _sha256_matches(setup, sha_text):
                 source = candidate
                 break
-            last_error = "sha256 校验失败"
+            last_error = "ошибка проверки sha256"
         except Exception as e:
             last_error = str(e)
     else:
@@ -449,27 +449,27 @@ def run_installer_upgrade(
         except Exception:
             pass
         return False, (
-            f"下载新版安装器失败：{last_error}"
-            "（已尝试 GitCode、GitHub 与国内加速镜像；也可到 "
-            "https://gitcode.com/acefelix/jarvis/releases 手动下载）"
+            f"Ошибка загрузки нового установщика: {last_error}"
+            "（Пробовали GitCode, GitHub и локальные ускоряющие зеркала; также можно вручную скачать с "
+            "https://gitcode.com/acefelix/jarvis/releases скачать вручную）"
         )
 
     log = Path(tempfile.gettempdir()) / f"jarvis-upgrade-{ver}.log"
     try:
         _spawn_deferred_installer(setup, root, log)
     except Exception as e:
-        return False, f"无法启动升级进程：{e}"
+        return False, f"Не удалось запустить процесс обновления: {e}"
     if "gitcode.com" in source:
         via = "GitCode"
     elif source == url:
-        via = "GitHub 直连"
+        via = "GitHub напрямую"
     else:
-        via = f"镜像 {source.split('/')[2]}"
+        via = f"зеркало {source.split('/')[2]}"
     return True, (
-        f"新版 {ver} 已通过{via}下载并完成 sha256 校验，升级安装器已启动。\n"
-        "退出 jarvis 后会显示安装进度窗口，无需勾选组件或点击“下一步”。\n"
-        f"完成后重新执行 `jarvis --version` 应显示 {ver}。\n"
-        f"若 1 分钟后仍是旧版本，请查看安装日志 {log} 与 "
+        f"Новая версия {ver} скачана через {via} и прошла проверку sha256, установщик обновления запущен.\n"
+        "После выхода из jarvis появится окно прогресса установки, выбирать компоненты или нажимать «Далее» не требуется.\n"
+        f"После завершения повторный запуск `jarvis --version` должен показать {ver}.\n"
+        f"Если через 1 минуту всё ещё старая версия, проверьте лог установки {log} и "
         f"{Path(tempfile.gettempdir()) / 'jarvis-upgrade-spawn.log'}。"
     )
 
@@ -506,8 +506,8 @@ def run_upgrade(on_progress=None, latest: str | None = None) -> tuple[bool, str]
     if cmd is None:
         installer = detect_installer()
         if installer == "editable":
-            return False, "当前为开发模式安装（pip install -e .），已跳过自动升级，请手动 git pull。"
-        return False, "无法识别安装方式（可能未作为包安装），请手动升级。"
+            return False, "Текущая установка в режиме разработки (pip install -e .), автообновление пропущено, выполните git pull вручную."
+        return False, "Не удалось определить способ установки (возможно, не установлен как пакет), обновите вручную."
     try:
         proc = subprocess.run(
             cmd,
@@ -515,8 +515,8 @@ def run_upgrade(on_progress=None, latest: str | None = None) -> tuple[bool, str]
             text=True,
             timeout=_UPGRADE_TIMEOUT_SECONDS,
         )
-    except Exception as e:  # 超时 / 找不到可执行文件等
-        return False, f"升级命令执行失败：{e}"
+    except Exception as e:  # таймаут / исполняемый файл не найден и т.п.
+        return False, f"Ошибка выполнения команды обновления: {e}"
     output = ((proc.stdout or "") + (proc.stderr or "")).strip()
     return proc.returncode == 0, output
 
@@ -535,7 +535,7 @@ def format_command(cmd: list[str]) -> str:
 def start_background_check(ui) -> None:
     """启动时后台检查新版本并提示（非阻塞）。
 
-    在守护线程里完成网络查询，检出更新时通过 ``ui.info`` 打印一行提示。
+9.      Выполнить сетевой запрос в фоновом потоке，при обнаружении обновления вывести через ``ui.info`` одну строку подсказки。
     任何异常都吞掉，绝不影响启动。
 
     @param ui: 具备 ``info(text)`` 方法的 UI 对象（通常是 RichCLI）
@@ -555,18 +555,18 @@ def start_background_check(ui) -> None:
             if cmd is None:
                 if detect_installer() == "installer":
                     ui.info(
-                        f"发现新版本 {latest}（当前 {cur}）。"
-                        "运行 /update 自动下载并升级（退出后生效）。"
+                        f"Найдена новая версия {latest} (текущая {cur})."
+                        "Запустите /update для автоматической загрузки и обновления (вступит в силу после выхода)."
                     )
                     return
                 ui.info(
-                    f"发现新版本 {latest}（当前 {cur}）。当前是开发模式（源码）环境，"
-                    f"自动升级会覆盖本地代码，请用 git pull 更新。"
+                    f"Найдена новая версия {latest} (текущая {cur}). Текущая среда — режим разработки (исходники),"
+                    f"Автообновление перезапишет локальный код, обновитесь через git pull."
                 )
                 return
             ui.info(
-                f"发现新版本 {latest}（当前 {cur}）。"
-                f"运行 /update 升级，或手动执行：{format_command(cmd)}。"
+                f"Найдена новая версия {latest} (текущая {cur})."
+                f"Запустите /update для обновления или выполните вручную: {format_command(cmd)}."
             )
         except Exception:
             pass

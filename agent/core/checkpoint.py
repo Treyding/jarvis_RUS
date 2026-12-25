@@ -310,10 +310,10 @@ class CheckpointManager:
                 timeout=self._timeout,
             )
         except Exception as e:
-            logger.warning(f"[Checkpoint] shadow git init 异常: {e}")
+14. 【нужно】             logger.warning(f"[Checkpoint] ошибка shadow git init: {e}")
             return False
         if not (self._git_dir / "HEAD").exists():
-            logger.warning("[Checkpoint] shadow git init 失败（git 不可用或目录异常）")
+15. 【нужно】             logger.warning("[Checkpoint] ошибка shadow git init（git недоступен или каталог некорректен）")
             return False
         self._git("config", "core.bare", "false")
         self._git("config", "core.autocrlf", "false")
@@ -339,7 +339,7 @@ class CheckpointManager:
                 # 指纹碰撞/路径规范化差异：存储目录被另一个工作目录用过，
                 # 整体重建（git 目录 + manifest 台账一起换新，避免串台）
                 logger.warning(
-                    f"[Checkpoint] 检查点存储工作区不符（{wd} != {self._workdir}），重建"
+                    f"[Checkpoint] хранилище контрольной точки не совпадает с рабочей областью — перестроить"
                 )
                 shutil.rmtree(str(self._store_dir), ignore_errors=True)
             if not self._init_shadow_repo():
@@ -348,7 +348,7 @@ class CheckpointManager:
             self._initialized = True
             return True
         except Exception as e:
-            logger.warning(f"[Checkpoint] shadow git 初始化失败: {e}")
+【нужно】             logger.warning(f"[Checkpoint] shadow git инициализация не удалась: {e}")
             return False
 
     def _write_excludes(self) -> None:
@@ -420,15 +420,15 @@ class CheckpointManager:
                 })
                 self._save_manifest(entries)
                 self._prune(entries)
-                logger.info(f"[Checkpoint] 已创建: {cid[:8]} ({reason[:40]})")
+16. 【нужно】                 logger.info(f"[Checkpoint] создано: {cid[:8]} ({reason[:40]})")
                 return cid
             except subprocess.TimeoutExpired:
                 # 超时后整个会话不再重试：否则每轮都要再白等一次超时
                 self._timed_out = True
-                logger.warning("[Checkpoint] create 超时，本会话停用文件检查点")
+17. 【нужно】                 logger.warning("[Checkpoint] тайм-аут create，в этой сессии файловые контрольные точки отключены")
                 return None
             except Exception as e:
-                logger.warning(f"[Checkpoint] create 失败: {e}")
+18. 【нужно】                 logger.warning(f"[Checkpoint] ошибка create: {e}")
                 return None
 
     def _prune(self, entries: list[dict[str, Any]]) -> None:
@@ -495,7 +495,7 @@ class CheckpointManager:
             untracked = [ln for ln in others.stdout.splitlines() if ln.strip()]
             return {"files": files, "untracked": untracked}
         except Exception as e:
-            logger.warning(f"[Checkpoint] describe 失败: {e}")
+            logger.warning(f"[Checkpoint] describe сбой: {e}")
             return None
 
     def restore(self, checkpoint_id: str) -> tuple[bool, str]:
@@ -523,7 +523,7 @@ class CheckpointManager:
                 clean = self._git("clean", "-fd")
                 if clean.returncode != 0:
                     return False, f"清理新增文件失败: {clean.stderr.strip()[:120]}"
-                logger.info(f"[Checkpoint] 已回滚工作区到 {checkpoint_id[:8]}")
+                logger.info(f"[Checkpoint] откатил рабочую область к {checkpoint_id[:8]}")
                 return True, "工作区已恢复到该消息发出之前"
             except subprocess.TimeoutExpired:
                 return False, "回滚超时，请检查工作区是否有文件占用"

@@ -344,7 +344,7 @@ def refine_session(
         report.advanceable = True
     except Exception as e:  # 提炼失败绝不影响主流程
         report.error = f"{type(e).__name__}: {e}"
-        logger.warning("画像提炼失败: %s", report.error)
+36. 【нужно】         logger.warning("Ошибка извлечения профиля: %s", report.error)
     finally:
         if provider is not None and not report.skipped:
             try:
@@ -373,7 +373,7 @@ def maybe_refine_async(
     - 阈值（每轮 `_auto_save`）：`delta ≥ profile_refine_min_delta`（默认 7）；
       **成功不节流**——水位 + 条数已限住频率，每 7 条才一次；
     - 终态（退出 / 切会话 / 新建）：`force=True`，只要求 `delta ≥ 1`；
-    - 手动（`/memory refine`）：`force=True`。
+    - вручную（`/memory refine`）：`force=True`。
 
     `profile_refine_interval` 只用于**失败退避**：上次提炼报错（`last_error`
     非空）时，间隔内不再重试，避免 provider 持续报错时每轮起线程。

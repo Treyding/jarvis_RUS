@@ -259,7 +259,7 @@ def is_known_action(action: str) -> bool:
 def action_label(action: str) -> str:
     """动作的中文短标签；未知动作原样返回，便于展示坏数据。"""
     spec = _SPECS.get(str(action or ""))
-    return spec.label if spec is not None else str(action or "未知")
+    return spec.label if spec is not None else str(action or "неизвестно")
 
 
 def default_miss_policy(action: str) -> str:
@@ -317,14 +317,14 @@ def validate_job(
     if spec is None:
         return f"未知定时动作: {action}（可用: {', '.join(known_actions())}）"
     if repeat not in REPEATS:
-        return f"repeat 必须是 {'/'.join(REPEATS)}，收到: {repeat}"
+        return f"repeat должно быть {'/'.join(REPEATS)}，получено: {repeat}"
     if not spec.allow_repeat and repeat != REPEAT_ONCE:
         return f"{spec.label}任务暂不支持重复执行"
     policy = str(miss_policy or spec.default_miss_policy)
     if policy not in MISS_POLICIES:
-        return f"miss_policy 必须是 {'/'.join(MISS_POLICIES)}，收到: {policy}"
+        return f"miss_policy должно быть {'/'.join(MISS_POLICIES)}，получено: {policy}"
     if action == ACTION_SEND_EMAIL and policy != MISS_SKIP:
-        return "定时邮件固定使用 miss_policy=skip（晚发通常比不发更糟）"
+        return "для отложенной почты всегда miss_policy=skip (позже лучше чем никогда)"
 
     data = dict(payload or {})
     sensitive = find_sensitive_key(data)

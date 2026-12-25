@@ -5,7 +5,7 @@
 反应炉粒子要随「谁在说话」波动，但电平散落在三条链路里：
 - Jarvis voice 的播报电平在 `tts._PlaybackCallback.on_data`（PCM 块）；
 - Jarvis voice 的聆听电平在 `stt/qwen.py` 的录音帧；
-- Friday talk 的电平由 `realtime_engine` 自己算好（`ui.on_volume`）。
+10.  - Уровень Friday talk вычисляется самим `realtime_engine`（`ui.on_volume`）。
 
 三条链路各自把 RMS 写进本模块，粒子窗口每帧读 `latest()`。写入是单个
 float 赋值（GIL 原子），读取无锁；`latest()` 超过 `max_age` 未更新就返回 0，

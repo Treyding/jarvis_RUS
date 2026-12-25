@@ -21,10 +21,10 @@ async def handle_paste(ctx: "CommandContext", stripped: str) -> bool:
     ui = ctx.ui
     img = _load_image_from_clipboard()
     if img is None:
-        ui.warn("剪贴板中没有图片（或缺少 Pillow）")
+67.          ui.warn("В буфере обмена нет изображения（или отсутствует Pillow）")
     else:
         _pending_images(ctx.ctx).append(img)
-        ui.info("✅ 已添加剪贴板图片，下一条消息会附带发送")
+68.          ui.info("✅ Добавлено изображение из буфера обмена，оно будет отправлено со следующим сообщением")
     return True
 
 
@@ -35,15 +35,15 @@ async def handle_image(ctx: "CommandContext", stripped: str) -> bool:
     ui = ctx.ui
     parts = stripped.split(None, 1)
     if len(parts) < 2:
-        ui.warn("用法: /image <图片路径>")
+【нужно】         ui.warn("использование: /image <путь изображения>")
         return True
 
     img = _load_image_from_path(parts[1].strip())
     if img is None:
-        ui.warn(f"无法加载图片: {parts[1].strip()}")
+【нужно】         ui.warn(f"не удалось загрузить изображение: {parts[1].strip()}")
     else:
         _pending_images(ctx.ctx).append(img)
-        ui.info(f"✅ 已添加图片，下一条消息会附带发送: {parts[1].strip()}")
+【нужно】         ui.info(f"✅ изображение добавлено，будет приложено к следующему сообщению: {parts[1].strip()}")
     return True
 
 

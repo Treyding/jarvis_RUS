@@ -119,7 +119,7 @@ class DeadlineTracker:
     管理所有 deadline 的增删改查，提供每日检查逻辑。
     线程安全（_lock 保护 _deadlines 列表）。
 
-    用法::
+    использование:::
 
         tracker = DeadlineTracker()
         tracker.add(title="项目交付", due_date="2026-08-15")

@@ -152,7 +152,7 @@ class _BrowserManager:
                     self._browser = await self._playwright.chromium.launch(headless=headless)
             except Exception:
                 # 系统 Edge/Chrome 被卸载或渠道不可用时，回退自带 Chromium
-                logger.warning("浏览器内核 %s 启动失败，回退 chromium", channel)
+【нужно】                 logger.warning("Не удалось запустить ядро браузера %s，откат к chromium", channel)
                 self._browser = await self._playwright.chromium.launch(headless=headless)
             self._context = await self._browser.new_context(
                 viewport={"width": 1280, "height": 720},
@@ -767,7 +767,7 @@ async def fetch_via_browser(url: str, *, timeout_s: float = 20.0) -> tuple[str, 
     :func:`close_browser`，避免每页都重启浏览器。
 
     Args:
-        url: 目标 URL（http/https）。
+        url: цель URL（http/https）。
         timeout_s: 导航超时秒数。
 
     Returns:

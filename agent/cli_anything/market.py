@@ -99,29 +99,29 @@ def _fetch_url(url: str, timeout: float = _REMOTE_TIMEOUT_SECONDS) -> bytes | No
     """从远程 URL 获取内容。
 
     Args:
-        url: 远程地址。
-        timeout: 超时时间（秒）。
+        url: удалённый адрес。
+        timeout: время таймаута（секунды）。
 
     Returns:
-        响应内容（bytes），失败返回 None。
+        содержимое ответа（bytes），при неудаче возвращает None。
     """
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:  # noqa: S310
             if resp.status != 200:
-                logger.warning("远程请求失败 %s: status=%s", url, resp.status)
+13.                  logger.warning("Ошибка удалённого запроса %s: status=%s", url, resp.status)
                 return None
             return resp.read()
     except urllib.error.HTTPError as e:
-        logger.warning("远程请求 HTTP 错误 %s: %s", url, e.code)
+14.          logger.warning("Ошибка HTTP удалённого запроса %s: %s", url, e.code)
         return None
     except urllib.error.URLError as e:
-        logger.warning("远程请求 URL 错误 %s: %s", url, e.reason)
+15.          logger.warning("Ошибка URL удалённого запроса %s: %s", url, e.reason)
         return None
     except TimeoutError:
-        logger.warning("远程请求超时 %s", url)
+16.          logger.warning("Таймаут удалённого запроса %s", url)
         return None
     except Exception as e:
-        logger.warning("远程请求异常 %s: %s", url, e)
+17.          logger.warning("Исключение при удалённом запросе %s: %s", url, e)
         return None
 
 
@@ -129,11 +129,11 @@ def _fetch_remote_registry(base_url: str | None = None, cache_name: str | None =
     """从 GitHub 远程拉取 registry.json 并缓存。
 
     Args:
-        base_url: 远程 raw 前缀。None 时用官方 CLI-Anything 地址。
-        cache_name: 缓存文件名。None 时用默认名。
+        base_url: удалённый префикс raw。При None используется официальный адрес CLI-Anything。
+        cache_name: имя файла кэша。При None используется имя по умолчанию。
 
     Returns:
-        解析后的 registry dict，失败返回 None。
+        разобранный registry dict，при неудаче возвращает None。
     """
     raw_base = base_url or _REMOTE_RAW_BASE
     url = f"{raw_base}/registry.json"
@@ -148,7 +148,7 @@ def _fetch_remote_registry(base_url: str | None = None, cache_name: str | None =
         cache.write_bytes(data)
         return registry
     except Exception as e:
-        logger.warning("解析远程 registry.json 失败: %s", e)
+18.          logger.warning("Ошибка разбора удалённого registry.json: %s", e)
         return None
 
 
@@ -213,7 +213,7 @@ def _load_registry(
                 try:
                     custom_registry = json.loads(custom_reg_file.read_text(encoding="utf-8")) or {}
                 except Exception as e:
-                    logger.warning("读取jarvis自定义市场本地 registry.json 失败: %s", e)
+                    logger.warning("ошибка чтения локального registry.json кастомного маркета jarvis: %s", e)
 
     # --- ④ CLI-Anything官方本地（含缓存） ---
     if not official_registry:
@@ -222,14 +222,14 @@ def _load_registry(
             try:
                 official_registry = json.loads(cache.read_text(encoding="utf-8")) or {}
             except Exception as e:
-                logger.warning("读取缓存 registry.json 失败: %s", e)
+                logger.warning("ошибка чтения кэша registry.json: %s", e)
         if not official_registry:
             local_path = path or _market_repo() / "registry.json"
             if local_path.is_file():
                 try:
                     official_registry = json.loads(local_path.read_text(encoding="utf-8")) or {}
                 except Exception as e:
-                    logger.warning("读取本地 registry.json 失败: %s", e)
+                    logger.warning("ошибка чтения локального registry.json: %s", e)
 
     # --- 合并（自定义覆盖官方） ---
     if not custom_registry:
@@ -296,14 +296,14 @@ def _id_from_skill_md(skill_md: str) -> str:
 def _remote_skill_url(skill_md: str, base_url: str | None = None) -> str:
     """根据 registry 中的 skill_md 路径构造远程 raw URL。
 
-    支持三种形式：
-    1. 相对路径，如 ``skills/cli-anything-xxx/SKILL.md`` 或 ``harnesses/qq/SKILL.md``
-    2. GitHub raw 地址，直接返回
-    3. GitHub blob 页面地址，转换为 raw 地址
+    Поддерживаются три формы：
+    1. Относительный путь，например ``skills/cli-anything-xxx/SKILL.md`` или ``harnesses/qq/SKILL.md``
+    2. Адрес GitHub raw，возвращается напрямую
+    3. Адрес страницы GitHub blob，преобразуется в адрес raw
 
     Args:
-        skill_md: registry 中记录的 skill_md 路径或 URL。
-        base_url: 自定义市场 raw 前缀。None 时用官方地址。
+        skill_md: путь или URL skill_md，записанный в registry。
+        base_url: префикс raw кастомного маркета。При None используется официальный адрес。
     """
     raw_base = base_url or _REMOTE_RAW_BASE
     # skill_md 可能已经是完整 URL
@@ -323,11 +323,11 @@ def _fetch_remote_skill_md(skill_md: str, base_url: str | None = None) -> str | 
     """从远程下载单个 SKILL.md 内容。
 
     Args:
-        skill_md: registry 中记录的 skill_md 路径或 URL。
-        base_url: 自定义市场 raw 前缀。
+        skill_md: путь или URL skill_md，записанный в registry。
+        base_url: префикс raw кастомного маркета。
 
     Returns:
-        SKILL.md 文本内容，失败返回 None。
+        текстовое содержимое SKILL.md，при неудаче возвращает None。
     """
     url = _remote_skill_url(skill_md, base_url=base_url)
     data = _fetch_url(url)
@@ -336,7 +336,7 @@ def _fetch_remote_skill_md(skill_md: str, base_url: str | None = None) -> str | 
     try:
         return data.decode("utf-8")
     except Exception as e:
-        logger.warning("解码远程 SKILL.md 失败 %s: %s", url, e)
+19.          logger.warning("Ошибка декодирования удалённого SKILL.md %s: %s", url, e)
         return None
 
 
@@ -378,13 +378,13 @@ def list_market(
             cid = _normalize_id(str(cli.get(_CLI_NAME_KEY, "")))
         if not cid:
             continue
-        source = "jarvis自定义" if cid in custom_ids else "CLI_Anything官方"
+        source = "кастомный jarvis" if cid in custom_ids else "официальный CLI_Anything"
         result.append({
             "id": cid,
             "name": str(cli.get(_CLI_DISPLAY_KEY, cli.get("display_name", cid))),
             "description": str(cli.get(_CLI_DESC_KEY, "")),
             "requires": str(cli.get(_CLI_REQUIRES_KEY, "")),
-            "installed": "是" if cid in installed_ids else "否",
+            "installed": "да" if cid in installed_ids else "нет",
             "source": source,
         })
     return result
@@ -412,25 +412,25 @@ def install_harness(
 ) -> dict[str, Any]:
     """安装指定 harness。
 
-    安装顺序：
-    1. 从自定义市场远程下载 ``SKILL.md``（优先）。
-    2. 从官方 CLI-Anything 远程下载。
-    3. 回退自定义市场本地目录。
-    4. 回退官方本地 ``CLI-Anything-main/skills/.../SKILL.md``。
-    5. 自定义市场 harness → 整目录复制到 ``~/.jarvis/cli_anything/<id>/``；
-       官方 harness → 迁移 SKILL.md。
-    6. 刷新 ToolRegistry。
+    Порядок установки：
+    1. Скачать ``SKILL.md`` удалённо из кастомного маркета（в приоритете）。
+    2. Скачать удалённо с официального CLI-Anything。
+    3. Откат к локальному каталогу кастомного маркета。
+    4. Откат к официальному локальному ``CLI-Anything-main/skills/.../SKILL.md``。
+    5. Harness кастомного маркета → скопировать весь каталог в ``~/.jarvis/cli_anything/<id>/``；
+       Официальный harness → перенести SKILL.md。
+    6. Обновить ToolRegistry。
 
     Args:
-        harness_id: harness ID（如 ``blender`` 或 ``qq``）。
-        registry: 当前 ToolRegistry，安装成功后刷新。
-        workdir: 当前工作目录，用于扫描项目级 harness。
-        run_pip: 是否自动执行 registry 中的 ``install_cmd``。
-        custom_market_url: 自定义市场 GitHub raw 前缀。
-        custom_market_local: 自定义市场本地路径。
+        harness_id: ID harness（например ``blender`` или ``qq``）。
+        registry: текущий ToolRegistry，обновляется после успешной установки。
+        workdir: текущий рабочий каталог，используется для сканирования harness уровня проекта。
+        run_pip: автоматически ли выполнять ``install_cmd`` из registry。
+        custom_market_url: префикс GitHub raw кастомного маркета。
+        custom_market_local: локальный путь кастомного маркета。
 
     Returns:
-        dict，包含 success / message / harness_id。
+        dict，содержит success / message / harness_id。
     """
     cid = _normalize_id(harness_id)
     if not cid:
@@ -462,13 +462,13 @@ def install_harness(
         if custom_market_url:
             source_skill_text = _fetch_remote_skill_md(skill_md_relative, base_url=custom_market_url)
             if source_skill_text:
-                logger.info("已从jarvis自定义市场远程下载 harness SKILL.md: %s", cid)
+20.                  logger.info("Удалённо скачан harness SKILL.md из пользовательского маркета jarvis: %s", cid)
 
         # ② CLI-Anything官方远程
         if source_skill_text is None:
             source_skill_text = _fetch_remote_skill_md(skill_md_relative)
             if source_skill_text:
-                logger.info("已从CLI-Anything官方远程下载 harness SKILL.md: %s", cid)
+21.                  logger.info("Удалённо скачан harness SKILL.md из официального CLI-Anything: %s", cid)
 
     # 2. 远程失败则回退本地
     if source_skill_text is None:
@@ -544,7 +544,7 @@ def install_harness(
                 "harness_id": cid,
             }
         ok = True
-        logger.info("pip 型 harness 安装完成: %s (cmd=%s)", cid, install_cmd)
+22.          logger.info("Установка harness типа pip завершена: %s (cmd=%s)", cid, install_cmd)
 
     elif is_custom:
         # ── 自定义市场：整目录复制 ──
@@ -568,13 +568,13 @@ def install_harness(
                 ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
             )
             ok = (target_harness_dir / "SKILL.md").is_file()
-            logger.info("已从本地市场复制 harness 目录: %s → %s", local_harness_dir, target_harness_dir)
+23.              logger.info("Скопирован каталог harness из локального маркета: %s → %s", local_harness_dir, target_harness_dir)
         elif source_skill_text is not None:
             # 远程下载：直接写入 SKILL.md（不经过 migrate_one 重写）
             target_harness_dir.mkdir(parents=True, exist_ok=True)
             (target_harness_dir / "SKILL.md").write_text(source_skill_text, encoding="utf-8")
             ok = True
-            logger.info("已从远程写入 harness SKILL.md: %s", target_harness_dir)
+24.              logger.info("Удалённо записан harness SKILL.md: %s", target_harness_dir)
         else:
             ok = False
     else:
@@ -653,13 +653,13 @@ def uninstall_harness(
     """卸载指定 harness（删除 ~/.jarvis/cli_anything/<id> 目录）。"""
     cid = _normalize_id(harness_id)
     if not cid:
-        return {"success": False, "message": "harness ID 为空", "harness_id": ""}
+        return {"success": False, "message": "harness ID пуст", "harness_id": ""}
 
     harness_dir = _DEFAULT_USER_HARNESS_DIR / cid
     if not harness_dir.exists():
         return {
             "success": False,
-            "message": f"未找到已安装的 harness: {cid}",
+            "message": f"Установленный harness не найден: {cid}",
             "harness_id": cid,
         }
 
@@ -668,7 +668,7 @@ def uninstall_harness(
     except Exception as e:
         return {
             "success": False,
-            "message": f"删除 {harness_dir} 失败: {e}",
+            "message": f"Ошибка удаления {harness_dir}: {e}",
             "harness_id": cid,
         }
 
@@ -677,7 +677,7 @@ def uninstall_harness(
     discover_and_register(registry, workdir=workdir)
     return {
         "success": True,
-        "message": f"已卸载 harness: {cid}（重启后生效）",
+        "message": f"harness удалён: {cid}（вступит в силу после перезапуска）",
         "harness_id": cid,
     }
 
@@ -713,7 +713,7 @@ def create_harness(
     if not cid or not cid.replace("-", "").isalnum():
         return {
             "success": False,
-            "message": f"harness ID '{harness_id}' 不合法，只能包含字母、数字和连字符。",
+            "message": f"harness ID '{harness_id}' недопустим，может содержать только буквы、цифры и дефис。",
             "harness_id": "",
         }
 
@@ -722,7 +722,7 @@ def create_harness(
     else:
         target = _DEFAULT_USER_HARNESS_DIR / cid
     if target.exists():
-        return {"success": False, "message": f"目录已存在: {target}", "harness_id": cid}
+        return {"success": False, "message": f"Каталог уже существует: {target}", "harness_id": cid}
     target.mkdir(parents=True, exist_ok=True)
 
     disp = display_name or cid.replace("-", " ").title()
@@ -739,12 +739,12 @@ args:
   - name: subcommand
     type: string
     required: true
-    description: 要执行的子命令。参考 CLI-Anything 官方文档。
+    description: подкоманда для выполнения。См. официальную документацию CLI-Anything。
   - name: json
     type: boolean
     required: false
     default: true
-    description: 是否添加 --json 标志输出结构化 JSON。
+    description: добавлять ли флаг --json для вывода структурированного JSON。
 examples:
   - cli-anything-{cid} --help
 ---
@@ -755,9 +755,9 @@ examples:
 
 ## 使用方式
 
-Jarvis 会把 ``subcommand`` 参数拼接在 ``cli-anything-{cid}`` 后面执行。
+Jarvis подставляет параметр ``subcommand`` после ``cli-anything-{cid}`` и выполняет。
 
-例如：
+Например：
 
 ```bash
 cli-anything-{cid} --json <subcommand>
@@ -765,7 +765,7 @@ cli-anything-{cid} --json <subcommand>
 
 ## 安装
 
-使用前需要先安装对应 harness 包：
+Перед использованием нужно сначала установить соответствующий пакет harness：
 
 ```bash
 pip install cli-anything-{cid}
@@ -809,12 +809,12 @@ def validate_harness(path: str | Path) -> tuple[bool, list[str]]:
     if p.is_dir():
         skill_md = p / "SKILL.md"
         if not skill_md.exists():
-            return False, [f"目录中未找到 SKILL.md: {p}"]
+            return False, [f"SKILL.md не найден в каталоге: {p}"]
         p = skill_md
     elif not p.is_file():
-        return False, [f"路径不存在: {path}"]
+        return False, [f"Путь не существует: {path}"]
     elif p.name != "SKILL.md":
-        return False, [f"只支持 SKILL.md 文件: {p.name}"]
+        return False, [f"Поддерживаются только файлы SKILL.md: {p.name}"]
 
     errors: list[str] = []
     try:
@@ -823,6 +823,6 @@ def validate_harness(path: str | Path) -> tuple[bool, list[str]]:
     except ValueError as e:
         errors.append(str(e))
     except Exception as e:
-        errors.append(f"解析失败: {e}")
+        errors.append(f"Ошибка разбора: {e}")
 
     return (len(errors) == 0), errors

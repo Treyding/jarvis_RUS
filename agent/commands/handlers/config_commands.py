@@ -193,12 +193,12 @@ def _show_mcp(ui: RichCLI, mcp_client: Any, settings: Any) -> None:
     @author aceFelix
     """
     if not mcp_client or not mcp_client.available:
-        ui.info("MCP: SDK 未安装或已禁用")
+35.          ui.info("MCP: SDK не установлен или отключён")
         return
 
     connections = mcp_client.list_connections()
     if not connections:
-        ui.info("MCP: 未配置 server")
+36.          ui.info("MCP: server не настроен")
         return
 
     rows = []
@@ -217,7 +217,7 @@ def _show_custom_models(ui: RichCLI, settings: Any) -> None:
     """
     custom = settings.custom_models
     if not custom:
-        ui.info("自定义模型: (无)")
+37.          ui.info("Пользовательские модели: (нет)")
         return
 
     rows = []
@@ -261,7 +261,7 @@ def _show_env_overrides(ui: RichCLI) -> None:
     if rows:
         render_table(rows, headers=["环境变量", "值"], title=f"生效的环境变量 ({len(rows)} 个)")
     else:
-        ui.info("环境变量: 无 JARVIS_* 相关变量")
+38.          ui.info("Переменные окружения: нет связанных с JARVIS_* переменных")
 
 
 # ── 主函数 ──
@@ -278,7 +278,7 @@ def _show_config(
 
     @author aceFelix
     """
-    ui._console.print("\n[bold cyan]═══ J.A.R.V.I.S 当前生效配置 ═══[/bold cyan]\n")
+39.      ui._console.print("\n[bold cyan]═══ J.A.R.V.I.S текущая действующая конфигурация ═══[/bold cyan]\n")
 
     _show_llm(ui, settings, provider)
     _show_voice(ui, settings)
@@ -293,7 +293,7 @@ def _show_config(
 def _esc(text: str) -> str:
     """Rich 标记转义。
 
-    配置值可能带方括号（路径里的 ``[x]``、名单项），而 `ui.info` 走 Rich、markup
+【нужно】     значения конфигурации могут содержать квадратные скобки（в пути ``[x]``、элементы списка），а `ui.info` использует Rich、markup
     默认开启——不转义会把方括号当样式标签吞掉，形成"终端少字、桌面正常"的假象
     （同 ask_user 方括号吞字案）。rich 缺失时原样返回。
 
@@ -327,7 +327,7 @@ def _handle_explain(ctx: "CommandContext", body: str) -> None:
     敲这一句比问模型快，也不用把话包装成对话。
     """
     if ctx.settings is None:
-        ctx.ui.warn("当前没有配置实例")
+40.          ctx.ui.warn("Сейчас нет экземпляра конфигурации")
         return
     arg = body.strip()
     if not arg or arg in ("--overview", "overview", "-o"):
@@ -340,16 +340,16 @@ def _handle_explain(ctx: "CommandContext", body: str) -> None:
 def _handle_list(ctx: "CommandContext") -> None:
     """/config list：与模型侧 ConfigList 同一份渲染（含当前值与否需要确认）。"""
     if ctx.settings is None:
-        ctx.ui.warn("当前没有配置实例")
+【нужно】         ctx.ui.warn("сейчас нет экземпляра конфигурации")
         return
     ctx.ui.info(_esc(render_spec_list(ctx.settings)))
-    ctx.ui.info("用法：/config set <键> <值>（需确认的项会先给预览，再加 --yes 执行）")
+【нужно】     ctx.ui.info("использование：/config set <ключ> <значение>（требующие подтверждения пункты сначала покажут предпросмотр，затем с --yes выполнить）")
 
 
 def _handle_set(ctx: "CommandContext", body: str) -> None:
     """/config set <键> <值> [--yes]：两段式改动，与模型侧同一条写入路径。"""
     if ctx.settings is None:
-        ctx.ui.warn("当前没有配置实例")
+【нужно】         ctx.ui.warn("текущийнетконфигурацияэкземпляр")
         return
 
     # --yes 先从整串里拿掉：这样名单类的值里带空格也不影响解析
@@ -369,9 +369,9 @@ def _handle_set(ctx: "CommandContext", body: str) -> None:
     why = forbidden_reason(key)
     if why:
         # 拒绝时一并给"正确改法"（2026-11）：只说不让，用户和模型都得自己猜替代路径。
-        ctx.ui.warn(f"{key} 是禁改项：{why}")
+41.          ctx.ui.warn(f"{key} является запрещённым к изменению пунктом：{why}")
         fix = forbidden_fix(key)
-        ctx.ui.info(f"正确改法：{fix}" if fix else "请直接编辑 ~/.jarvis/settings.toml。")
+42.          ctx.ui.info(f"Правильный способ изменения：{fix}" if fix else "Отредактируйте напрямую ~/.jarvis/settings.toml。")
         return
 
     spec = get_spec(key)
@@ -383,14 +383,14 @@ def _handle_set(ctx: "CommandContext", body: str) -> None:
         if hint:
             ctx.ui.info(hint)
         else:
-            ctx.ui.warn(f"没有 {key} 这个配置项")
-            ctx.ui.info("用 /config list 看可代改的键；/config explain <关键词> 查全部配置。")
+43.              ctx.ui.warn(f"Отсутствует {key} как параметр конфигурации")
+44.              ctx.ui.info("Для просмотра доступных для изменения ключей используйте /config list；/config explain <ключевое слово> ищет по всей конфигурации。")
         return
 
     # 名单类允许清空，但必须显式写一对引号——裸写一个键就清空太容易误伤
     if not raw:
         if spec.kind == "list":
-            ctx.ui.info(f"要清空清单请写：/config set {key} \"\"")
+45.              ctx.ui.info(f"Для очистки списка напишите：/config set {key} \"\"")
         else:
             ctx.ui.info(_CONFIG_USAGE)
         return
@@ -447,6 +447,6 @@ def handle_config_show(ctx: "CommandContext", stripped: str) -> bool:
     elif sub in ("", "show"):
         _show_config(ctx.ui, ctx.settings, ctx.provider, ctx.mcp_client)
     else:
-        ctx.ui.warn(f"不认识的子命令 {sub}")
+46.          ctx.ui.warn(f"Неизвестная подкоманда {sub}")
         ctx.ui.info(_CONFIG_USAGE)
     return True

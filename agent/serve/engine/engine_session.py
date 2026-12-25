@@ -75,7 +75,7 @@ class EngineSessionMixin:
                 try:
                     self._registry_hook(registry)
                 except Exception as e:
-                    self._emitter.emit("info", f"⚠ 工具注册钩子失败: {type(e).__name__}: {e}")
+                    self._emitter.emit("info", f"⚠ Сбой хука регистрации инструмента: {type(e).__name__}: {e}")
             if s.enable_mcp:
                 await self._connect_mcp(registry)
         # ToolSearch 注册（延迟加载机制的钥匙工具，对齐终端 main.py）：
@@ -145,11 +145,11 @@ class EngineSessionMixin:
             try:
                 new_provider = _build_provider(s, model_type=_model_type_for(s))
             except Exception as e:  # noqa: BLE001 - 见 hotswap 的失败语义
-                return False, f"未能重建 provider（{type(e).__name__}: {e}），旧模型继续可用"
+                return False, f"Не удалось пересоздать provider ({type(e).__name__}: {e}), старая модель продолжает работать"
             target = s.model or getattr(new_provider, "default_model", "") or ""
             loop.switch_model(new_provider, target)
             self._provider = new_provider
-            return True, f"已切到 {target}（{s.vendor}），下一轮请求生效"
+            return True, f"Переключено на {target} ({s.vendor}), вступит в силу при следующем запросе"
 
         set_llm_rebinder(_rebind_llm)
         register_apply_hook(APPLY_LLM, rebuild_llm_stack)
@@ -248,7 +248,7 @@ class EngineSessionMixin:
 
         session = load_session(name)
         if session is None or not session.messages:
-            self._emitter.emit("error", f"会话不存在或为空: {name}")
+            self._emitter.emit("error", f"Сессия не существует или пуста: {name}")
             return
         # 切走之前先把旧会话的增量收干（此时 _messages 还是旧的）
         self._flush_profile_refine()
@@ -294,7 +294,7 @@ class EngineSessionMixin:
         )
         if not ok:
             self._emitter.emit(
-                "info", f"该会话原目录已不可用，项目区保持当前目录：{target}"
+                "info", f"Исходный каталог этой сессии недоступен, в области проекта остаётся текущий каталог: {target}"
             )
 
     def _handle_new_session(self) -> None:

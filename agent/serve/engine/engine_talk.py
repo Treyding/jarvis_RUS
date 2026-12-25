@@ -92,7 +92,7 @@ class EngineTalkMixin:
             try:
                 await rt.run(self._realtime_ui)
             except Exception as e:
-                self._emitter.emit("error", f"实时对话异常: {type(e).__name__}: {e}")
+                self._emitter.emit("error", f"ошибка реального диалога: {type(e).__name__}: {e}")
             finally:
                 # 收尾落库：停止瞬间仍在配对缓冲里的转写残轮写入会话历史
                 self._realtime_ui.flush_pending_transcripts()
@@ -217,7 +217,7 @@ class EngineTalkMixin:
             try:
                 await engine.run_session(self._realtime_ui)
             except Exception as e:
-                self._emitter.emit("error", f"实时对话异常: {type(e).__name__}: {e}")
+                self._emitter.emit("error", f"ошибка реального диалога: {type(e).__name__}: {e}")
             finally:
                 if delegate_runner is not None:
                     delegate_runner.cancel("session_end")

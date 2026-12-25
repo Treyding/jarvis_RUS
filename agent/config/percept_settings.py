@@ -136,16 +136,16 @@ def validate_percept_config(data: dict[str, Any]) -> dict[str, Any]:
     for key, value in data.items():
         field = FIELD_BY_KEY.get(key)
         if field is None:
-            raise ValueError(f"不支持的感知配置项 {key}")
+            raise ValueError(f"Неподдерживаемый параметр восприятия {key}")
         if field.source is not None:
             patch[key] = validate_value(field.source, value)
         elif field.kind == "bool":
             if not isinstance(value, bool):
-                raise ValueError(f"{key} 必须为布尔值")
+                raise ValueError(f"{key} должен быть логическим значением")
             patch[key] = value
         elif field.kind == "int":
             if isinstance(value, bool) or not isinstance(value, int):
-                raise ValueError(f"{key} 必须为整数")
+                raise ValueError(f"{key} должен быть целым числом")
             patch[key] = value
         else:
             patch[key] = clean_list(value, name=key)
@@ -161,11 +161,11 @@ def apply_percept_config(settings: Any, patch: dict[str, Any]) -> None:
 def save_percept_config(patch: dict[str, Any]) -> bool:
     """外科式落盘到 settings.toml 的 `[percept]` 表（保住用户注释与其他字段）。
 
-    一批只写一次文件（不是逐项写）：一次 set 带多个键时，逐项落盘会在中途失败
-    时留下"改了一半"，与 ConfigSet 的整批原子口径也不一致。
+    Пакет пишет файл один раз (не по пунктам): когда один set содержит несколько ключей, запись по пунктам при сбое посередине
+    оставит «изменённое наполовину», что также расходится с атомарной семантикой пакета ConfigSet.
 
     Returns:
-        True 成功；IO 失败 False——调用方据此回执报错且**不动**运行时。
+        True — успех; при IO-ошибке False — вызывающий код по этому признаку сообщает об ошибке и **не трогает** runtime.
     """
     lines: dict[str, str] = {}
     for key, value in patch.items():
@@ -183,4 +183,4 @@ def save_percept_config(patch: dict[str, Any]) -> bool:
 
 def _clean_list(value: Any, *, name: str = "") -> list[str]:
     """保持旧名可用（已下沉到 `config_specs.clean_list`，这里只做转发）。"""
-    return clean_list(value, name=name or "列表项")
+    return clean_list(value, name=name or "Элемент списка")

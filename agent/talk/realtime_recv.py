@@ -173,11 +173,11 @@ class RealtimeRecvMixin:
                 if status == "cancelled":
                     self._events.note_cancelled()
                     self._emit_collab("speak", {"state": "interrupted", "reason": cancel_reason or "cancelled"})
-                    reason_text = f"（原因: {cancel_reason}）" if cancel_reason else ""
+                    reason_text = f"(причина: {cancel_reason})" if cancel_reason else ""
                     # 客户端主动打断（本地 VAD / 用户插话）不是回声故障，
                     # 按良性事件提示，不展开回声建议与事件链。
                     if "client_cancelled" in cancel_reason:
-                        ui.info("⏹ 已按你的插话停止本轮播报")
+【нужно】                         ui.info("⏹ Текущее оповещение остановлено по твоему вмешательству")
                         self._events.dump_cancel_diag()
                     else:
                         # 节流：碎片式对话会连续触发多次取消，事件链每回 24 个节点，
@@ -186,18 +186,18 @@ class RealtimeRecvMixin:
                         if now - self._cancel_warn_at > 20.0:
                             self._cancel_burst = 0
                         self._cancel_burst += 1
-                        ui.info(f"⚠️ 回复被打断取消{reason_text}")
+【нужно】                         ui.info(f"⚠️ Ответ прерван и отменён{reason_text}")
                         if self._cancel_burst == 1:
                             self._cancel_warn_at = now
                             ui.info(
                                 "   如反复出现，多为回声残留或会话状态异常："
-                                "戴耳机、降低音量，或 /config set realtime_half_duplex true"
+                                "наденьте наушники или убавьте громкость，или /config set realtime_half_duplex true"
                             )
                             hint = self._events.cancel_hint()
                             if hint:
-                                ui.info(f"   事件链回溯（新→旧）: {hint}")
+                                ui.info(f"   обратная цепочка событий (нов→стар): {hint}")
                         else:
-                            ui.info("   （同类打断 20s 内不再展开事件链，细节仍落盘 diag.log）")
+【нужно】                             ui.info("   （При вмешательстве того же типа в течение 20s цепочка событий больше не разворачивается，детали всё равно записываются в diag.log）")
                         # 终端的链会随会话滚走，同步落盘一份（不依赖 event_log 开关）
                         self._events.dump_cancel_diag()
                 # 工具轮：output 全部是 function_call（一轮响应也可能同时含普通
@@ -275,7 +275,7 @@ class RealtimeRecvMixin:
                 # （reason=turn_invalid），此时不触发推理 —— 这是"说了话
                 # 却没有回复"的一条路径，显式提示避免误判为"没听到"
                 if event.get("reason") == "turn_invalid":
-                    ui.info("🔇 本轮语音被服务端撤回（turn_invalid），未触发回复，请继续说")
+【нужно】                     ui.info("🔇 Голос этого раунда отозван сервером（turn_invalid），ответ не запущен，пожалуйста, продолжайте говорить")
                 # smart_turn 轮末静音（server_vad 不需要）：语义判停偏早，判停到
                 # response.created 之间直播的用户尾音会被服务端重新检出为新轮次
                 # （response.done[cancelled, reason=turn_detected]），在 ~100ms 内
@@ -345,7 +345,7 @@ class RealtimeRecvMixin:
                     # 服务端已判为非有效轮次 → 不会有响应到来，顺手清掉可能残留的
                     # 静音窗口，让用户立刻能被重新拾取
                     self._mic_resume_at = None
-                    ui.info(f"🔇 未入对话轮（服务端判为非有效语音）: {ambient_text}")
+                    ui.info(f"🔇 не попало в диалог (сервер счёл невалидной речью): {ambient_text}")
 
             elif t == "response.audio_transcript.delta":
                 # 流式转写：AI 语音对应的文字逐块下发，实时显示
@@ -388,7 +388,7 @@ class RealtimeRecvMixin:
                     except json.JSONDecodeError:
                         args = {}
 
-                    ui.info(f"\n🔧 调用工具: {name}({args})")
+                    ui.info(f"\n🔧 вызовинструмент: {name}({args})")
 
                     # 执行工具：内置工具优先，其次查 registry 工具
                     result = await self._execute_tool(name, args, ui)

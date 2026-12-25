@@ -338,7 +338,7 @@ class SystemHealthTool(Tool):
             "action": {
                 "type": "string",
                 "enum": ["report", "security", "threats", "scan", "scan_status", "save"],
-                "description": "report=完整体检 / security=安全区块 / threats=威胁记录 / "
+                "description": "report=полный осмотр / security=блок безопасности / threats=записи угроз /"
                                "scan=启动扫描 / scan_status=查扫描进度 / save=存体检报告到文件",
             },
             "format": {
@@ -361,7 +361,7 @@ class SystemHealthTool(Tool):
             },
             "job_id": {
                 "type": "string",
-                "description": "scan_status 要查的任务 id；留空列最近任务",
+                "description": "scan_status — id задачи; пусто = последние задачи",
             },
             "out_file": {
                 "type": "string",

@@ -68,8 +68,8 @@ def _build_provider(
     meta = PROVIDER_SDK_REGISTRY.get(fmt)
     if not meta:
         raise ValueError(
-            f"未知 provider: {fmt}"
-            f"（可选: {', '.join(PROVIDER_SDK_REGISTRY.keys())}）"
+            f"Неизвестный provider: {fmt}"
+            f"（опционально: {', '.join(PROVIDER_SDK_REGISTRY.keys())}）"
         )
 
     # 从 settings 收集构造参数（model_type 与 dedicated_client 是调用方传入的
@@ -140,9 +140,9 @@ def init_actions(settings: Settings) -> list:
         try:
             from agent.core.diag import diag_log
 
-            diag_log("actions", f"作废上次遗留的待发动作 {len(stale)} 项")
+            diag_log("actions", f"Аннулировано оставшихся с прошлого раза отложенных действий {len(stale)} шт.")
         except Exception:
-            pass  # 诊断日志挂了不影响启动与记账
+            pass  # Сбой диагностического лога не влияет на запуск и учёт
     return stale
 
 

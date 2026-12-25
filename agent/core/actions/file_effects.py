@@ -178,7 +178,7 @@ def guard_for(settings: Any = None):
         settings: 运行时配置；None 时全用缺省。
 
     Returns:
-        FileGuard 实例。
+        FileGuard экземпляр。
     @author aceFelix
     """
     from agent.core.sandbox.file_guard import FileGuard
@@ -209,7 +209,7 @@ def snapshot_before_write(
 
     Args:
         tool_name: 工具名（只进日志/原因文案）。
-        args: 工具调用参数。
+        args: вызов инструментапараметр。
         read_only: 该工具此次调用是否为只读。True 时不留底（读不改文件）。
         destructive: 该工具自己声明的"会改动/删除"。False 时不留底：
             ``is_read_only`` 默认就是 False，光靠它会让**任何带 file_path
@@ -362,4 +362,4 @@ def describe_snapshot(snap_id: str, settings: Any = None) -> str:
         return ""
     names = [Path(e.original_path).name for e in info.entries]
     shown = "、".join(names[:3]) + ("……" if len(names) > 3 else "")
-    return f"原内容已留底（{shown}），/undo 可恢复"
+    return f"Исходное сохранено ({shown}), /undo восстановит"

@@ -102,7 +102,7 @@ async def preload_kg_profile(mcp_client: Any, settings: Any) -> bool:
             _KG_PROFILE_CACHE = section
             return True
     except Exception as e:
-        logger.warning("知识图谱画像拉取失败（不影响启动）: %s", e)
+【нужно】         logger.warning("Не удалось получить профиль графа знаний（не влияет на запуск）: %s", e)
     return False
 
 

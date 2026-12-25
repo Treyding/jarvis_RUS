@@ -9,7 +9,7 @@
 设计要点（2026-10）：
 
 - **输出捕获**：命令处理器全部打在 RichCLI 形接口上（info/warn/error/_console，
-  表格/面板经 ``ui._console.print`` 输出）。``SlashCaptureUI`` 用 StringIO 背书的
+73. 【нужно】   Таблицы/панели выводятся через ``ui._console.print``）。``SlashCaptureUI`` с опорой на StringIO
   Rich Console 复刻这些方法，执行结束把捕获全文经 slash_result 事件回推。
 - **交互禁令**：桌面没有终端 stdin，且 ``pick_from_list`` 一类交互原语直接读
   stdin —— serve 模式下 stdin 是协议管道，一旦被读会抢坏指令通道。执行前临时
@@ -196,7 +196,7 @@ def build_desktop_commands(settings: Any) -> list[dict[str, str]]:
 
     描述复用终端 SLASH_COMMANDS 注册表（取命令首词对应的描述）；终端独有
     且桌面不可执行的命令（/exit /init /voice …）不进目录，避免补全出
-    一条必被拒绝的命令。惰性导入 agent.ui.cli（同 dispatch_command 口径，
+74. 【нужно】     Команда，которая обязательно будет отклонена。Ленивый импорт agent.ui.cli（по той же схеме dispatch_command，
     防循环依赖）。技能目录随 workdir 变化，每次请求现算。
 
     @author aceFelix
@@ -337,17 +337,17 @@ async def run_slash(engine: Any, text: str) -> None:
             else:
                 handled = await dispatch_command(cmd_ctx, text)
         if not handled:
-            ui.error(f"未知命令：{token}（输入 /help 可看终端全部命令）")
+【нужно】             ui.error(f"Неизвестная команда：{token}（введите /help для просмотра всех команд терминала）")
             ok = False
     except SlashInteractiveError as e:
         ok = False
-        ui.error(f"该命令需要终端交互，请在终端 jarvis 中使用（{e}）")
+【нужно】         ui.error(f"Эта команда требует взаимодействия в терминале，используйте её в терминале jarvis（{e}）")
     except asyncio.CancelledError:
         # 停止指令取消本协程：不再回推结果（对话流事件已由 query_loop 收尾），
         # 交回引擎指令循环继续服务
         raise
     except Exception as e:
         ok = False
-        ui.error(f"命令执行失败: {type(e).__name__}: {e}")
+        ui.error(f"командавыполнениесбой: {type(e).__name__}: {e}")
     output = ui.get_output()
     _result(ok, output or ("(无输出)" if ok else "命令执行失败"))

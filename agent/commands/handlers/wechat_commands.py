@@ -34,14 +34,14 @@ async def _connect_wechat(
     try:
         import aiohttp  # noqa: F401
     except ImportError:
-        ui.error("缺少 aiohttp 库，请运行: pip install aiohttp")
-        ui.info("安装后即可用 /connect-wechat 扫码连接微信")
+【нужно】         ui.error("не хватает aiohttp библиотеки，запустите: pip install aiohttp")
+【нужно】         ui.info("после установки можно использовать /connect-wechat для подключения WeChat сканированием")
         return
 
     try:
         from agent.wechat import start_wechat_in_thread, start_wechat_loop, stop_wechat
     except ImportError as e:
-        ui.error(f"微信模块不可用: {e}")
+【нужно】         ui.error(f"модуль WeChat недоступен: {e}")
         return
 
     stop_wechat()
@@ -54,10 +54,10 @@ async def _connect_wechat(
         main_loop=asyncio.get_running_loop(),
     )
 
-    ui.info("📱 微信 ClawBot 连接中...")
+86.      ui.info("📱 WeChat ClawBot подключается...")
 
     def _render_qr(qrcode_url: str) -> None:
-        ui.info(f"扫码地址: {qrcode_url}")
+87.          ui.info(f"Адрес для сканирования QR-кода: {qrcode_url}")
         try:
             import qrcode as _qr
 
@@ -91,9 +91,9 @@ async def _connect_wechat(
                 lines.append(line)
             ui.info("\n" + "\n".join(lines))
         except ImportError:
-            ui.info("提示: 安装 qrcode 库可在终端显示二维码 (pip install qrcode)")
+【нужно】             ui.info("подсказка: установка qrcode библиотеки позволяет показывать QR-код в терминале (pip install qrcode)")
         except Exception as e:
-            ui.warn(f"二维码渲染失败: {e}")
+【нужно】             ui.warn(f"не удалось отобразить QR-код: {e}")
 
     def _verify_input(retry: bool) -> str:
         prompt = "配对码不匹配，请重新输入: " if retry else "请输入手机微信显示的数字配对码: "
@@ -108,16 +108,16 @@ async def _connect_wechat(
     )
 
     if not success:
-        ui.error("微信登录失败，请重试")
+【нужно】         ui.error("не удалось войти в WeChat，повторите попытку")
         stop_wechat()
         return
 
     start_wechat_loop()
 
-    ui.info("✅ 微信已连接！")
-    ui.info("   在微信中找到 ClawBot 发消息即可与贾维斯对话")
-    ui.info("   输入 /disconnect-wechat 可断开连接")
-    ui.info("   连接有效期 24 小时，到期前会提醒重新扫码")
+【нужно】     ui.info("✅ WeChat подключён！")
+【нужно】     ui.info("   в WeChat найдите ClawBot и отправьте сообщение чтобы поговорить с Джарвисом")
+    ui.info("   введите /disconnect-wechat чтобы отключиться")
+    ui.info("   соединение действует 24 ч, перед истечением напомню отсканировать заново")
 
 
 def _disconnect_wechat(ui) -> None:
@@ -128,15 +128,15 @@ def _disconnect_wechat(ui) -> None:
     try:
         from agent.wechat import get_wechat_bridge, stop_wechat
     except ImportError:
-        ui.error("微信模块不可用")
+【нужно】         ui.error("модуль WeChat недоступен")
         return
 
     if get_wechat_bridge() is None:
-        ui.info("当前没有微信连接")
+【нужно】         ui.info("сейчас нет подключения WeChat")
         return
 
     stop_wechat()
-    ui.info("微信 ClawBot 已断开")
+【нужно】     ui.info("WeChat ClawBot отключён")
 
 
 async def handle_connect_wechat(ctx: "CommandContext", stripped: str) -> bool:

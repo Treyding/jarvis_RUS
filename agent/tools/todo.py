@@ -25,7 +25,7 @@ class TodoWriteTool(Tool):
         "properties": {
             "todos": {
                 "type": "array",
-                "description": "任务列表（全量）",
+                "description": "список задач (полный)",
                 "items": {
                     "type": "object",
                     "properties": {
@@ -88,7 +88,7 @@ class TodoWriteTool(Tool):
                     status, "[ ]"
                 )
                 lines.append(f"  {i}. {mark} {t.get('content', '')}")
-            ctx.ui.info("任务清单:\n" + "\n".join(lines))
+79. 【нужно】             ctx.ui.info("Список задач:\n" + "\n".join(lines))
 
         done = sum(1 for t in todos if t.get("status") == "completed")
         total = len(todos)

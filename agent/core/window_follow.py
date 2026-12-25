@@ -161,14 +161,14 @@ class WindowDirector:
             return {
                 "action": "show",
                 "ok": False,
-                "message": f"未能置顶「{win.title}」",
+                "message": f"Не удалось поднять окно «{win.title}» наверх",
             }
         self._backend.schedule_unset_topmost(hwnd, self.hold_ms)
         return {
             "action": "show",
             "ok": True,
             "hwnd": hwnd,
-            "message": f"已把「{win.title}」置于前台（{self.hold_ms}ms，未接管输入）",
+            "message": f"Окно «{win.title}» поднято на передний план ({self.hold_ms}мс, ввод не перехвачен)",
         }
 
     def _show_dir(self, path: str) -> dict[str, Any] | None:
@@ -187,12 +187,12 @@ class WindowDirector:
             return {
                 "action": "show_dir",
                 "ok": True,
-                "message": f"已定位到「{name}」所在文件夹（未接管输入）",
+                "message": f"Открыта папка «{name}» (ввод не перехвачен)",
             }
         return {
             "action": "show_dir",
             "ok": False,
-            "message": f"无法打开「{name}」所在文件夹",
+            "message": f"Не удалось открыть папку «{name}»",
         }
 
     def describe_platform(self) -> str:

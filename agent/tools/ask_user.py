@@ -48,7 +48,7 @@ class AskUserTool(Tool):
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext):
         if not args.get("question", "").strip():
-            return ValidationResult.fail("question 不能为空")
+            return ValidationResult.fail("question не может быть пустым")
         return ValidationResult.pass_()
 
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:

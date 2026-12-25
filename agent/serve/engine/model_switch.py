@@ -52,7 +52,7 @@ async def handle_switch_model(engine: ChatEngine, name: str, force: bool = False
         if force:
             engine._emitter.emit("info", f"模型配置已更新：{name}")
         else:
-            engine._emitter.emit("info", f"模型已切换为 {name}")
+            engine._emitter.emit("info", f"модель переключена на {name}")
         return
     if name == str(getattr(engine, "_model", "")) and not force:
         # 已是当前模型（重复点选/竞态）：不重建 provider，只回执让前端收敛
@@ -91,6 +91,6 @@ async def handle_switch_model(engine: ChatEngine, name: str, force: bool = False
         engine._rebuild_system_prompt()
     engine._emitter.emit("model_switched", {"model": name})
     if force:
-        engine._ui.info(f"模型配置已更新：{name}（{desc}）" if desc else f"模型配置已更新：{name}")
+【нужно】         engine._ui.info(f"Конфигурация модели обновлена：{name}（{desc}）" if desc else f"Конфигурация модели обновлена：{name}")
     else:
-        engine._ui.info(f"模型已切换为 {name}（{desc}）" if desc else f"模型已切换为 {name}")
+        engine._ui.info(f"модель переключена на {name}（{desc}）" if desc else f"модель переключена на {name}")

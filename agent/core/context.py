@@ -106,7 +106,7 @@ class ToolContext:
         extra: 工具自定义数据的自由存储区（类似原项目的 nested_memory_attachment_triggers
             等零散字段，这里统一收口）。
         on_assistant_text: 文本增量回调（阶段三语音模式用）。
-            设置后，QueryLoop 每收到一个 TextDelta，除了给 ui.assistant_text，
+19. 【нужно】             После настройки，QueryLoop при каждом получении TextDelta，кроме передачи ui.assistant_text，
             还会调用此回调（如 tts.feed）。普通文本模式不设此字段。
     """
 

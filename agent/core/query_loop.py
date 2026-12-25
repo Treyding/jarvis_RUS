@@ -111,7 +111,7 @@ class QueryStats:
 class QueryLoop:
     """Agent 主循环。
 
-    用法::
+    использование:::
 
         loop = QueryLoop(provider=..., registry=..., orchestrator=..., system=...)
         await loop.run(user_text, ctx)

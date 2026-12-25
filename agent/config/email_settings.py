@@ -67,12 +67,12 @@ def read_email_config(settings: Any) -> dict[str, Any]:
     """读取邮箱配置运行时值（两类授权码都只回布尔，绝不回明文）。
 
     Args:
-        settings: 全局 Settings 实例。
+        settings: глобальный экземпляр Settings.
 
     Returns:
-        非秘密字段的运行时值 + `has_password`（SMTP 授权码是否已配）
-        + `has_imap_password`（IMAP 可用凭据：自身或回退到 SMTP 授权码）
-        + `imap_ready`（host/账号/凭据三者齐备，面板据此显示“收件已就绪”）。
+        Значения runtime несекретных полей + `has_password` (настроен ли код авторизации SMTP)
+        + `has_imap_password` (доступные учётные данные IMAP: собственные или резервный код авторизации SMTP)
+        + `imap_ready` (host/аккаунт/учётные данные все на месте; панель показывает “приём готов”).
     """
     result: dict[str, Any] = {}
     for f in EMAIL_FIELDS:
@@ -114,17 +114,17 @@ def read_email_config(settings: Any) -> dict[str, Any]:
 def validate_email_config(data: dict[str, Any]) -> dict[str, Any]:
     """校验 email.config.set 的入参并返回规范化后的补丁（仅含实际提交的键）。
 
-    规则：
-    - 未知键直接忽略（协议只认 EMAIL_FIELDS 内的字段）；
-    - 类型不符 / 端口超范围抛 ValueError（回执 ok=false）；
-    - 授权码为 secret（SMTP 与 IMAP 两个）：**空字符串 = 保持原值不变**（不写入补丁），
-      非空才纳入补丁；非字符串（None 等）同样视为「未修改」。
+    Правила:
+    - неизвестные ключи игнорируются (протокол принимает только поля из EMAIL_FIELDS);
+    - несоответствие типа / порт вне диапазона вызывают ValueError (ответ ok=false);
+    - код авторизации — secret (и SMTP, и IMAP): **пустая строка = сохранить исходное значение** (не включать в патч),
+      в патч попадает только непустая строка; не-строка (None и т.п.) также считается «не изменено».
 
     Args:
-        data: 协议 payload（可含一个或多个邮箱配置字段）。
+        data: payload протокола (может содержать одно или несколько полей настройки почты).
 
     Returns:
-        规范化补丁 ``{key: value}``；可能为空 dict（调用方据此判「无有效修改」）。
+        Нормализованный патч ``{key: value}``; может быть пустым dict (вызывающий по этому определяет «нет действительных изменений»).
     """
     patch: dict[str, Any] = {}
     for key, value in data.items():
@@ -171,9 +171,9 @@ def _toml_literal(field: EmailField, value: Any) -> str:
 def save_email_config(patch: dict[str, Any]) -> bool:
     """外科式落盘多个邮箱配置项到 ~/.jarvis/settings.toml 的 [email] 表。
 
-    实现委派给 toml_writer.save_section（节存在则逐字段替换/补插，节缺失则追加，
-    文件不存在则创建最小文件）。返回 True 表示成功；IO 失败返回 False（调用方
-    据此回执报错，不改运行时）。
+    Реализация делегируется toml_writer.save_section (если секция есть — замена/вставка по полям, если отсутствует — добавление,
+    если файла нет — создание минимального файла). True означает успех; при сбое IO возвращается False (вызывающий
+    по этому признаку сообщает об ошибке, не меняя runtime).
     """
     lines = {
         FIELD_BY_KEY[k].field: _toml_literal(FIELD_BY_KEY[k], v) for k, v in patch.items()

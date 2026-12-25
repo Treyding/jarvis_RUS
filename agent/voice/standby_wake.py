@@ -47,7 +47,7 @@ async def wait_for_wake(
     def _stopped() -> bool:
         return bool(should_stop()) if should_stop is not None else False
 
-    ui.info("💤 待机中：说「星期五」唤醒（ESC 退出）")
+【нужно】     ui.info("💤 В режиме ожидания：скажите「пятница」для пробуждения（ESC выход）")
     ui.on_status("standby")
     stt = create_stt(
         api_key=_voice_api_key(settings),
@@ -56,7 +56,7 @@ async def wait_for_wake(
     try:
         while not _stopped():
             if _esc_pressed():
-                ui.info("ESC 退出待机")
+【нужно】                 ui.info("ESC выход из режима ожидания")
                 return False
             # 不下发 ASR 热词：voice_loop 已有实测教训（2026-11-09）——
             # 热词偏置会在静音/噪声上凭空输出唤醒词，变成误唤醒；
@@ -64,11 +64,11 @@ async def wait_for_wake(
             result = await asyncio.to_thread(lambda: stt.listen(max_seconds=6.0))
             text = str((result or {}).get("text") or "").strip()
             if text:
-                ui.info(f"待机听到：{text}")
+                ui.info(f"в ожидании услышал:：{text}")
             if matches_wake(text, wake_words):
                 return True
     except Exception as e:  # noqa: BLE001 - 待机识别失败不能炸掉宿主进程
-        ui.warn(f"待机识别异常：{type(e).__name__}: {e}")
+        ui.warn(f"ошибка распознавания в режиме ожидания：{type(e).__name__}: {e}")
         return False
     finally:
         close = getattr(stt, "close", None)

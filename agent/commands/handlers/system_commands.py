@@ -18,7 +18,7 @@
 
 ## 文案纪律
 
-``ctx.ui.info`` **不做** Rich markup 转义（只有 warn/error 做），所以这里显示的
+51.      ``ctx.ui.info`` **не выполняет** экранирование Rich markup（его выполняют только warn/error），поэтому здесь отображается
 路径、说明、错误原文一律先过 ``rich.markup.escape``。文件路径里出现 ``[`` 的概率
 不低（如 ``[system]`` 这类目录名），一旦漏转义就是 MarkupError 直接把 REPL 打崩。
 
@@ -72,7 +72,7 @@ def _say(ctx: "CommandContext", text: str) -> None:
 def _warn(ctx: "CommandContext", text: str) -> None:
     ui = getattr(ctx, "ui", None)
     if ui is not None and hasattr(ui, "warn"):
-        ui.warn(text)   # warn 内部已 escape
+52.          ui.warn(text)   # внутри warn уже выполнен escape
     else:
         print(text)
 
@@ -80,7 +80,7 @@ def _warn(ctx: "CommandContext", text: str) -> None:
 def _err(ctx: "CommandContext", text: str) -> None:
     ui = getattr(ctx, "ui", None)
     if ui is not None and hasattr(ui, "error"):
-        ui.error(text)  # error 内部已 escape
+53.          ui.error(text)  # внутри error уже выполнен escape
     else:
         print(text)
 
@@ -179,7 +179,7 @@ async def handle_disk(ctx: "CommandContext", raw: str) -> bool:
             # 实际是已用空间降了（盘变空了）。方向标错会直接把用户带去清空盘。
             trend = f"  近 7 天已用 {arrow}{abs(d.trend_7d_gb):.2f} GB"
         lines.append(
-            f"  {_pad(d.mount, 4)}{d.free_gb:>7.1f} GB 可用 / {d.total_gb:>7.1f} GB"
+            f"  {_pad(d.mount, 4)}{d.free_gb:>7.1f} GB доступно / {d.total_gb:>7.1f} GB"
             f"（已用 {d.used_percent:.0f}%）{trend}"
         )
 
@@ -239,7 +239,7 @@ async def handle_disk(ctx: "CommandContext", raw: str) -> bool:
             # 只给 id 不给命令，用户还得自己去查——报告等于只报问题不给路
             if c.get("clean_cmd"):
                 lines.append(f"    要执行的命令：{c['clean_cmd']}")
-            lines.append(f"    提示：{c['note']}")
+            lines.append(f"    подсказка：{c['note']}")
             lines.append("")
 
     if result.rejected:
@@ -267,7 +267,7 @@ async def handle_disk(ctx: "CommandContext", raw: str) -> bool:
                 mark = "（截断）" if d.truncated else ""
                 lines.append(
                     f"  {_pad(human_size(d.size_bytes) + mark, 12)}"
-                    f"{_pad(str(d.file_count) + ' 文件', 12)}{_truncate(d.name, 40)}"
+                    f"{_pad(str(d.file_count) + ' файл', 12)}{_truncate(d.name, 40)}"
                 )
             lines.append("  → 这些目录不在清理白名单内，删不删由你定（/clean 不会碰它们）")
         else:
@@ -376,7 +376,7 @@ async def handle_clean(ctx: "CommandContext", raw: str) -> bool:
                 f"{_pad(str(b.get('size_mb')) + ' MB', 12)}{b.get('created_human', '')}{broken}"
             )
         lines.append("")
-        lines.append("还原：/clean --restore <batch_id>")
+        lines.append("откатить：/clean --restore <batch_id>")
         _say(ctx, "\n".join(lines))
         return True
 
@@ -395,7 +395,7 @@ async def handle_clean(ctx: "CommandContext", raw: str) -> bool:
         if result.skipped:
             lines.append(f"有 {len(result.skipped)} 项没还原（原位置已有同名文件等情况）：")
             for s in result.skipped[:10]:
-                lines.append(f"  跳过 {_truncate(s.path, 60)} —— {s.reason}")
+                lines.append(f"  пропустить {_truncate(s.path, 60)} —— {s.reason}")
         _say(ctx, "\n".join(lines))
         return True
 
@@ -422,7 +422,7 @@ async def handle_clean(ctx: "CommandContext", raw: str) -> bool:
                 continue
             lines.append(f"  {rid}（{rule.risk}）{rule.name}")
             lines.append(f"    位置：{'、'.join(rule.paths)}")
-            lines.append(f"    说明：{rule.desc}")
+            lines.append(f"    описание：{rule.desc}")
         lines.append("")
         lines.append("确认无误后执行：/clean --yes " + " ".join(ids))
         _say(ctx, "\n".join(lines))
@@ -614,7 +614,7 @@ async def handle_health(ctx: "CommandContext", raw: str) -> bool:
             for r in rows:
                 lines.append(f"  [{r['when']}] {r['action']} → {r['state']}｜{r['preview']}")
                 if r.get("undo_hint"):
-                    lines.append(f"      怎么退：{r['undo_hint']}")
+                    lines.append(f"      как отменить: {r['undo_hint']}")
             _say(ctx, "\n".join(lines))
             return True
 
@@ -711,7 +711,7 @@ async def handle_health(ctx: "CommandContext", raw: str) -> bool:
             )
             for d in data.get("drives", []):
                 lines.append(
-                    f"    {_pad(str(d.get('mount')), 4)}{d.get('free_gb')} GB 可用 / "
+                    f"    {_pad(str(d.get('mount')), 4)}{d.get('free_gb')} GB доступно / "
                     f"{d.get('total_gb')} GB（{d.get('used_percent')}%）"
                 )
         elif sec.key == "disk" and sec.ok:
@@ -720,7 +720,7 @@ async def handle_health(ctx: "CommandContext", raw: str) -> bool:
                 lines.append(
                     f"  {_truncate(str(d.get('name')), 40)}（{d.get('media')}, "
                     f"{d.get('size_gb')} GB）{d.get('health')}"
-                    + (f" · 磨损 {wear}%" if wear is not None else "")
+                    + (f" · износ {wear}%" if wear is not None else "")
                 )
         elif sec.key == "security" and sec.ok:
             for p in data.get("products", []):

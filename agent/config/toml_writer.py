@@ -36,7 +36,7 @@ def settings_path() -> Path:
 def str_literal(value: str) -> str:
     """字符串 → TOML 基本字符串字面量（转义反斜杠与引号）。
 
-    授权码、邮箱地址这类用户输入可能含引号/反斜杠，不做转义会写坏整份配置。
+        такие пользовательские данные, как код авторизации и адрес почты, могут содержать кавычки/обратную косую черту; без экранирования испортим весь конфиг.
     """
     escaped = str(value).replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
@@ -57,12 +57,12 @@ def upsert_section(content: str, section: str, lines: dict[str, str]) -> str:
     """在 TOML 文本里就地更新指定节的多个字段（节缺失则追加到末尾）。
 
     Args:
-        content: 整份 TOML 文本。
-        section: 节名（不含方括号）。
-        lines: ``{字段名: 已格式化的 TOML 字面量}``，按插入顺序书写。
+        content: полный текст TOML.
+        section: имя секции (без квадратных скобок).
+        lines: ``{имя поля: отформатированный TOML-литерал}``, записывать в порядке вставки.
 
     Returns:
-        改写后的完整文本；未命中的字段一律插在节头之后。
+        полный текст после изменения; ненайденные поля вставлять сразу после заголовка секции.
     """
     # 节头匹配不用 \s*$（\s 会吞换行导致后续切片偏移），只容忍行内空白
     section_match = re.search(rf"^\[{re.escape(section)}\][ \t]*$", content, re.MULTILINE)
@@ -98,13 +98,13 @@ def save_section(section: str, lines: dict[str, str], *, path: Path | str | None
     """外科式落盘若干字段到指定节（空补丁直接成功，不碰文件）。
 
     Args:
-        section: TOML 节名，如 ``percept`` / ``email`` / ``tts``。
-        lines: ``{字段名: TOML 字面量}``。
-        path: 目标文件，默认用户级 settings.toml（测试可注入临时路径）。
+        section: имя TOML-секции, например ``percept`` / ``email`` / ``tts``.
+        lines: ``{имя поля: TOML-литерал}``.
+        path: целевой файл, по умолчанию пользовательский settings.toml (в тестах можно подставить временный путь).
 
     Returns:
-        True 表示写入成功；IO 失败返回 False——调用方据此回执报错，
-        **不要**再改运行时 Settings，避免「本次生效、重启回退」的口径分裂。
+        True означает успешную запись; при сбое IO вернуть False — вызывающая сторона по этому признаку сообщает об ошибке,
+        **не** менять runtime Settings, чтобы избежать расхождения «сработало сейчас, откатилось после перезапуска».
     """
     if not lines:
         return True

@@ -26,7 +26,7 @@ class FileWriteTool(Tool):
     input_schema: JSONSchema = {
         "type": "object",
         "properties": {
-            "file_path": {"type": "string", "description": "文件路径"},
+            "file_path": {"type": "string", "description": "файлпуть"},
             "content": {"type": "string", "description": "要写入的完整内容"},
         },
         "required": ["file_path", "content"],
@@ -46,9 +46,9 @@ class FileWriteTool(Tool):
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         if not args.get("file_path"):
-            return ValidationResult.fail("file_path 不能为空")
+            return ValidationResult.fail("file_path не может быть пустым")
         if args.get("content") is None:
-            return ValidationResult.fail("content 不能为空")
+            return ValidationResult.fail("content не может быть пустым")
         return ValidationResult.pass_()
 
     def get_path(self, args: dict[str, Any]) -> str:
@@ -79,7 +79,7 @@ class FileWriteTool(Tool):
 
         lines = content.count("\n") + (1 if content else 0)
         return ToolResult.ok(
-            data=f"已写入 {path}（{len(content)} 字符，{lines} 行）"
+            data=f"Записано {path} ({len(content)} символов, {lines} строк)"
         )
 
     def activity_description(self, args: dict[str, Any] | None = None) -> str | None:

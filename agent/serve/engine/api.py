@@ -167,7 +167,7 @@ class WorkbenchAPI:
             return checkpoint_ops.preview(self._engine, int(user_tail_count))
         except Exception as e:
             return {"ok": False, "has_checkpoint": False,
-                    "reason": f"预览失败: {type(e).__name__}: {e}"}
+                    "reason": f"предпросмотрсбой: {type(e).__name__}: {e}"}
 
     def checkpoint_rewind(self, user_tail_count: int, restore_files: bool) -> dict[str, Any]:
         """撤回消息：入队引擎串行执行（截断对话 + 可选回滚文件）。
@@ -318,7 +318,7 @@ class WorkbenchAPI:
         """
         mode = (mode or "").strip().lower()
         if mode not in self._VALID_MODES:
-            return {"ok": False, "error": f"未知模式: {mode}"}
+            return {"ok": False, "error": f"неизвестнорежим: {mode}"}
         self._post({"cmd": "set_mode", "mode": mode})
         return {"ok": True, "mode": mode}
 

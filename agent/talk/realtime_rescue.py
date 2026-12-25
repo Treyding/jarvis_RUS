@@ -76,7 +76,7 @@ class RealtimeRescueMixin:
             self._await_farewell = False
             self._graceful_stop_at = None
             self._running = False
-            ui.info("🛑 告别已播完，会话结束")
+75. 【нужно】             ui.info("🛑 Прощание воспроизведено，сессия завершена")
 
     # ------------------------------------------------------------------
     # 响应救援与看门狗
@@ -124,7 +124,7 @@ class RealtimeRescueMixin:
                             "type": "response.create",
                             "response": {"modalities": ["audio", "text"]},
                         }))
-                        ui.info("🛟 响应救援：已提交的用户问题未获应答，补发 response.create")
+76. 【нужно】                         ui.info("🛟 Спасение ответа：отправленный пользовательский вопрос не получил ответа，повторно отправляем response.create")
                     except Exception:
                         self._rescue_hold = False
         except Exception:

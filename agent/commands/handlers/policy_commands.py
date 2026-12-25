@@ -24,7 +24,7 @@ def handle_away(ctx: "CommandContext", stripped: str) -> bool:
     """处理 /away：进入无人值守（需确认的调用入待批清单并拦下）。"""
     from agent.core.policy import get_policy_state
     get_policy_state().set_away(True, source="manual")
-    ctx.ui.info("已进入无人值守（/away）：需要确认的操作会记入待批清单，/back 回来呈批")
+85.      ctx.ui.info("Включён режим без присмотра（/away）：требующие подтверждения операции будут записаны в список ожидающих утверждения，/back вернуться для утверждения")
     return True
 
 
@@ -34,7 +34,7 @@ def handle_back(ctx: "CommandContext", stripped: str) -> bool:
     get_policy_state().set_away(False, source="manual")
     items = get_pending_approvals().drain()
     if not items:
-        ctx.ui.info("已回到岗位（/back），期间没有待批的请求")
+【нужно】         ctx.ui.info("возврат на пост（/back），за это время нет запросов на утверждение")
         return True
     lines = [f"已回到岗位（/back），待批 {len(items)} 条："]
     for i, it in enumerate(items, 1):
@@ -58,7 +58,7 @@ def handle_pending(ctx: "CommandContext", stripped: str) -> bool:
     from agent.core.policy import get_pending_approvals
     items = get_pending_approvals().list()
     if not items:
-        ctx.ui.info("待批清单为空")
+86.          ctx.ui.info("Список ожидающих утверждения пуст")
         return True
     lines = [f"待批清单 {len(items)} 条："]
     for i, it in enumerate(items, 1):
@@ -91,7 +91,7 @@ def handle_lease(ctx: "CommandContext", stripped: str) -> bool:
     if not parts or parts[0].lower() == "list":
         active = store.list_active()
         if not active:
-            ui.info("当前没有生效中的租约（/lease <tools> [路径] [分钟] 签发）")
+87.              ui.info("Сейчас нет действующих аренд（/lease <tools> [путь] [минуты] выдать）")
             return True
         lines = [f"生效中的租约 {len(active)} 条："]
         for l in active:
@@ -107,18 +107,18 @@ def handle_lease(ctx: "CommandContext", stripped: str) -> bool:
     # revoke <id> → 撤销
     if parts[0].lower() == "revoke":
         if len(parts) < 2:
-            ui.warn("用法: /lease revoke <id>（/lease 查看现有租约）")
+88.              ui.warn("Использование: /lease revoke <id>（/lease просмотр существующих аренд）")
             return True
         if store.revoke(parts[1]):
-            ui.info(f"租约 {parts[1]} 已撤销，相关操作立刻回到逐次确认")
+89.              ui.info(f"Аренда {parts[1]} отозвана，связанные операции сразу возвращаются к пошаговому подтверждению")
         else:
-            ui.warn(f"未找到生效中的租约: {parts[1]}")
+90.              ui.warn(f"Не найдена действующая аренда: {parts[1]}")
         return True
 
     # 签发：/lease <tools> [路径] [分钟N]
     tools = [t.strip() for t in parts[0].split(",") if t.strip()]
     if not tools:
-        ui.warn("用法: /lease <tools> [路径] [分钟N]")
+1.          ui.warn("Использование: /lease <tools> [путь] [минут N]")
         return True
     path_glob = ""
     ttl_minutes = 120

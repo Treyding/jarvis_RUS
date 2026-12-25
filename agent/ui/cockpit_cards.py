@@ -459,8 +459,8 @@ class CardWindow:
         """底部状态行 + 展开提示；运行中叠加扫描线。"""
         text = {
             RUNNING: "运行中",
-            DONE: "完成",
-            FAILED: "失败",
+            DONE: "готово",
+            FAILED: "сбой",
         }.get(spec.state, "启动中")
         color = CYAN if spec.state == RUNNING else (GREEN if spec.state == DONE else RED)
         self.canvas.create_text(

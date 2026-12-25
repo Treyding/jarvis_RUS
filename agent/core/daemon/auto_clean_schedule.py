@@ -80,7 +80,7 @@ def register(scheduler: Scheduler, *, time_str: str = DEFAULT_TIME) -> ScheduleT
         repeat="daily",
         note=AUTO_CLEAN_NOTE,
     )
-    logger.info("自动清理任务已注册：每日 %s", time_str)
+【нужно】     logger.info("задача автоматической очистки зарегистрирована：ежедневно %s", time_str)
     return task
 
 
@@ -122,18 +122,18 @@ def fire(
                 min_mb=min_mb, quarantine_root=quarantine_root,
             )
         except Exception as e:  # noqa: BLE001 - 后台线程不能让异常逃逸
-            logger.warning("自动清理异常: %s", e)
+【нужно】             logger.warning("ошибка автоматической очистки: %s", e)
             return
         holder.append(result)
         if result.ran:
-            logger.info("自动清理：%s", result.summary())
+【нужно】             logger.info("автоматическая очистка：%s", result.summary())
         else:
-            logger.debug("自动清理跳过：%s", result.reason)
+【нужно】             logger.debug("автоматическая очистка пропущена：%s", result.reason)
         if on_done is not None:
             try:
                 on_done(result)
             except Exception as e:  # noqa: BLE001 - 回调故障不影响清理结论
-                logger.warning("自动清理回调异常: %s", e)
+【нужно】                 logger.warning("ошибка обратного вызова автоматической очистки: %s", e)
 
     if not background:
         _work()
@@ -164,7 +164,7 @@ def run_on_startup_if_due(
         if not is_due(interval_h=interval_h):
             return None
     except Exception as e:  # noqa: BLE001 - 状态文件读不出来就当作该跑
-        logger.debug("自动清理到期判断失败，按需执行: %s", e)
+【нужно】         logger.debug("не удалось определить срок автоматической очистки，выполняется по необходимости: %s", e)
     return fire(
         max_risk=max_risk, keep_days=keep_days, min_mb=min_mb,
         on_done=on_done, background=True,

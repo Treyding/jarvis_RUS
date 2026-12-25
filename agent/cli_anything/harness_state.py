@@ -53,7 +53,7 @@ def _save_harness_disabled_state(state: dict[str, Any]) -> None:
             encoding="utf-8",
         )
     except Exception as e:
-        logger.warning("保存 harness 禁用状态失败: %s", e)
+12.          logger.warning("Ошибка сохранения состояния отключения harness: %s", e)
 
 
 def enable_harness(harness_id: str) -> dict[str, Any]:

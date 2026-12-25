@@ -44,9 +44,9 @@ def _sanitize_title(title: str) -> str:
 def _sync_meta_name(path: Path, new_name: str) -> None:
     """重命名后回写会话文件内部的 meta.name 为新名。
 
-    list_sessions 按文件内 meta.name 上报列表，load_session 按名字定位文件；
-    只改文件名不同步内部 meta 会导致列表显示旧名、按旧名点击加载失败
-    （"会话不存在或为空"）。读写失败静默跳过（不影响重命名结果）。
+    list_sessions сообщает список по meta.name внутри файла, load_session находит файл по имени;
+Смена только имени файла без синхронизации внутреннего meta: список показывает старое имя, загрузка по старому имени падает
+（"Сессия не существует или пуста"）。Ошибки чтения/записи молча пропускаются (не влияют на результат переименования)。
 
     @author aceFelix
     """
@@ -65,9 +65,9 @@ def _sync_meta_name(path: Path, new_name: str) -> None:
 def _rename_session_file(old_name: str, title: str) -> str:
     """重命名会话文件。返回最终可用的新名称。
 
-    目标文件名已存在时自动追加序号（-2、-3…），避免标题冲突时
-    直接退回时间戳旧名导致标题生成失效。移动后同步回写文件内部
-    meta.name，保证列表上报名与文件名一致（可按列表名加载）。
+Если целевое имя файла уже существует, автоматически добавляется номер（-2、-3…）, чтобы избежать конфликта заголовков
+Прямой откат к старому имени с меткой времени ломает генерацию заголовка. После перемещения синхронно записывается обратно внутрь файла
+meta.name, чтобы отображаемое в списке имя совпадало с именем файла (загрузка по имени из списка).
     """
     from agent.core.memory.store import sessions_dir
 
@@ -106,16 +106,16 @@ def _rename_session_file(old_name: str, title: str) -> str:
 def _clean_title_source(text: str) -> str:
     """标题取材清洗：去掉代码块、行内代码、URL 与绝对路径。
 
-    2026-11-09 实机：用户输入「jarvsi帮我抓取一下https://ailhz.top/...」，
-    直接取前 15 字得到 ``jarvsi帮我抓取一下htt``——标题被 URL 残片污染。
-    先剥掉这些“不适合进标题”的片段，再截 15 字。
+2026-11-09 на практике: пользователь ввёл「jarvsi помоги мне спарсить https://ailhz.top/...」，
+При прямом взятии первых 15 символов получается ``jarvsi помоги мне спарсить htt`` — заголовок загрязнён обрывком URL.
+Сначала удалить эти «непригодные для заголовка» фрагменты, затем обрезать до 15 символов.
 
     Args:
-        text: 用户原始输入。
+        text: исходный ввод пользователя.
 
     Returns:
-        清洗后的文本；若清洗后为空（例如用户只发了一个链接），返回原文，
-        避免生成空标题。
+        очищенный текст; если после очистки пусто (например, пользователь отправил только ссылку), вернуть исходный текст,
+        чтобы не получить пустой заголовок.
     """
     cleaned = re.sub(r"```.*?```", " ", text, flags=re.S)
     cleaned = re.sub(r"`[^`]*`", " ", cleaned)
@@ -147,7 +147,7 @@ async def _generate_title_from_first_user(
         title = source[:15]
         title = _rename_session_file(old_name, title)
         if title != old_name:
-            ui.info(f"📝 会话标题已生成: {title}")
+            ui.info(f"📝 Заголовок сессии сгенерирован: {title}")
         return title
     except Exception:
         return old_name
@@ -170,7 +170,7 @@ async def _generate_session_title(
                 text = m.get_text() if hasattr(m, "get_text") else ""
                 text = text.strip()[:200]
                 if text:
-                    who = "用户" if role == "user" else "贾维斯"
+                    who = "Пользователь" if role == "user" else "Джарвис"
                     dialog_lines.append(f"{who}: {text}")
             if len(dialog_lines) >= 4:
                 break
@@ -180,11 +180,11 @@ async def _generate_session_title(
 
         dialog_text = "\n".join(dialog_lines)
         prompt = (
-            "请根据以下对话内容，用15个字以内生成一个会话标题。\n"
-            "要求：只输出标题文本，不要输出任何解释、标点、引号，"
-            "不要重复题目或用户原话。\n\n"
-            f"对话：\n{dialog_text}\n\n"
-            "标题："
+            "Сгенерируй заголовок сессии по следующему диалогу, не длиннее 15 символов.\n"
+            "Требование: выводи только текст заголовка, без пояснений, знаков препинания и кавычек,"
+            "Не повторяй вопрос или слова пользователя.\n\n"
+            f"Диалог: \n{dialog_text}\n\n"
+            "Заголовок:"
         )
 
         msgs = [Message(role="user", content=[TextContent(text=prompt)])]
@@ -199,7 +199,7 @@ async def _generate_session_title(
             # 传一句简短的角色说明即可规避。
             events = provider.stream(
                 model=model,
-                system="你是会话标题生成助手，只输出标题，不输出解释。",
+                system="Ты — помощник по генерации заголовков сессий, выводи только заголовок, без пояснений.",
                 messages=msgs,
                 tools=[],
                 max_tokens=100,
@@ -213,14 +213,14 @@ async def _generate_session_title(
 
         # 去除模型可能带出的 "标题：" 前缀、引号等多余字符
         title_text = title_text.strip()
-        for prefix in ("标题：", "标题:", "会话标题：", "会话标题:", "Title:", "Title："):
+        for prefix in ("Заголовок：", "Заголовок:", "Заголовок сессии：", "Заголовок сессии:", "Title:", "Title："):
             if title_text.startswith(prefix):
                 title_text = title_text[len(prefix):].strip()
         title_text = title_text.strip("'\"«»")
 
         title = _rename_session_file(old_name, title_text)
         if title != old_name:
-            ui.info(f"📝 会话标题已生成: {title}")
+            ui.info(f"📝 Заголовок сессии сгенерирован: {title}")
         return title
     except Exception:
         return old_name
@@ -343,7 +343,7 @@ def _auto_save(
             title_generated=title_generated,
         )
         if verbose:
-            ui.info(f"会话已自动保存（{session_name[:40]}）")
+            ui.info(f"Сессия автоматически сохранена ({session_name[:40]})")
     except Exception:
         pass
     # 画像记忆提炼：后台异步，失败静默（绝不影响会话保存）
@@ -373,7 +373,7 @@ def _save_session(ui: RichCLI, settings: Any, cmd: str, messages: list[Message],
         name = f"auto-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
 
     if not messages:
-        ui.warn("当前对话为空，无需保存")
+7.          ui.warn("Текущий диалог пуст，сохранение не требуется")
         return
 
     path = save_session(
@@ -384,12 +384,12 @@ def _save_session(ui: RichCLI, settings: Any, cmd: str, messages: list[Message],
         dialog_count=dialog_count,
         title_generated=title_generated,
     )
-    ui.info(f"会话已保存: {name}（{len(messages)} 条消息）→ {path}")
+8.      ui.info(f"Сессия сохранена: {name}（{len(messages)} сообщений）→ {path}")
 
 
 def _load_session(ui: RichCLI, settings: Any, cmd: str, messages: list[Message]) -> None:
     """已废弃，保留签名兼容。"""
-    pass  # deprecated, 改用 _load_by_name / _load_by_picker
+    pass  # deprecated, использовать _load_by_name / _load_by_picker
 
 
 def _load_by_name(ui: RichCLI, settings: Any, name: str, messages: list[Message]) -> dict | None:
@@ -405,13 +405,13 @@ def _load_by_name(ui: RichCLI, settings: Any, name: str, messages: list[Message]
 
     session = load_session(name)
     if not session:
-        ui.error(f"会话不存在: {name}（用 /sessions 查看保存列表）")
+        ui.error(f"Сессия не существует: {name} (используйте /sessions для просмотра списка сохранённых сессий)")
         return None
 
     messages.clear()
     messages.extend(session.messages)
-    ui.info(f"已加载会话: {name}（{len(session.messages)} 条消息，"
-            f"保存于 {session.meta.workdir}）")
+    ui.info(f"Сессия загружена: {name} ({len(session.messages)} сообщений, "
+            f"сохранена в {session.meta.workdir})")
     _render_session(ui, session.messages)
     return {
         "session_name": session.meta.name,
@@ -432,7 +432,7 @@ def _load_by_picker(ui: RichCLI, messages: list[Message]) -> dict | None:
 
     sessions = list_sessions()
     if not sessions:
-        ui.info("没有已保存的会话。用 /save [name] 保存当前会话。")
+        ui.info("Нет сохранённых сессий. Используйте /save [name], чтобы сохранить текущую сессию.")
         return None
 
     # 转 pick_from_list 格式 [(value, label, description), ...]
@@ -451,22 +451,22 @@ def _load_by_picker(ui: RichCLI, messages: list[Message]) -> dict | None:
         items.append((
             s.name,
             s.name,
-            f"{s.message_count}条消息  创建 {created} · 更新 {ts}",
+            f"{s.message_count} сообщений  создано {created} · обновлено {ts}",
         ))
 
     from agent.ui.terminal_picker import pick_from_list
-    picked = pick_from_list(items, title="加载会话")
+    picked = pick_from_list(items, title="Загрузить сессию")
     if picked is None:
         return None
 
     session = load_session(picked)
     if not session:
-        ui.error(f"会话加载失败: {picked}")
+        ui.error(f"Ошибка загрузки сессии: {picked}")
         return None
 
     messages.clear()
     messages.extend(session.messages)
-    ui.info(f"已加载会话: {picked}（{len(session.messages)} 条消息）")
+    ui.info(f"Сессия загружена: {picked} ({len(session.messages)} сообщений)")
     _render_session(ui, session.messages)
     return {
         "session_name": session.meta.name,
@@ -518,18 +518,18 @@ def _list_sessions(ui: RichCLI) -> None:
 
     sessions = list_sessions()
     if not sessions:
-        ui.info("没有已保存的会话。用 /save [name] 保存当前会话。")
+        ui.info("Нет сохранённых сессий. Используйте /save [name], чтобы сохранить текущую сессию.")
         return
 
     if ui._console:
         from rich.table import Table
-        table = Table(title="已保存会话", show_lines=False)
-        table.add_column("名称", style="cyan", no_wrap=True)
-        table.add_column("消息数", justify="right", style="green")
+        table = Table(title="Сохранённые сессии", show_lines=False)
+        table.add_column("Название", style="cyan", no_wrap=True)
+        table.add_column("Сообщений", justify="right", style="green")
         # 标题命名不含时间戳，靠这两列回答“哪个会话是什么时候的”
-        table.add_column("创建时间", style="dim")
-        table.add_column("更新时间", style="dim")
-        table.add_column("工作目录", style="dim")
+        table.add_column("Создано", style="dim")
+        table.add_column("Обновлено", style="dim")
+        table.add_column("Рабочий каталог", style="dim")
         for s in sessions:
             created = datetime.fromtimestamp(s.created_at).strftime("%Y-%m-%d %H:%M")
             ts = datetime.fromtimestamp(s.updated_at).strftime("%Y-%m-%d %H:%M")
@@ -539,4 +539,4 @@ def _list_sessions(ui: RichCLI) -> None:
         for s in sessions:
             created = datetime.fromtimestamp(s.created_at).strftime("%Y-%m-%d %H:%M")
             ts = datetime.fromtimestamp(s.updated_at).strftime("%Y-%m-%d %H:%M")
-            print(f"  {s.name}  ({s.message_count} 条, 创建 {created}, 更新 {ts})  {s.workdir}")
+            print(f"  {s.name}  ({s.message_count} сообщений, создано {created}, обновлено {ts})  {s.workdir}")

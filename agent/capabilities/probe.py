@@ -77,9 +77,9 @@ def _version_tuple(v: str) -> tuple[int, ...] | None:
 def _version_ok(installed: str, spec: str) -> bool | None:
     """已装版本是否满足约束。
 
-    只支持 ``>=x.y.z``（extras 里全是这一种写法）。约束解析不了或版本号异常时返回
-    ``None``——语义是"我不知道"，调用方必须保持 OK 并在证据里注明未判定，
-    禁止把"解析不了"当成"不满足"。
+    Поддерживается только ``>=x.y.z``（в extras везде такая запись）。Если ограничение не разбирается или версия аномальна, возвращается
+    ``None``——семантика "я не знаю", вызывающий код должен сохранять OK и в evidence указывать, что не определено,
+    Запрещено трактовать "не удаётся разобрать" как "не удовлетворяет".
     """
     if not spec:
         return True
@@ -102,8 +102,8 @@ def _version_ok(installed: str, spec: str) -> bool | None:
 def probe_python(req: PythonReq, extras_group: str = "") -> RequirementStatus:
     """查 Python 包：能不能 import + 装的是哪个版本。
 
-    注意这里判的是**包**，不是能力：包在但内核缺（本次事故）由 asset 探针负责，
-    两者分开才能给出"缺的是哪一件"的可执行答案。
+    Важно: здесь проверяется **пакет**, а не возможность: пакет есть, но ядро отсутствует（данный инцидент）— за это отвечает asset-проба,
+    Их разделение позволяет дать выполнимый ответ "чего именно не хватает".
     """
     present = False
     try:
@@ -144,7 +144,7 @@ def probe_python(req: PythonReq, extras_group: str = "") -> RequirementStatus:
 def _pip_hint(req: PythonReq, extras_group: str = "") -> str:
     """装包提示：有 extras 组就指向整组，避免建议装出一个不在白名单上的单独包。
 
-    修包名只能来自 `pyproject.toml` 的 extras 这一纪律（见计划 4.1），从提示文案就得起。
+    Дисциплина: исправление имени пакета берётся только из extras в `pyproject.toml`（см. план 4.1）, и это должно начинаться уже с текста подсказки.
     """
     if extras_group:
         return f'"{sys.executable}" -m pip install "jarvis-agent[{extras_group}]"'
@@ -154,9 +154,9 @@ def _pip_hint(req: PythonReq, extras_group: str = "") -> str:
 def _sibling_executable(name: str) -> str | None:
     """在 `sys.executable` 同级目录里找 console script。
 
-    为什么必须有这一步：pip 装的命令行入口（`pylsp` 这类）落在 venv 的 Scripts/bin 里，
-    而 `shutil.which` 只看 PATH——用 `jarvis.exe` 直接拉起时 venv 不一定被 activate过，
-    于是“包装了、命令却找不到”。这仍然是“只认当前解释器”那条纪律的一部分。
+    Зачем нужен этот шаг: устанавливаемые pip точки входа CLI（вроде `pylsp`）находятся в Scripts/bin venv,
+    а `shutil.which` смотрит только PATH——при прямом запуске `jarvis.exe` venv может быть не активирован,
+    отсюда “пакет установлен, а команда не найдена”. Это по-прежнему часть дисциплины “только текущий интерпретатор”.
     """
     names = [f"{name}.exe", f"{name}.cmd", f"{name}.bat", name] if sys.platform == "win32" else [name]
     base = Path(sys.executable).parent
@@ -170,8 +170,8 @@ def _sibling_executable(name: str) -> str | None:
 def probe_binary(req: BinaryReq) -> RequirementStatus:
     """查 PATH 上的外部可执行文件。
 
-    三种结局必须分开：找不到（MISSING）、找到了但跑不动/输出异常（PROBE_FAILED）、
-    跑通且特征匹配（OK）。`expect_pattern` 用来确认"真是那个东西"。
+    Три исхода должны различаться: не найдено（MISSING）, найдено, но не запускается/аномальный вывод（PROBE_FAILED）,
+    Запуск успешен и признаки совпадают（OK）. `expect_pattern` подтверждает "это действительно то самое".
     """
     path = shutil.which(req.name) or _sibling_executable(req.name)
     if not path:
@@ -222,8 +222,8 @@ def probe_binary(req: BinaryReq) -> RequirementStatus:
 def _ms_playwright_dir() -> Path:
     """playwright 内核目录（按平台与官方约定推断，允许环境变量覆盖）。
 
-    与 registry 的纪律一致：路径由 playwright 自己在运行时决定，我们只按公开约定
-    推断，并用 `PLAYWRIGHT_BROWSERS_PATH` 作为权威覆盖点。取不到就报探针失败。
+    В соответствии с дисциплиной registry: путь playwright определяет сам во время выполнения, мы только по публичному соглашению
+    выводим и используем `PLAYWRIGHT_BROWSERS_PATH` как авторитетную точку переопределения. Если получить не удалось — сообщать о сбое пробы.
     """
     env = os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "")
     if env:
@@ -292,10 +292,10 @@ def probe_asset(req: AssetReq) -> RequirementStatus:
 def _probe_playwright_browsers(req: AssetReq) -> RequirementStatus:
     """playwright 内核：包在不在、revision 对不对、目录有没有。
 
-    这是本次事故的当事探针。三层判断各给一条独立结论：
-    - playwright 包没装 → SKIPPED（revision 无从对齐，别和 python 那条重复报缺失）
-    - 问不到 revision → PROBE_FAILED（宁可不判，不猜数字）
-    - 目录缺对应 revision → MISSING，并把**期望路径原文**写进证据（可复核、可反查）
+    Это проба, фигурирующая в данном инциденте. Три уровня проверки дают по одному независимому выводу:
+    - пакет playwright не установлен → SKIPPED（revision не с чем сопоставить, не дублировать отсутствие с веткой python）
+    - не удалось получить revision → PROBE_FAILED（лучше не судить, чем угадывать число）
+    - в каталоге нет соответствующего revision → MISSING, и записать **исходный ожидаемый путь** в evidence（проверяемо и трассируемо）
     """
     if not _playwright_installed():
         return RequirementStatus(
@@ -369,7 +369,7 @@ def _probe_path_exists(req: AssetReq, *, want_file: bool = False) -> Requirement
     if not req.path:
         return RequirementStatus(
             kind="asset", label=req.label, state=ReqState.SKIPPED,
-            evidence="声明里没给路径模板，无法探测", optional=req.optional,
+            evidence="В объявлении не указан шаблон пути, невозможно проверить", optional=req.optional,
         )
     raw = os.path.expandvars(os.path.expanduser(req.path))
     if sys.platform == "win32" and not Path(raw).is_absolute():
@@ -378,15 +378,15 @@ def _probe_path_exists(req: AssetReq, *, want_file: bool = False) -> Requirement
     if not target.parent.exists():
         return RequirementStatus(
             kind="asset", label=req.label, state=ReqState.MISSING,
-            evidence=f"父目录都不存在：{target}",
+            evidence=f"Родительский каталог не существует：{target}",
             fix_hint=req.note or "", optional=req.optional,
         )
     ok = target.is_file() if want_file else target.is_dir()
     return RequirementStatus(
         kind="asset", label=req.label,
         state=ReqState.OK if ok else ReqState.MISSING,
-        evidence=f"{'已存在' if ok else '不存在'}：{target}",
-        fix_hint="" if ok else (req.note or "首次使用时由库自行下载，本阶段不代下"),
+        evidence=f"{'существует' if ok else 'не существует'}：{target}",
+        fix_hint="" if ok else (req.note or "Скачивается библиотекой при первом использовании, на этом этапе не загружаем"),
         optional=req.optional,
     )
 
@@ -407,20 +407,20 @@ def probe_secret(req: SecretReq) -> RequirementStatus:
     if req.env_var and os.environ.get(req.env_var):
         return RequirementStatus(
             kind="secret", label=req.label, state=ReqState.OK,
-            evidence=f"环境变量 {req.env_var} 已设置（值不回显）", optional=req.optional,
+            evidence=f"Переменная окружения {req.env_var} задана（значение не выводится）", optional=req.optional,
         )
     if req.keyring_service:
         return RequirementStatus(
             kind="secret", label=req.label, state=ReqState.SKIPPED,
-            evidence=f"环境变量 {req.env_var or '(无)'} 未设置；keyring 条目本次不查",
+            evidence=f"Переменная окружения {req.env_var or '(нет)'} не задана；запись keyring на этот раз не проверяется",
             optional=True,
         )
-    hint = f"设置环境变量 {req.env_var}，或在配置里填该项" if req.env_var else "见配置说明"
+    hint = f"Задайте переменную окружения {req.env_var} или укажите этот пункт в конфигурации" if req.env_var else "см. описание конфигурации"
     if req.fallback_allowed:
-        hint += "（有回退链，报错文案必须点名是哪一家，不能让回退值冒充未配置）"
+        hint += "（Есть цепочка fallback, текст ошибки должен называть конкретный источник, нельзя выдавать значение fallback за неустановленное）"
     return RequirementStatus(
         kind="secret", label=req.label, state=ReqState.MISSING,
-        evidence=f"环境变量 {req.env_var} 未设置", fix_hint=hint, optional=req.optional,
+        evidence=f"Переменная окружения {req.env_var} не задана", fix_hint=hint, optional=req.optional,
     )
 
 
@@ -449,13 +449,13 @@ def probe_platform(req: PlatformReq) -> RequirementStatus:
 def aggregate_state(reqs: list[RequirementStatus]) -> str:
     """把各条前置的结论合成能力状态。
 
-    优先级是刻意的：
-    1. **必需项的探针失败**压过一切——结论不可信时不能宣布缺失，否则下游会拿这条
-       去生成“请安装 X”的错误建议（本次 `tasklist` 空输出被当成“进程被回收”就是这个链路）。
-    2. 必需项平台不适用 / 必需项缺失。
-    3. **可选项的探针失败只算降级**：不然一个可选工具的探测小毛病会把整个能力
-       长期标成“不可信”，反而让人忽略真问题。
-    4. 可选项缺失只算降级。
+    Приоритеты намеренные:
+    1. **Сбой пробы обязательного элемента** важнее всего——если вывод недостоверен, нельзя объявлять отсутствие, иначе нижестоящий код возьмёт это
+       для формирования ошибочной рекомендации «установите X»（в этом инциденте пустой вывод `tasklist` был принят за «процесс завершён» именно по этой цепочке）。
+    2. Обязательный элемент не поддерживается платформой / обязательный элемент отсутствует.
+    3. **Сбой пробы необязательного элемента считается только деградацией**: иначе мелкая проблема пробы необязательного инструмента переведёт всю возможность
+       надолго в «недостоверно», и настоящая проблема останется незамеченной.
+    4. Отсутствие необязательного элемента считается только деградацией.
     """
     hard = [r for r in reqs if not r.optional]
     soft = [r for r in reqs if r.optional]
@@ -489,7 +489,7 @@ def _probe_all_requirements(meta: CapabilityMeta) -> list[RequirementStatus]:
             reqs.append(probe_platform(r))
     except Exception as exc:  # noqa: BLE001
         reqs.append(RequirementStatus(
-            kind="probe", label="探测流程", state=ReqState.PROBE_FAILED,
+            kind="probe", label="Процесс пробы", state=ReqState.PROBE_FAILED,
             evidence=f"{type(exc).__name__}: {exc}",
         ))
     return reqs
@@ -543,16 +543,16 @@ def check_all(*, force: bool = False) -> dict[str, CapabilityReport]:
 def deep_check(name: str, *, force: bool = True) -> CapabilityReport:
     """静态档 + 冒烟档。只在人显式要（`/health caps --deep`）或修复后复测时跑。
 
-    三个设计决定，每一条都是为了不把“准”换成“全”：
+    Три проектных решения, каждое из которых не даёт заменить «точность» на «полноту»:
 
-    1. **静态档已判缺件就不跑冒烟**：内核目录都不在，启动一次注定失败的浏览
-       器只会多花 90s 并把同一件事报两遍。这里记一条 SKIPPED，让报告能自证
-       “没跑”而不是“跑过且通过”。
-    2. **冒烟结果写回同一个缓存**：这样“目录在、但内核真的起不来”能反过来
-       让调用前门拦下工具——计划里“首次要用该能力时跑冒烟”靠的就是这一步。
-       代价是：一次 `--deep` 的结论会在 TTL 内影响热路径，但 PROBE_FAILED 本来
-       就不拦，所以只有“实测确实跑不起来”才会改变行为。
-    3. **不吞异常**：探针坏掉是 PROBE_FAILED，不是 MISSING，分层已在 smoke.py 保证。
+    1. **Если статический этап уже признал отсутствие компонента, smoke не запускается**: каталога ядра нет, запуск заведомо неудачного браузера
+       только потратит лишние 90s и дважды сообщит об одном и том же. Здесь фиксируется SKIPPED, чтобы отчёт сам подтверждал
+       “не запускалось”, а не “запускалось и прошло”.
+    2. **Результат smoke записывается в тот же кеш**: так «каталог есть, но ядро действительно не стартует» может, в свою очередь,
+       позволить входному шлюзу вызова заблокировать инструмент——именно на этом шаге держится план «запускать smoke при первом использовании возможности».
+       Цена: вывод одного `--deep` в течение TTL влияет на горячий путь, но PROBE_FAILED и так
+       не блокирует, поэтому поведение меняет только «реально не запускается».
+    3. **Не глотать исключения**: сломанная проба — это PROBE_FAILED, а не MISSING; разделение уже обеспечено в smoke.py.
     """
     base = check(name, force=force)
     meta = get_meta(name)
@@ -610,9 +610,9 @@ _BLOCK_STATES = (CapState.MISSING, CapState.UNSUPPORTED)
 def report_for_tool(tool_name: str, *, force: bool = False) -> CapabilityReport | None:
     """查一个工具所属能力的当前结论；无声明返回 None。
 
-    `force` 默认 False：工具调用是热路径，靠 TTL 缓存把探测成本拢住（静态档
-    实测 <50ms，但一个任务能调上百次工具，乘以次数就不是小数）。需要“现在、
-    当场”结论的地方（不可逆动作到点执行、修复后的复测）才传 True。
+    `force` по умолчанию False: вызов инструмента — горячий путь, стоимость пробы сдерживается TTL-кешем（статический этап
+    фактически <50ms, но задача может вызвать инструмент сотни раз, и умножение на число вызовов уже не мелочь）。Там, где нужен вывод «сейчас,
+    на месте»（необратимое действие в момент выполнения, повторная проверка после исправления）, передаётся True.
     """
     cap = capability_for_tool(tool_name)
     if not cap:
@@ -623,13 +623,13 @@ def report_for_tool(tool_name: str, *, force: bool = False) -> CapabilityReport 
 def tool_block_reason(tool_name: str, *, force: bool = False) -> str:
     """该不该在调用前拦下来；返回给模型看的理由（空串 = 放行）。
 
-    文案里必须带四件东西：**哪个能力、缺的是什么、实测证据、可复制的补法**，
-    否则模型只会换个工具继续试（本次 Chrome/Firefox 那 8 条 Bash 就是这样）。
-    首行带上能力名，是让测得住在拼装层断言“拦下来的就是这一项”，不是只
-    剩一句措辞好看的提示。
+    В тексте должны быть четыре вещи: **какая возможность, чего не хватает, фактические доказательства, воспроизводимый способ исправления**,
+    иначе модель просто возьмёт другой инструмент и продолжит пробовать（так и было с теми 8 вызовами Bash для Chrome/Firefox в этом инциденте）。
+    Имя возможности в первой строке позволяет тесту на уровне сборки утверждать «заблокировано именно это», а не
+    оставлять только красиво сформулированную подсказку.
 
-    `force=True` 给“即将产生外部副作用、且距上次判定已经隔了一段真实时间”的
-    地方用（不可逆动作到点执行）：那里拿一缓存结果放行，等于自检没做过。
+    `force=True` используется для «сейчас возникнет внешний побочный эффект, и с прошлой оценки прошло реальное время»
+    случаев（необратимое действие в момент выполнения）: пропустить по кешированному результату — значит сделать вид, что самопроверки не было.
     """
     rep = report_for_tool(tool_name, force=force)
     if rep is None or rep.state not in _BLOCK_STATES:
@@ -656,9 +656,9 @@ def tool_block_reason(tool_name: str, *, force: bool = False) -> str:
 def tool_status_note(tool_name: str) -> str:
     """给 ToolSearch 返回文本的一行状态；无声明或完全可用时返回空串。
 
-    目的：让模型在**决定调用之前**就知道这个工具现在跑不通，而不是
-    调用后靠重试去发现。本次事故的直接成因就是 ToolSearch 报了一句
-    “已找到 5 个工具，已加载到可用列表”却根本没查内核在不在。
+    Цель: чтобы модель **до решения о вызове** знала, что инструмент сейчас не работает, а не
+    узнавала после вызова через повторные попытки. Непосредственная причина этого инцидента — ToolSearch сообщил фразу
+    “найдено 5 инструментов, загружено в доступный список”, но вообще не проверил, есть ли ядро.
     """
     rep = report_for_tool(tool_name)
     if rep is None:
@@ -675,7 +675,7 @@ def tool_status_note(tool_name: str) -> str:
 def selfcheck_blockers() -> list[CapabilityReport]:
     """列出「影响交付自查成立、且当前不可用或结论不可信」的能力。
 
-    给 system prompt 与交付汇报用：只要这里有东西，模型就不该写"亲眼看过/已验证"。
+    Для system prompt и отчёта о сдаче: если здесь что-то есть, модель не должна писать "видел сам/проверено".
     """
     out: list[CapabilityReport] = []
     for name in capabilities_blocking_names():
@@ -689,11 +689,11 @@ def selfcheck_blockers() -> list[CapabilityReport]:
 def build_capability_prompt_block() -> str:
     """给 system prompt 的「今日实际能力」段。
 
-    只详写影响「交付自查」成立的能力（那些模型会拿它当验收手段的），
-    其余能力一行带过——不然这一段会比工具说明还长，反而挤掉真正要看的约束。
+    Подробно писать только о возможностях, влияющих на состоятельность «самопроверки перед сдачей»（тех, которые модель использует как способ приёмки）,
+    остальные возможности — одной строкой——иначе этот раздел будет длиннее описания инструментов и вытеснит действительно важные ограничения.
 
-    返回空串表示无事可报（全部可用），此时 system prompt 不多出任何字节。
-    调用方负责按进程缓存：本函数会跑探测，而 system prompt 每轮都要拼。
+    Пустая строка означает, что сообщать нечего（всё доступно）, тогда system prompt не добавляет ни байта.
+    Вызывающий код отвечает за кеш на процесс: функция запускает пробы, а system prompt собирается каждый раунд.
     """
     blocking = [check(n) for n in capabilities_blocking_names()]
     others = [r for n, r in sorted(check_all().items()) if n not in set(capabilities_blocking_names())]

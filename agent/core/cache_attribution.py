@@ -119,10 +119,10 @@ def summarize_breaks(breaks: list[dict[str, Any]]) -> str:
     parts: list[str] = []
     if switches:
         pairs = "、".join(f"{b.get('from')}→{b.get('to')}" for b in switches[:3])
-        parts.append(f"换模型 {len(switches)} 次（{pairs}）")
+        parts.append(f"смена модели {len(switches)} раз（{pairs}）")
     if tool_changes:
         parts.append(f"工具块变化 {len(tool_changes)} 次")
     tokens = structural_miss_tokens(breaks)
     if tokens:
-        parts.append(f"结构性未命中约 {tokens:,} token")
+        parts.append(f"структурных промахов примерно {tokens:,} token")
     return "；".join(parts)

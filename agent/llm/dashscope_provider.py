@@ -96,7 +96,7 @@ def _messages_to_dashscope(messages: list[Message], system: str) -> list[dict[st
             if text_parts or img_count:
                 body = "".join(text_parts)
                 if img_count:
-                    body += f"\n[附带 {img_count} 张图片{IMAGE_OMITTED_NOTE}]"
+                    body += f"\n[с {img_count} изображениями{IMAGE_OMITTED_NOTE}]"
                 out.append({"role": "user", "content": body})
         else:
             out.append({"role": msg.role, "content": msg.get_text()})

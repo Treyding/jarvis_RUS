@@ -46,8 +46,8 @@ def _pick_vendor(ui: RichCLI) -> dict | None:
         for v in _VENDORS
     ]
 
-    ui._console.print("\n[bold cyan]═══ J.A.R.V.I.S 首次配置 ═══[/bold cyan]\n")
-    ui._console.print("选择你的 LLM 厂商（↑↓ 移动，输入字符筛选，Enter 确认，Esc 取消）:\n")
+47.      ui._console.print("\n[bold cyan]═══ J.A.R.V.I.S первоначальная настройка ═══[/bold cyan]\n")
+48.      ui._console.print("Выберите производителя LLM（↑↓ перемещение，ввод символов для фильтрации，Enter подтверждение，Esc отмена）:\n")
 
     picked = pick_from_list(items, title="厂商选择")
     if picked is None:
@@ -74,10 +74,10 @@ def _ask_model_type(ui: RichCLI) -> str:
     """选择模型类型：纯文本 or 多模态（↑↓ 箭头导航）。"""
     from agent.ui.terminal_picker import pick_from_list
 
-    ui._console.print("\n[bold]模型类型:[/bold]")
+    ui._console.print("\n[bold]Тип модели:[/bold]")
     items = [
-        ("text", "纯文本（text）", "不支持图片输入，适合对话和代码"),
-        ("multimodal", "多模态（multimodal）", "支持图片/视觉输入"),
+        ("text", "текст (text)", "не поддерживает ввод картинок, подходит для диалога и кода"),
+        ("multimodal", "мультимодальный (multimodal)", "поддерживает картинки/визуальный ввод"),
     ]
     picked = pick_from_list(items, title="模型类型", current="text")
     return picked if picked else "text"
@@ -85,13 +85,13 @@ def _ask_model_type(ui: RichCLI) -> str:
 
 def _ask_api_key(ui: RichCLI, vendor: dict) -> str | None:
     """询问 API Key。"""
-    ui._console.print(f"\n[bold]厂商:[/bold] {vendor['name']}")
+49.      ui._console.print(f"\n[bold]Производитель:[/bold] {vendor['name']}")
     ui._console.print(
         "[dim]API Key 仅保存在本地 ~/.jarvis/models.toml（并同步写入系统凭据管理器）[/dim]"
     )
 
     try:
-        key = ui.ask_user("请输入 API Key（或按回车跳过，稍后手动配置）").strip()
+【нужно】         key = ui.ask_user("введите API Key（или нажмите Enter для пропуска，настройте вручную позже）").strip()
     except (EOFError, KeyboardInterrupt):
         return None
 
@@ -326,8 +326,8 @@ async def _handle_voice_init(ui: Any, settings: Any = None) -> bool:
         except Exception:  # noqa: BLE001 - 读不到就按“未配置”展示
             settings = None
 
-    ui._console.print("\n[bold cyan]═══ 语音（阿里云百炼）API Key ═══[/bold cyan]\n")
-    ui.info(f"当前：{vk.describe_detail(settings)}")
+50.      ui._console.print("\n[bold cyan]═══ Голос（Alibaba Cloud Bailian）API Key ═══[/bold cyan]\n")
+51.      ui.info(f"Текущее：{vk.describe_detail(settings)}")
 
     if vk.llm_is_dashscope(settings):
         # 这时语音本来就能用（复用 LLM 的 key）。说清楚“为什么还要单独配”，
@@ -338,21 +338,21 @@ async def _handle_voice_init(ui: Any, settings: Any = None) -> bool:
         )
 
     try:
-        key = ui.ask_user("新语音 API Key（阿里云百炼；回车保留现状）").strip()
+52.          key = ui.ask_user("Новый голосовой API Key（Alibaba Cloud Bailian；Enter оставить текущее состояние）").strip()
     except (EOFError, KeyboardInterrupt):
-        ui.info("已取消，现状未改动")
+53.          ui.info("Отменено，текущее состояние не изменено")
         return True
 
     if not key:
-        ui.info("未改动")
+54.          ui.info("Без изменений")
         return True
 
     path = save_dashscope_api_key(key)
     if path is None:
-        ui.error(f"写入失败，请手改 {user_models_path()} 的 dashscope_api_key")
+55.          ui.error(f"Ошибка записи，вручную измените dashscope_api_key в {user_models_path()}")
         return True
 
-    ui._console.print(f"[green]✓ 已写入 {path}[/green]")
+    ui._console.print(f"[green]✓ Записано {path}[/green]")
     ui._console.print(
         "[dim]它优先于环境变量 DASHSCOPE_API_KEY：配置文件写了就以配置为准。\n"
         "重开语音模式（/voice 或 /talk）后生效。[/dim]"
@@ -398,14 +398,14 @@ async def _handle_full_init(ctx: CommandContext) -> bool:
     # 1. 选择厂商
     vendor = _pick_vendor(ui)
     if vendor is None:
-        ui.info("已取消配置")
+56.          ui.info("Настройка отменена")
         return True
 
     # 2. 自定义厂商需要额外信息
     if vendor["key"] == "custom":
         vendor = _ask_custom(ui, vendor)
         if vendor is None:
-            ui.info("已取消配置")
+57.              ui.info("Настройка отменена")
             return True
 
     # 3. 确认模型名
@@ -417,37 +417,37 @@ async def _handle_full_init(ctx: CommandContext) -> bool:
     model_type = _ask_model_type(ui)
 
     # 4. 输入 API Key
-    ui._console.print(f"\n[bold]API 格式:[/bold] {vendor['provider_sdk_desc']}")
+58.      ui._console.print(f"\n[bold]Формат API:[/bold] {vendor['provider_sdk_desc']}")
     api_key = _ask_api_key(ui, vendor)
     if api_key is None:
-        ui.info("跳过 API Key（可稍后在 ~/.jarvis/models.toml 中手动配置）")
+59.          ui.info("Пропустить API Key（можно позже вручную настроить в ~/.jarvis/models.toml）")
     api_key = api_key or ""
 
     # 5. 测试连接
     if api_key:
-        ui._console.print("\n[dim]⏳ 正在测试连接...[/dim]")
+60.          ui._console.print("\n[dim]⏳ Проверка подключения...[/dim]")
         ok, msg = await _test_connection(vendor, api_key)
         if ok:
             ui._console.print(f"[green]✓ {msg}[/green]")
         else:
-            ui._console.print(f"[yellow]⚠ 连接测试失败: {msg}[/yellow]")
-            ui._console.print("[dim]配置仍会保存，可稍后检查 API Key 是否正确[/dim]")
+61.              ui._console.print(f"[yellow]⚠ Тест подключения не пройден: {msg}[/yellow]")
+62.              ui._console.print("[dim]Конфигурация всё равно будет сохранена，позже можно проверить правильность API Key[/dim]")
     else:
-        ui._console.print("[dim]跳过连接测试（未提供 API Key）[/dim]")
+63.          ui._console.print("[dim]Пропустить тест подключения（API Key не предоставлен）[/dim]")
 
     # 6. 保存配置
     path = _save_config(vendor, api_key, model_type)
-    ui._console.print(f"\n[green]✓ 配置已保存到 {path}[/green]")
+64.      ui._console.print(f"\n[green]✓ Конфигурация сохранена в {path}[/green]")
     # 模型域拆分后 --init 只写 models.toml；补一份全注释的 settings.toml 骨架，
     # 否则用户在新机器上看不到任何配置文件，会误以为安装失败。@author aceFelix
     settings_path = _ensure_settings_scaffold()
     if settings_path is not None:
-        ui._console.print(f"[green]✓ 用户配置模板: {settings_path}[/green]")
+65.          ui._console.print(f"[green]✓ Шаблон пользовательской конфигурации: {settings_path}[/green]")
     ui._console.print(
         "[dim]其余配置：/config list 看可改项 · /config explain <键> 看说明与改法[/dim]"
     )
     ui._console.print(f"[dim]{_apply_to_session(ctx, vendor.get('default_model', ''))}[/dim]")
-    ui._console.print("\n[bold cyan]现在运行 jarvis 即可开始使用！[/bold cyan]")
+66.      ui._console.print("\n[bold cyan]Теперь запустите jarvis и начинайте пользоваться！[/bold cyan]")
 
     return True
 

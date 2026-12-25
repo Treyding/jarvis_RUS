@@ -437,7 +437,7 @@ def write_mailbox(
             break
         except FileExistsError:
             if attempt >= max_retries:
-                raise TimeoutError(f"邮箱 {recipient} 锁定超时")
+                raise TimeoutError(f"Тайм-аут блокировки почтового ящика {recipient}")
             time.sleep(min(0.005 * (2 ** attempt), 0.1))
 
     try:
@@ -548,7 +548,7 @@ def read_mailbox(
             break
         except FileExistsError:
             if attempt >= max_retries:
-                raise TimeoutError(f"邮箱 {name} 读取锁定超时")
+                raise TimeoutError(f"Тайм-аут блокировки чтения почтового ящика {name}")
             time.sleep(min(0.005 * (2 ** attempt), 0.05))
 
     try:

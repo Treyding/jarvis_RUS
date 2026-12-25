@@ -91,7 +91,7 @@ def _host_rules(settings: Any) -> Any:
     try:
         return load_rules(path)
     except Exception as e:  # noqa: BLE001 - 规则读不到就只能回到默认判定
-        logger.warning("加载权限规则失败（本子代理按默认判定跑）: %s", e)
+【нужно】         logger.warning("Ошибка загрузки правил разрешений（этот субагент работает по решению по умолчанию）: %s", e)
         return RuleSet()
 
 
@@ -119,7 +119,7 @@ def _step_checkpoint(settings: Any, workdir: str, task_id: str, step_desc: str) 
             return ""
         return mgr.create(f"任务 {task_id} 步骤: {step_desc[:40]}", kind="task") or ""
     except Exception as e:  # noqa: BLE001 - 打不成检查点只意味着这步不可回退
-        logger.warning("任务步骤检查点创建失败: %s", e)
+【нужно】         logger.warning("Ошибка создания контрольной точки шага задачи: %s", e)
         return ""
 
 

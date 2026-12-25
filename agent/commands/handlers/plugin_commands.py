@@ -21,7 +21,7 @@ def _show_plugins(ui: Any, settings: Any) -> None:
     installed = pm.list_installed()
     plugins = installed.get("plugins", {})
     if not plugins:
-        ui.info("（暂无已安装插件。使用 /plugin search 搜索可安装的插件。）")
+70.          ui.info("（Пока нет установленных плагинов。Используйте /plugin search для поиска доступных для установки плагинов。）")
         return
     if ui._console:
         from rich.table import Table
@@ -40,14 +40,14 @@ def _show_plugins(ui: Any, settings: Any) -> None:
         ui._console.print(table)
     else:
         for p in plugins.values():
-            ui.info(f"  {p['name']} v{p['version']} 来自 {p['source']}")
+71.              ui.info(f"  {p['name']} v{p['version']} из {p['source']}")
 
 
 def _plugin_install(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin install <name> — 安装 Plugin 系统的插件。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin install <插件名>")
+        ui.warn("использование: /plugin install <имя плагина>")
         return
     name = parts[2].strip()
     from agent.core.extensions.plugins import PluginManager
@@ -56,20 +56,20 @@ def _plugin_install(ui: Any, settings: Any, stripped: str) -> None:
         marketplace_url=settings.plugin_marketplace,
         marketplace_local=settings.plugin_market_local,
     )
-    ui.info(f"正在安装插件: {name} ...")
+【нужно】     ui.info(f"устанавливается плагин: {name} ...")
     ok, msg = pm.install(name)
     if ok:
-        ui.info(f"插件 '{name}' 安装成功！" + (f" ({msg})" if msg else ""))
-        ui.info("技能已安装到 ~/.jarvis/skills/，请 /reset 或重启后生效。")
+【нужно】         ui.info(f"плагин '{name}' успешно установлен！" + (f" ({msg})" if msg else ""))
+【нужно】         ui.info("навык установлен в ~/.jarvis/skills/，выполните /reset или перезапустите для вступления в силу。")
     else:
-        ui.error(f"安装失败: {msg}")
+【нужно】         ui.error(f"установка не удалась: {msg}")
 
 
 def _plugin_uninstall(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin uninstall <name> — 卸载 Plugin 系统的插件。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin uninstall <插件名>")
+72.          ui.warn("Использование: /plugin uninstall <имя плагина>")
         return
     name = parts[2].strip()
     from agent.core.extensions.plugins import PluginManager
@@ -80,9 +80,9 @@ def _plugin_uninstall(ui: Any, settings: Any, stripped: str) -> None:
     )
     ok, msg = pm.uninstall(name)
     if ok:
-        ui.info(f"插件 '{name}' 已卸载。")
+73.          ui.info(f"Плагин '{name}' удалён。")
     else:
-        ui.error(f"卸载失败: {msg}")
+74.          ui.error(f"Ошибка удаления: {msg}")
 
 
 def _plugin_search(ui: Any, settings: Any, stripped: str) -> None:
@@ -95,22 +95,22 @@ def _plugin_search(ui: Any, settings: Any, stripped: str) -> None:
         marketplace_url=settings.plugin_marketplace,
         marketplace_local=settings.plugin_market_local,
     )
-    label = keyword if keyword else "全部"
-    ui.info(f"搜索插件: {label} ...")
+    label = keyword if keyword else "все"
+【нужно】     ui.info(f"поиск плагина: {label} ...")
     try:
         results = pm.search(keyword)
     except Exception as e:
-        ui.error(f"搜索失败: {e}")
+        ui.error(f"поисксбой: {e}")
         return
     if not results:
-        ui.info("无匹配插件。")
+【нужно】         ui.info("подходящих плагинов нет。")
         return
     if ui._console:
         from rich.table import Table
         table = Table(title=f"插件市场搜索结果: {label}", show_lines=True)
         table.add_column("名称", style="cyan", no_wrap=True)
-        table.add_column("版本", style="dim")
-        table.add_column("描述")
+        table.add_column("версия", style="dim")
+        table.add_column("описание")
         table.add_column("来源")
         for p in results:
             source_label = "本地" if p.get("_is_local") else "远程"
@@ -125,14 +125,14 @@ def _plugin_search(ui: Any, settings: Any, stripped: str) -> None:
         for p in results:
             source_label = "本地" if p.get("_is_local") else "远程"
             ui.info(f"  {p['name']} v{p['version']} [{source_label}] - {p.get('description', '')}")
-    ui.info("使用 /plugin install <名称> 安装，/plugin info <名称> 查看详情")
+【нужно】     ui.info("используйте /plugin install <название> для установки，/plugin info <название> для просмотра сведений")
 
 
 def _plugin_info(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin info <name> — 查看 Plugin 系统的插件详情。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin info <插件名>")
+75.          ui.warn("Использование: /plugin info <имя плагина>")
         return
     name = parts[2].strip()
     from agent.core.extensions.plugins import PluginManager
@@ -144,7 +144,7 @@ def _plugin_info(ui: Any, settings: Any, stripped: str) -> None:
     try:
         results = pm.search(name)
     except Exception as e:
-        ui.error(f"搜索失败: {e}")
+76.          ui.error(f"Ошибка поиска: {e}")
         return
     plugin = None
     for p in results:
@@ -154,7 +154,7 @@ def _plugin_info(ui: Any, settings: Any, stripped: str) -> None:
     if plugin is None and results:
         plugin = results[0]
     if plugin is None:
-        ui.warn(f"未找到插件: {name}")
+77.          ui.warn(f"Плагин не найден: {name}")
         return
 
     installed = pm.list_installed().get("plugins", {})
@@ -222,12 +222,12 @@ def _plugin_check_updates(ui: Any, settings: Any) -> None:
         marketplace_url=settings.plugin_marketplace,
         marketplace_local=settings.plugin_market_local,
     )
-    ui.info("正在检查插件更新 ...")
+【нужно】     ui.info("проверка обновлений плагинов ...")
     try:
         installed = pm.list_installed().get("plugins", {})
         market_plugins = {p.get("name", ""): p for p in pm.fetch_marketplace()}
     except Exception as e:
-        ui.error(f"检查更新失败: {e}")
+【нужно】         ui.error(f"проверка обновлений не удалась: {e}")
         return
 
     updates = []
@@ -240,13 +240,13 @@ def _plugin_check_updates(ui: Any, settings: Any) -> None:
                 updates.append((pname, installed_ver, market_ver))
 
     if not updates:
-        ui.info("所有插件均为最新版本。")
+【нужно】         ui.info("все плагины имеют последнюю версию。")
         return
     if ui._console:
         from rich.table import Table
         table = Table(title="可更新插件", show_lines=False)
         table.add_column("名称", style="cyan")
-        table.add_column("当前版本", style="dim")
+        table.add_column("текущийверсия", style="dim")
         table.add_column("最新版本", style="green")
         for pname, cur, new in updates:
             table.add_row(pname, cur, new)
@@ -254,14 +254,14 @@ def _plugin_check_updates(ui: Any, settings: Any) -> None:
     else:
         for pname, cur, new in updates:
             ui.info(f"  {pname}: {cur} → {new}")
-    ui.info("使用 /plugin install <名称> 重新安装以更新")
+【нужно】     ui.info("используйте /plugin install <название> для переустановки и обновления")
 
 
 def _plugin_enable(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin enable <name> — 启用被禁用的 Plugin 插件。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin enable <插件名>")
+78.          ui.warn("Использование: /plugin enable <имя плагина>")
         return
     name = parts[2].strip()
     from agent.core.extensions.plugins import PluginManager
@@ -281,7 +281,7 @@ def _plugin_disable(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin disable <name> — 禁用 Plugin 插件（不卸载）。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin disable <插件名>")
+        ui.warn("использование: /plugin disable <имя плагина>")
         return
     name = parts[2].strip()
     from agent.core.extensions.plugins import PluginManager
@@ -301,7 +301,7 @@ def _plugin_create(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin create <name> [--desc "描述"] [--dir <目录>] — 创建 Plugin 插件脚手架。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin create <插件名> [--desc \"描述\"] [--dir <目录>]")
+79.          ui.warn("Использование: /plugin create <имя плагина> [--desc \"описание\"] [--dir <каталог>]")
         return
     rest = parts[2].strip()
 
@@ -316,7 +316,7 @@ def _plugin_create(ui: Any, settings: Any, stripped: str) -> None:
         if tok == "--type" and i + 1 < len(tokens):
             t = tokens[i + 1]
             if t == "harness":
-                ui.warn("harness 脚手架请用 /cli_anything create <id>")
+80.                  ui.warn("Для каркаса harness используйте /cli_anything create <id>")
                 return
             i += 2
         elif tok == "--desc" and i + 1 < len(tokens):
@@ -335,7 +335,7 @@ def _plugin_create(ui: Any, settings: Any, stripped: str) -> None:
             i += 1
 
     if not name:
-        ui.warn("插件名不能为空")
+81.          ui.warn("Имя плагина не может быть пустым")
         return
 
     from agent.core.extensions.plugins import PluginManager
@@ -350,17 +350,17 @@ def _plugin_create(ui: Any, settings: Any, stripped: str) -> None:
         output_dir=output_dir or None,
     )
     if ok:
-        ui.info(f"Plugin 插件脚手架已创建: {msg}")
-        ui.info("编辑生成的文件后，重启 Jarvis 或 /reset 即可加载。")
+82.          ui.info(f"Каркас Plugin-плагина создан: {msg}")
+83.          ui.info("После редактирования сгенерированных файлов перезапустите Jarvis или /reset，чтобы загрузить。")
     else:
-        ui.error(f"创建失败: {msg}")
+84.          ui.error(f"Ошибка создания: {msg}")
 
 
 def _plugin_validate(ui: Any, settings: Any, stripped: str) -> None:
     """/plugin validate <path> — 校验 plugin.json。"""
     parts = stripped.split(None, 2)
     if len(parts) < 3:
-        ui.warn("用法: /plugin validate <插件目录或 plugin.json 路径>")
+【нужно】         ui.warn("использование: /plugin validate <каталог плагина или plugin.json путь>")
         return
     path = parts[2].strip()
     from agent.core.extensions.plugins import PluginManager
@@ -371,9 +371,9 @@ def _plugin_validate(ui: Any, settings: Any, stripped: str) -> None:
     )
     ok, errors = pm.validate_plugin(path)
     if ok:
-        ui.info(f"校验通过: {path}")
+【нужно】         ui.info(f"проверка пройдена: {path}")
     else:
-        ui.error("校验失败:")
+        ui.error("проверка не пройдена:")
         for err in errors:
             ui.error(f"  - {err}")
 

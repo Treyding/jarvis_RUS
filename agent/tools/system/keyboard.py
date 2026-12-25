@@ -4,7 +4,7 @@
 实现"在那个输入框里打 hello""按 Ctrl+S 保存"这类指令。
 
 技术要点:
-- pyautogui.write() 只支持 ASCII。中文/非 ASCII 文本走剪贴板粘贴:
+3.  - pyautogui.write() поддерживает только ASCII。Китайский/не ASCII текст вставляйте через буфер обмена:
   优先用 pyperclip，未安装则在 Windows 上回退到 ctypes 操作剪贴板，
   都不可用则报错（提示装 pyperclip）。注意粘贴会覆盖原剪贴板内容。
 - KeyTap 支持单键(press)和组合键(hotkey): 传一个 key 即按单键，

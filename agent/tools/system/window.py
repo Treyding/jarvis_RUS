@@ -99,7 +99,7 @@ class WindowListTool(Tool):
         try:
             gw = _import_pygetwindow()
         except ImportError as e:
-            return ToolResult.error(f"pygetwindow 未安装: {e}")
+            return ToolResult.error(f"pygetwindow не установлено: {e}")
 
         try:
             all_wins = gw.getAllWindows()
@@ -153,7 +153,7 @@ class WindowFocusTool(Tool):
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         if not args.get("title", "").strip():
-            return ValidationResult.fail("title 不能为空")
+            return ValidationResult.fail("title не может быть пустым")
         return ValidationResult.pass_()
 
     def prepare_permission_matcher(self, args: dict[str, Any]) -> PermissionMatcher | None:
@@ -163,7 +163,7 @@ class WindowFocusTool(Tool):
         try:
             gw = _import_pygetwindow()
         except ImportError as e:
-            return ToolResult.error(f"pygetwindow 未安装: {e}")
+            return ToolResult.error(f"pygetwindow не установлено: {e}")
 
         title = args["title"]
         exact = bool(args.get("exact", False))
@@ -215,11 +215,11 @@ class WindowCloseTool(Tool):
         return True
 
     def check_permissions(self, args: dict[str, Any], ctx: ToolContext) -> PermissionResult:
-        return PermissionResult.ask(f"关闭窗口: {args.get('title')!r}")
+        return PermissionResult.ask(f"закрытьокно: {args.get('title')!r}")
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         if not args.get("title", "").strip():
-            return ValidationResult.fail("title 不能为空")
+            return ValidationResult.fail("title не может быть пустым")
         return ValidationResult.pass_()
 
     def prepare_permission_matcher(self, args: dict[str, Any]) -> PermissionMatcher | None:
@@ -229,7 +229,7 @@ class WindowCloseTool(Tool):
         try:
             gw = _import_pygetwindow()
         except ImportError as e:
-            return ToolResult.error(f"pygetwindow 未安装: {e}")
+            return ToolResult.error(f"pygetwindow не установлено: {e}")
 
         title = args["title"]
         exact = bool(args.get("exact", False))
@@ -242,14 +242,14 @@ class WindowCloseTool(Tool):
         try:
             w.close()
         except Exception as e:
-            return ToolResult.error(f"关闭窗口失败: {type(e).__name__}: {e}")
+            return ToolResult.error(f"закрытьокносбой: {type(e).__name__}: {e}")
 
         extra = f"（共匹配 {len(matches)} 个，已关闭第一个）" if len(matches) > 1 else ""
         return ToolResult.ok(f"已关闭窗口: {w.title!r}{extra}")
 
     def activity_description(self, args: dict[str, Any] | None = None) -> str | None:
         if args:
-            return f"关闭窗口 {args.get('title')!r}"
+            return f"закрытьокно {args.get('title')!r}"
         return None
 
 
@@ -287,14 +287,14 @@ class WindowRectTool(Tool):
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         if not args.get("title", "").strip():
-            return ValidationResult.fail("title 不能为空")
+            return ValidationResult.fail("title не может быть пустым")
         return ValidationResult.pass_()
 
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         try:
             gw = _import_pygetwindow()
         except ImportError as e:
-            return ToolResult.error(f"pygetwindow 未安装: {e}")
+            return ToolResult.error(f"pygetwindow не установлено: {e}")
 
         title = args["title"]
         exact = bool(args.get("exact", False))
@@ -355,7 +355,7 @@ class WindowClickTool(Tool):
             },
             "clicks": {
                 "type": "integer",
-                "description": "点击次数，1=单击 2=双击",
+                "description": "число нажатий: 1=одинарный, 2=двойной",
                 "minimum": 1,
                 "maximum": 3,
             },
@@ -383,13 +383,13 @@ class WindowClickTool(Tool):
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         if not args.get("title", "").strip():
-            return ValidationResult.fail("title 不能为空")
+            return ValidationResult.fail("title не может быть пустым")
         for key in ("x", "y"):
             val = args.get(key)
             try:
                 int(val)
             except (TypeError, ValueError):
-                return ValidationResult.fail(f"{key} 必须是整数: {val!r}")
+                return ValidationResult.fail(f"{key} должно быть целым числом: {val!r}")
         btn = args.get("button", "left")
         if btn not in ("left", "right", "middle"):
             return ValidationResult.fail(f"button 非法: {btn}")
@@ -473,9 +473,9 @@ class WindowMoveTool(Tool):
 
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         if not args.get("title", "").strip():
-            return ValidationResult.fail("title 不能为空")
+            return ValidationResult.fail("title не может быть пустым")
         if not isinstance(args.get("x"), int) or not isinstance(args.get("y"), int):
-            return ValidationResult.fail("x/y 必须是整数")
+            return ValidationResult.fail("x/y должно быть целым числом")
         return ValidationResult.pass_()
 
     def prepare_permission_matcher(self, args: dict[str, Any]) -> PermissionMatcher | None:
@@ -488,7 +488,7 @@ class WindowMoveTool(Tool):
         try:
             gw = _import_pygetwindow()
         except ImportError as e:
-            return ToolResult.error(f"pygetwindow 未安装: {e}")
+            return ToolResult.error(f"pygetwindow не установлено: {e}")
 
         title = args["title"]
         exact = bool(args.get("exact", False))

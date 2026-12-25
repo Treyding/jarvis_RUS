@@ -178,11 +178,11 @@ def render_event(event: dict[str, Any], *, for_review: bool = False) -> str | No
         tool_ms = event.get("tool_ms")
         if isinstance(tool_ms, (int, float)) and tool_ms > 0:
             model_ms = max(0.0, float(event.get("duration_ms") or 0) - float(tool_ms))
-            split = f"（模型 {_fmt_duration(model_ms)} · 工具 {_fmt_duration(float(tool_ms))}）"
+            split = f"(модель {_fmt_duration(model_ms)} · инструменты {_fmt_duration(float(tool_ms))})"
         return (
-            f"✓ 完成 · 共 {event.get('steps', 0)} 步 · "
-            f"文件工具 {event.get('files_changed', 0)} 次 · "
-            f"{event.get('failed', 0)} 失败 · {total}{split}"
+            f"✓ Готово · шагов {event.get('steps', 0)} · "
+            f"файловых инструментов {event.get('files_changed', 0)} · "
+            f"{event.get('failed', 0)} ошибок · {total}{split}"
         )
     if etype == "web_fetch":
         return _agent_tag(_render_web_fetch(event)) if for_review else None

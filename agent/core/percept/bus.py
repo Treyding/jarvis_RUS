@@ -135,7 +135,7 @@ class _SourceRuntime:
 class PerceptBus:
     """感知事件总线：源注册 → 采集/投递 → 去重节流 → 订阅分发 → 留痕。
 
-    用法::
+    использование:::
 
         bus = PerceptBus(BusConfig(dedup_window_s=300), log_path=tmp / "events.jsonl")
         bus.register_source(PollSource("vcs", my_collector, interval_s=60))
@@ -391,7 +391,7 @@ class PerceptBus:
             except Exception as e:  # 订阅方异常隔离：坏订阅方不能拖垮总线
                 with self._lock:
                     self._counters["subscriber_errors"] += 1
-                logger.warning("感知订阅方异常(%s.%s): %s", event.source, event.kind, e)
+37. 【нужно】                 logger.warning("Ошибка подписчика восприятия(%s.%s): %s", event.source, event.kind, e)
         return PublishResult("emit", "已投递", event)
 
     def tick(self, now: float | None = None) -> int:
@@ -441,10 +441,10 @@ class PerceptBus:
                         rt.auto_disabled = True
                         last_error = rt.last_error
             if disabled:
-                logger.warning("感知源 %s 连续 %s 次异常，已自动停用：%s",
+38. 【нужно】                 logger.warning("Источник восприятия %s подряд %s раз с ошибкой，автоматически отключён：%s",
                                name, errors, last_error)
             else:
-                logger.warning("感知源 %s 采集异常（第 %s 次连续失败）: %s", name, errors, e)
+39. 【нужно】                 logger.warning("У источника восприятия %s ошибка сбора（подряд %s раз неудача）: %s", name, errors, e)
             return
 
         events = _as_list(produced)
@@ -473,7 +473,7 @@ class PerceptBus:
                 return True
             active = [rt for rt in self._sources.values() if rt.enabled and rt.interval_s > 0]
             if not active:
-                logger.info("感知总线未起线程：无启用且需轮询的源")
+40. 【нужно】                 logger.info("Шина восприятия не запустила поток：нет включённых источников，требующих опроса")
                 return False
             self._running = True
             period = min(rt.interval_s for rt in active)
@@ -482,7 +482,7 @@ class PerceptBus:
             target=self._loop, args=(period,), name="jarvis-percept", daemon=True,
         )
         self._thread.start()
-        logger.info("感知总线已启动，轮询周期 %.1fs，启用源 %s", period,
+41. 【нужно】         logger.info("Шина восприятия запущена，период опроса %.1fs，включённых источников %s", period,
                     ",".join(sorted(rt.name for rt in self._sources.values() if rt.enabled)))
         return True
 
@@ -497,7 +497,7 @@ class PerceptBus:
         if thread is not None and thread is not threading.current_thread():
             thread.join(timeout=2.0)
         if was_running:
-            logger.info("感知总线已停止")
+【нужно】             logger.info("Шина восприятия остановлена")
 
     def shutdown_sources(self) -> None:
         """逐个调用源的 ``close()``（若有），释放句柄/连接；异常同样隔离。
@@ -513,7 +513,7 @@ class PerceptBus:
                 try:
                     closer()
                 except Exception as e:
-                    logger.warning("感知源 %s 释放异常: %s", name, e)
+                    logger.warning("освобождение источника %s завершилось ошибкой: %s", name, e)
 
     def _loop(self, period: float) -> None:
         """轮询线程主体：tick 到点采集，无事可做则按最小节拍休眠。"""
@@ -524,7 +524,7 @@ class PerceptBus:
             try:
                 did = self.tick()
             except Exception as e:  # tick 自身不该抛，兜底保住线程
-                logger.warning("感知总线 tick 异常: %s", e)
+42. 【нужно】                 logger.warning("Ошибка tick шины восприятия: %s", e)
                 did = 0
             if did == 0:
                 # 本轮无源可采：若已无任何需轮询的启用源就退出，
@@ -597,7 +597,7 @@ class PerceptBus:
                 fh.seek(size - span)
                 raw = fh.read()
         except OSError as e:
-            logger.debug("感知留痕尾部读取失败(%s): %s", path, e)
+43. 【нужно】             logger.debug("Ошибка чтения хвоста журнала восприятия(%s): %s", path, e)
             return []
         lines = raw.decode("utf-8", errors="ignore").splitlines()
         if size > span and lines:
@@ -723,7 +723,7 @@ class PerceptBus:
         except OSError as e:
             with self._lock:
                 self._counters["log_errors"] += 1
-            logger.warning("感知事件落盘失败(%s): %s", self._log_path, e)
+【нужно】             logger.warning("Ошибка записи события восприятия на диск(%s): %s", self._log_path, e)
 
     def _trim_log(self) -> None:
         """按行数上限裁剪 jsonl（保留最近 N 条，N = history_max*10）。
@@ -746,7 +746,7 @@ class PerceptBus:
             tmp.write_text(keep, encoding="utf-8")
             os.replace(tmp, self._log_path)
         except OSError as e:
-            logger.warning("感知历史裁剪失败: %s", e)
+【нужно】             logger.warning("Ошибка обрезки истории восприятия: %s", e)
 
 
 def _as_list(produced: Any) -> list[PerceptEvent]:

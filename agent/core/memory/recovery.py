@@ -35,7 +35,7 @@ from agent.core.message import Message
 
 
 # 恢复点认为"过期"的时长（秒）。超过此时长不再提示恢复。
-_RECOVERY_TTL = 7 * 24 * 3600  # 7 天
+_RECOVERY_TTL = 7 * 24 * 3600  # 7 дн
 
 
 def _recovery_path() -> Path:
@@ -107,7 +107,7 @@ def save_recovery_point(
         }
         _atomic_write_json(_recovery_path(), data)
     except Exception as e:
-        diag_warn("recovery", f"写恢复点失败: {e}")
+        diag_warn("recovery", f"Не удалось записать точку восстановления: {e}")
 
 
 def mark_clean_exit() -> None:
@@ -123,7 +123,7 @@ def mark_clean_exit() -> None:
         data["clean_exit"] = True
         _atomic_write_json(path, data)
     except Exception as e:
-        diag_warn("recovery", f"标记正常退出失败: {e}")
+        diag_warn("recovery", f"Не удалось отметить нормальный выход: {e}")
 
 
 def clear_recovery_point() -> None:
@@ -185,11 +185,11 @@ def format_recovery_summary(point: RecoveryPoint) -> str:
     ts = datetime.fromtimestamp(point.saved_at).strftime("%Y-%m-%d %H:%M:%S")
     age_min = int(point.age_seconds // 60)
     if age_min < 60:
-        age_str = f"{age_min} 分钟前"
+        age_str = f"{age_min} минут назад"
     elif age_min < 1440:
-        age_str = f"{age_min // 60} 小时前"
+        age_str = f"{age_min // 60} часов назад"
     else:
-        age_str = f"{age_min // 1440} 天前"
+        age_str = f"{age_min // 1440} дней назад"
 
     # 取首条用户消息作为摘要
     first_user_msg = ""
@@ -203,9 +203,9 @@ def format_recovery_summary(point: RecoveryPoint) -> str:
                 break
 
     return (
-        f"上次会话（{ts}，{age_str}）"
-        f" | {point.dialog_count} 轮对话"
-        f" | {len(point.messages)} 条消息"
+        f"Прошлая сессия ({ts}, {age_str})"
+        f" | {point.dialog_count} сеансов"
+        f" | {len(point.messages)} сообщений"
         f" | workdir: {point.workdir}"
-        + (f"\n首条: {first_user_msg}..." if first_user_msg else "")
+        + (f"\nпервое: {first_user_msg}..." if first_user_msg else "")
     )

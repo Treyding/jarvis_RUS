@@ -131,7 +131,7 @@ class LocationTool(Tool):
         errors: list[str] = []
         for provider in _PROVIDERS:
             if ctx.ui:
-                ctx.ui.info(f"定位中: {query_label}（{provider['name']}）")
+                ctx.ui.info(f"определение местоположения:: {query_label}（{provider['name']}）")
 
             # 如果有指定 IP，拼到 URL 里
             url = provider["url"]

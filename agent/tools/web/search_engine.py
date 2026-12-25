@@ -307,7 +307,7 @@ async def search_360(query: str, max_results: int) -> list[dict[str, str]]:
 # Bing 对中文生僻人名分词很差——"梁文锋"被当成汉字"梁"检索，前五条全是字典。
 # 一次"查某人底细"就这样烧掉 5 次失败、246 秒。现在中文 query 先走境内引擎。
 _SEARCH_ENGINES_ZH: list[tuple[str, Any]] = [
-    ("360搜索", search_360),
+    ("360поиск", search_360),
     ("Bing", search_bing),
     ("DuckDuckGo", search_duckduckgo),
     ("DuckDuckGo-lite", search_duckduckgo_lite),
@@ -317,7 +317,7 @@ _SEARCH_ENGINES_EN: list[tuple[str, Any]] = [
     ("Bing", search_bing),
     ("DuckDuckGo", search_duckduckgo),
     ("DuckDuckGo-lite", search_duckduckgo_lite),
-    ("360搜索", search_360),
+    ("360поиск", search_360),
 ]
 
 # ---------------------------------------------------------------------------
@@ -337,7 +337,7 @@ _REACH: dict[str, tuple[bool, float, float]] = {}
 
 # 每个引擎的轻量探测地址：只读首块就断开，不下载整页。
 _PROBE_URLS: dict[str, str] = {
-    "360搜索": "https://www.so.com/",
+    "360поиск": "https://www.so.com/",
     "Bing": "https://www.bing.com/",
     "DuckDuckGo": "https://html.duckduckgo.com/html/",
     "DuckDuckGo-lite": "https://lite.duckduckgo.com/lite/",

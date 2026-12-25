@@ -99,10 +99,10 @@ def send_quiet_email(settings: Any, task: Any) -> tuple[bool, str]:
     try:
         detail = send_email_now(settings, args)
     except Exception as e:
-        logger.warning("静默提醒邮件发送失败（不重投气泡）: %s", e)
+【нужно】         logger.warning("Ошибка отправки тихого напоминания по электронной почте（не повторять доставку пузыря）: %s", e)
         return False, f"{type(e).__name__}: {e}"
     note_effect(settings, args["to"], args["subject"])
-    logger.info("静默提醒已改邮件送达: %s", detail.splitlines()[0] if detail else "")
+    logger.info("тихое напоминание доставлено почтой: %s", detail.splitlines()[0] if detail else "")
     return True, detail
 
 
@@ -124,4 +124,4 @@ def note_effect(settings: Any, to: str, subject: str) -> None:
             ),
         ))
     except Exception as e:  # 入账失败不影响已经发出去的信，只让账本少一笔
-        logger.warning("静默邮件入账失败（不影响已发出的信）: %s", e)
+70. 【нужно】         logger.warning("Ошибка записи тихого письма в реестр（не влияет на уже отправленные письма）: %s", e)

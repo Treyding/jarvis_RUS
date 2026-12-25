@@ -453,7 +453,7 @@ class RealtimeEngine(RealtimeRecvMixin, RealtimeRescueMixin):
                             "type": "input_text",
                             "text": (
                                 "请用一句简短口语向用户播报或确认以下内容，"
-                                "不要提及这条指令：" + text
+                                "не упоминайте эту инструкцию:" + text
                             ),
                         }],
                     },
@@ -479,7 +479,7 @@ class RealtimeEngine(RealtimeRecvMixin, RealtimeRescueMixin):
                 收发/救援/看门狗协程并发运行。
         """
         if websockets is None:
-            ui.error("缺少 websockets 库，请运行: pip install websockets")
+【нужно】             ui.error("Отсутствует библиотека websockets，выполните: pip install websockets")
             return
 
         url = f"{self._ws_url}?model={self._model}"
@@ -542,7 +542,7 @@ class RealtimeEngine(RealtimeRecvMixin, RealtimeRescueMixin):
             # 记录关闭原因，便于排查服务端/网络导致的异常退出
             close_reason = getattr(e, "reason", "") or ""
             close_code = getattr(e, "code", "")
-            ui.warn(f"实时语音连接已关闭 (code={close_code}, reason={close_reason})")
+【нужно】             ui.warn(f"Соединение голосовой связи в реальном времени закрыто (code={close_code}, reason={close_reason})")
             # 防呆翻译（aceFelix）：DashScope 鉴权拒绝（1007 Access denied /
             # account in good standing）把英文服务端报错映射成可操作的中文
             # 指引，覆盖 key 错误 / 账号欠费 / 实时模型未开通三种情况。
@@ -563,12 +563,12 @@ class RealtimeEngine(RealtimeRecvMixin, RealtimeRescueMixin):
                 ui.error(
                     "实时对话鉴权失败（HTTP 401/403）。"
                     "请检查：1) DASHSCOPE_API_KEY 是否配置且有效；"
-                    "2) 是否已开通 DashScope 实时语音/多模态服务；"
-                    "3) [realtime_talk] 中的 ws_url 是否与你的业务空间一致。"
+                    "2) подключён ли сервис DashScope realtime voice/multimodal；"
+                    "3) совпадает ли ws_url в [realtime_talk] с вашим workspace。"
                 )
                 ui.on_status("error")
             else:
-                ui.error(f"实时对话异常: {e}")
+                ui.error(f"ошибка реального диалога: {e}")
                 ui.on_status("error")
         finally:
             self._running = False
@@ -691,7 +691,7 @@ class RealtimeEngine(RealtimeRecvMixin, RealtimeRescueMixin):
         # 服务端"打断"时麦克风到底有没有在上传音频
         if muted != self._mic_mute_logged:
             self._mic_mute_logged = muted
-            self._events.note_client("mic", "静音" if muted else "恢复上传")
+            self._events.note_client("mic", "без звука" if muted else "восстановитьзагрузить")
         return muted
 
     def _should_attenuate(self) -> bool:

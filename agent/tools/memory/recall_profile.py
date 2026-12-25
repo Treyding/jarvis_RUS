@@ -75,7 +75,7 @@ class RecallProfileTool(Tool):
             },
             "category": {
                 "type": "string",
-                "description": "可选：限定类别（identity/personality/preference/work_habit/"
+                "description": "необязательно: ограничить категорию (identity/personality/preference/work_habit/"
                                "schedule/relationship/aspiration/mindset/tool_usage/project/other）",
             },
             "top_k": {

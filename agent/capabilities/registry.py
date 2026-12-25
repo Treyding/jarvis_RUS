@@ -63,10 +63,10 @@ class PythonReq:
     """一个 Python 包依赖。
 
     Attributes:
-        distribution: PyPI 包名，用于 `importlib.metadata.version()` 与 extras 对应。
-        import_name: 实际 import 的顶层名；与包名不同时才填（如 `pillow` → `PIL`）。
-        version_spec: 版本约束，仅用于展示与"版本漂移"提示，不做硬判定。
-        optional: True 表示缺了只让能力降级而不是不可用。
+        distribution: имя пакета PyPI, используется для `importlib.metadata.version()` и сопоставления с extras.
+        import_name: фактическое имя верхнего уровня для import; заполняется, только если отличается от имени пакета（например, `pillow` → `PIL`）。
+        version_spec: ограничение версии, только для отображения и подсказки "дрейф версии", без жёсткого решения.
+        optional: True означает, что отсутствие только деградирует возможность, а не делает её недоступной.
     """
 
     distribution: str
@@ -99,10 +99,10 @@ class BinaryReq:
 class AssetReq:
     """数据资产：包已装、但要另下一次的东西（playwright 内核、OCR 权重）。
 
-    kind 决定用哪个探针（见 probe.py 的 `_ASSET_PROBES`）：
-    - ``playwright-browsers``：问 playwright 自己要多高的 revision，再查 ms-playwright 目录。
-      **绝不硬编码 revision 号**，否则库一升级本表就变成假报警源。
-    - ``dir-exists`` / ``file-exists``：按 path 模板展开后查存在性。
+    kind определяет, какой зонд использовать（см. `_ASSET_PROBES` в probe.py）：
+    - ``playwright-browsers``：спросить у playwright, какая revision нужна, затем проверить каталог ms-playwright。
+      **Никогда не хардкодить номер revision**，иначе при обновлении библиотеки эта таблица станет источником ложных тревог。
+    - ``dir-exists`` / ``file-exists``：развернуть шаблон path и проверить существование。
     """
 
     label: str
@@ -116,8 +116,8 @@ class AssetReq:
 class SecretReq:
     """凭据类前置（环境变量或 keyring 条目）。
 
-    静默回退是本类最容易埋祸的地方：语音密钥解析链里"回退到主 LLM key"就曾在报错文案里
-    冒充成"没配 DashScope Key"。所以这里把"用哪个 key、能不能回退"写明白。
+    Тихий fallback — самое опасное место в этом классе：в цепочке разбора голосового ключа "fallback на основной LLM key" однажды в тексте ошибки
+    выдавался за "не настроен DashScope Key"。Поэтому здесь явно указано "какой key использовать и можно ли делать fallback"。
     """
 
     label: str
@@ -134,7 +134,7 @@ class PlatformReq:
 
     systems: tuple[str, ...]
     reason: str = ""
-    optional: bool = False       # True 表示"该平台只失去部分功能"，不判整个能力不可用
+    optional: bool = False       # True означает "платформа теряет только часть функций", не считать всю возможность недоступной
 
 
 # ---------------------------------------------------------------------------
@@ -203,7 +203,7 @@ class CapabilityReport:
     requirements: list[RequirementStatus] = field(default_factory=list)
     checked_at: float = 0.0
     from_cache: bool = False
-    smoke_run: bool = False          # 本次结论里是否含冒烟探针
+    smoke_run: bool = False          # содержит ли текущее заключение smoke-пробу
     extras_group: str = ""
     repair_actions: tuple[str, ...] = ()
     degradable: str = ""
@@ -220,7 +220,7 @@ class CapabilityReport:
         for r in self.requirements:
             if r.optional or r.state not in (ReqState.MISSING, ReqState.UNSUPPORTED):
                 continue
-            out.append(f"{r.label}：{r.evidence}；补法：{r.fix_hint}" if r.fix_hint else f"{r.label}：{r.evidence}")
+            out.append(f"{r.label}：{r.evidence}；исправление：{r.fix_hint}" if r.fix_hint else f"{r.label}：{r.evidence}")
         return out
 
     def degraded_lines(self) -> list[str]:
@@ -286,19 +286,19 @@ CAPABILITY_REGISTRY: dict[str, CapabilityMeta] = {
     # ---- 浏览器自查：本次事故的当事能力 ----
     "browser.selfcheck": CapabilityMeta(
         name="browser.selfcheck",
-        title="浏览器自动化（交付自查的『亲眼看过』）",
+        title="Автоматизация браузера（самопроверка поставки『увидеть своими глазами』）",
         extras_group="browser",
         python_reqs=(PythonReq("playwright", version_spec=">=1.40.0"),),
         assets=(
             AssetReq(
-                label="playwright 浏览器内核",
+                label="ядро браузера playwright",
                 kind="playwright-browsers",
-                note="包装了不等于能跑：内核是另一份下载物，且 revision 号与包版本绑定",
+                note="Обёртка не гарантирует запуск：ядро — отдельная загрузка, и номер revision привязан к версии пакета",
             ),
         ),
         smoke_probe="browser-launch",
         repair_actions=("fetch-browser", "pip-extras"),
-        degradable="文本级验证（DOM 结构自检、控制台错误抓取、WindowList 标题）",
+        degradable="текстовая проверка（самопроверка структуры DOM, сбор ошибок консоли, заголовки WindowList）",
         blocks_selfcheck=True,
         tools=("BrowserNavigate", "BrowserScreenshot", "BrowserClick",
                "BrowserType", "BrowserGetText", "BrowserClose"),
@@ -306,33 +306,33 @@ CAPABILITY_REGISTRY: dict[str, CapabilityMeta] = {
     # ---- 桌面 GUI 操作：分两层，屏幕/键盘 与 窗口管理 依赖不同 ----
     "gui.input": CapabilityMeta(
         name="gui.input",
-        title="鼠标键盘输入模拟",
+        title="Имитация ввода мышью и клавиатурой",
         extras_group="gui",
         python_reqs=(PythonReq("pyautogui"), PythonReq("pillow", import_name="PIL")),
         smoke_probe="",
         repair_actions=("pip-extras",),
-        degradable="只读屏幕信息不可用时改为向用户确认",
+        degradable="если чтение информации с экрана недоступно — спросить пользователя",
         tools=("MouseClick", "MouseDrag", "MouseMove", "MouseScroll",
                "TypeText", "KeyTap", "WaitFor", "VisualClick"),
     ),
     "gui.window": CapabilityMeta(
         name="gui.window",
-        title="窗口枚举与激活",
+        title="Перечисление и активация окон",
         extras_group="gui",
         python_reqs=(
             PythonReq("pygetwindow", optional=True),
             PythonReq("pywinauto", optional=True),
             PythonReq("pyautogui"),
         ),
-        platforms=(PlatformReq(("win32", "darwin"), reason="Linux 上 pygetwindow 支持有限", optional=True),),
+        platforms=(PlatformReq(("win32", "darwin"), reason="на Linux поддержка pygetwindow ограничена", optional=True),),
         repair_actions=("pip-extras",),
-        degradable="用 ScreenShot 看画面，不做窗口级定位",
+        degradable="использовать ScreenShot для просмотра изображения, без привязки к окну",
         tools=("WindowList", "WindowFocus", "WindowClose", "WindowMove",
                "WindowRect", "WindowClick"),
     ),
     "gui.screen_capture": CapabilityMeta(
         name="gui.screen_capture",
-        title="屏幕截图（视觉证据的采集端）",
+        title="Скриншот экрана（источник визуальных доказательств）",
         extras_group="gui",
         python_reqs=(PythonReq("pyautogui"), PythonReq("pillow", import_name="PIL")),
         # 有声明不等于截得到：远程会话、锁屏、无桌面的服务跑都会让它静默给黑图。
@@ -345,7 +345,7 @@ CAPABILITY_REGISTRY: dict[str, CapabilityMeta] = {
     # ---- 语音：密钥 + 音频后端 + AEC，三层都可能单独缺 ----
     "voice.duplex": CapabilityMeta(
         name="voice.duplex",
-        title="实时双工语音（/talk）",
+        title="Дуплексная голосовая связь в реальном времени（/talk）",
         extras_group="voice",
         python_reqs=(
             PythonReq("dashscope"),
@@ -353,31 +353,31 @@ CAPABILITY_REGISTRY: dict[str, CapabilityMeta] = {
             PythonReq("aec-audio-processing", import_name="aec_audio_processing", optional=True),
             PythonReq("numpy", optional=True),
         ),
-        secrets=(SecretReq(label="语音服务密钥", env_var="DASHSCOPE_API_KEY",
+        secrets=(SecretReq(label="Ключ голосового сервиса", env_var="DASHSCOPE_API_KEY",
                            fallback_allowed=True,
-                           note="缺 key 时解析链会回退主 LLM key；报错文案必须点名是哪一家"),),
+                           note="при отсутствии key цепочка разрешения перейдёт на основной LLM key；текст ошибки должен указывать, какой именно сервис"),),
         platforms=(PlatformReq(("win32", "darwin", "linux"),
-                               reason="Linux 需系统 portaudio19-dev、macOS 需 brew install portaudio"),),
+                               reason="в Linux нужен системный portaudio19-dev, в macOS — brew install portaudio"),),
         repair_actions=("pip-extras", "config-fix"),
-        degradable="退回文本对话，语音整段关闭",
+        degradable="вернуться к текстовому диалогу, голос полностью отключён",
         tools=(),
     ),
     "voice.half": CapabilityMeta(
         name="voice.half",
-        title="半双工语音对话（/voice：录音 + 识别 + 播报）",
+        title="Полудуплексный голосовой диалог（/voice：запись + распознавание + озвучивание）",
         extras_group="voice",
         python_reqs=(PythonReq("dashscope"), PythonReq("pyaudio")),
-        secrets=(SecretReq(label="语音服务密钥", env_var="DASHSCOPE_API_KEY", fallback_allowed=True),),
+        secrets=(SecretReq(label="Ключ голосового сервиса", env_var="DASHSCOPE_API_KEY", fallback_allowed=True),),
         platforms=(PlatformReq(("win32", "darwin", "linux"),
-                               reason="Linux 需 portaudio19-dev；缺声卡输入设备时录音不可用"),),
+                               reason="в Linux нужен portaudio19-dev；без устройства ввода звука запись недоступна"),),
         repair_actions=("pip-extras", "config-fix"),
-        degradable="退回文字输入",
+        degradable="вернуться к текстовому вводу",
         tools=(),
     ),
     # ---- 视觉/摄像头 ----
     "camera.capture": CapabilityMeta(
         name="camera.capture",
-        title="摄像头取景",
+        title="Захват изображения с камеры",
         extras_group="camera",
         python_reqs=(PythonReq("opencv-python", import_name="cv2"),
                      PythonReq("numpy"), PythonReq("pillow", import_name="PIL")),
@@ -386,68 +386,68 @@ CAPABILITY_REGISTRY: dict[str, CapabilityMeta] = {
     ),
     "vision.detect": CapabilityMeta(
         name="vision.detect",
-        title="实时视觉检测（手势/人脸）",
+        title="Визуальное распознавание в реальном времени（жесты/лица）",
         extras_group="vision",
         python_reqs=(PythonReq("mediapipe", optional=True),
                      PythonReq("opencv-python", import_name="cv2", optional=True),
                      PythonReq("paddleocr", optional=True)),
-        assets=(AssetReq(label="OCR 模型权重", kind="dir-exists",
+        assets=(AssetReq(label="Веса OCR-модели", kind="dir-exists",
                          path="~/.jarvis/assets/paddleocr", optional=True,
-                         note="首次使用会自行下载；本阶段不自动下载，只报告"),),
+                         note="при первом использовании скачается сам；на этом этапе не скачивать автоматически, только сообщать"),),
         repair_actions=("pip-extras", "fetch-model"),
         tools=(),
     ),
     # ---- 外部服务与工具链 ----
     "mcp.connect": CapabilityMeta(
         name="mcp.connect",
-        title="MCP 外部服务接入",
+        title="Подключение внешних сервисов MCP",
         extras_group="mcp",
         python_reqs=(PythonReq("mcp"),),
         repair_actions=("pip-extras",),
-        degradable="退回内置工具与 WebSearch",
+        degradable="вернуться к встроенным инструментам и WebSearch",
         tools=(),
         tool_prefixes=("mcp__",),
     ),
     "lsp.python": CapabilityMeta(
         name="lsp.python",
-        title="Python 语言服务（诊断/跳转）",
+        title="Языковой сервис Python（диагностика/переход）",
         # 没有对应的 extras 组（pyproject 里 `dev` 是 pytest/ruff），所以修复只给建议不代装；
         # 想让 `pip-extras` 能自动修它，先要新增 extras 组，那是 S4/S6 的一个决定。
         extras_group="",
         python_reqs=(PythonReq("python-lsp-server", import_name="pylsp", optional=True),),
         binaries=(BinaryReq("pylsp", args=("--version",), optional=True,
-                            note="语言服务器按命令启动；pip 装它在当前环境的 Scripts 目录里，"
-                                 "PATH 没包含时 which 找不到"),),
+                            note="Языковой сервер запускается по команде；pip устанавливает его в каталог Scripts текущего окружения，"
+                                 "если PATH не содержит его, which не найдёт"),),
         repair_actions=(),
-        degradable="退回 grep/编译级检查",
+        degradable="вернуться к grep/проверке уровня компиляции",
         tools=("LSP",),
     ),
     # ---- 支撑类：缺了会静默降级的 ----
     "checkpoint.git": CapabilityMeta(
         name="checkpoint.git",
-        title="轮次检查点（shadow git，/undo 的底）",
+        title="Контрольные точки раундов（shadow git，основа /undo）",
         binaries=(BinaryReq("git", args=("--version",), expect_pattern="git version"),),
-        repair_actions=(),      # git 属系统级依赖：只给建议，不代装（见禁止清单）
-        degradable="/undo 只剩文件级留底，整轮回退不可用",
+        repair_actions=(),      # git — системная зависимость：только рекомендации, не устанавливать за пользователя（см. запретный список）
+        degradable="/undo оставляет только файловые резервные копии, откат всего раунда недоступен",
         tools=(),
     ),
     "secrets.keyring": CapabilityMeta(
         name="secrets.keyring",
-        title="系统密钥环（API key 不落明文）",
+        title="Системный keyring（API key не хранится в открытом виде）",
         # keyring 从未写进 pyproject（core 依赖与 extras 里都没有），所以缺它是必然结果：
         # keyring_store.py L68 会打一条 debug 日志后静默退回 TOML 明文。实机已验证。
         python_reqs=(PythonReq("keyring", optional=True),),
         repair_actions=(),
-        degradable="密钥退回配置文件明文/环境变量，需在汇报里说明",
+        degradable="ключи переходят в открытый текст конфига/переменные окружения, нужно указать в отчёте",
         tools=(),
     ),
     "system.monitor": CapabilityMeta(
         name="system.monitor",
-        title="系统资源监控（/health、主动播报阈值）",
+        title="Мониторинг системных ресурсов（/health、активное оповещение по порогам）",
         extras_group="daemon",
         python_reqs=(PythonReq("psutil", optional=True),),
         repair_actions=("pip-extras",),
-        degradable="监控与阈值告警关闭，其余功能不受影响",
+        degradable="мониторинг и пороговые оповещения отключены, остальные функции не затронуты",
         tools=("SystemHealth",),
     ),
 }
@@ -455,7 +455,7 @@ CAPABILITY_REGISTRY: dict[str, CapabilityMeta] = {
 # 没有任何外部前置的 deferred 工具：契约测要求「每个 deferred 工具都要能被表查到」，
 # 这类工具显式登记在豁免名单里，避免为了凑数给它们编一个能力条目。
 DEPENDENCY_FREE_TOOLS: frozenset[str] = frozenset({
-    "DiskClean",   # 纯本地文件操作，走隔离区不依赖第三方库
+    "DiskClean",   # чисто локальная файловая операция, через карантин, без сторонних библиотек
     # P5 画像按需检索：只读本地 profile.json，无外部依赖、无网络
     "RecallProfile",
 })
@@ -469,9 +469,9 @@ def get_meta(name: str) -> CapabilityMeta | None:
 def capability_for_tool(tool_name: str) -> str:
     """反查一个工具属于哪个能力，返回能力名；无归属返回空串。
 
-    给两处用：① ToolSearch 在工具不可用时补一句"缺什么"；② 契约测要求
-    每个 deferred 工具都能在这里查到归属（漏声明直接红，防表烂掉）。
-    动态工具（MCP 那类）按名前缀匹配。
+    Используется в двух местах：① ToolSearch при недоступности инструмента добавляет "чего не хватает"；② контрактный тест требует
+    каждый deferred-инструмент может найти здесь принадлежность（пропуск объявления сразу красный, чтобы таблица не портилась）。
+    Динамические инструменты（типа MCP）сопоставляются по префиксу имени。
     """
     for cap in CAPABILITY_REGISTRY.values():
         if tool_name in cap.tools:
@@ -498,8 +498,8 @@ def capabilities_blocking_names() -> list[str]:
 def extras_for_group(group: str) -> list[str]:
     """某 extras 组下的包名清单（`pip-extras` 修复动作据此生成命令）。
 
-    事实来源仍是 `pyproject.toml`——本函数只提供"能力 → extras 组"的反向可查性，
-    安装时到底装什么由 repair 层读 pyproject，避免两处各写一份而漂移。
+    Источник истины по-прежнему `pyproject.toml`——эта функция даёт только обратный поиск "возможность → группа extras"，
+    что именно ставить при установке, определяет слой repair, читая pyproject, чтобы не было двух копий и расхождения。
     """
     pkgs: list[str] = []
     for cap in CAPABILITY_REGISTRY.values():

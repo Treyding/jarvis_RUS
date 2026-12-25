@@ -37,7 +37,7 @@ def pick_model(
     BG = "#1a1a2e"        # 主背景（比纯黑稍亮，避免和文字粘连）
     FG = "#e0e0e0"        # 主文字（亮白灰）
     SEL_BG = "#1c5a96"    # 选中背景（JARVIS 蓝）
-    SEL_FG = "#ffffff"    # 选中文字
+    SEL_FG = "#ffffff"    # выбранотекст
     ACCENT = "#5bc8ff"    # 亮蓝强调
     DIM = "#a0a0b0"       # 次要文字（比之前亮，确保可见）
     CURRENT_BG = "#16213e"  # 当前模型背景（深蓝灰）
@@ -154,7 +154,7 @@ def pick_model(
         if is_current:
             tk.Label(
                 row,
-                text="当前",
+                text="текущий",
                 fg=ACCENT,
                 bg=bg,
                 font=("Microsoft YaHei", 9, "italic"),

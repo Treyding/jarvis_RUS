@@ -49,9 +49,9 @@ class AddDeadlineTool(Tool):
             "due_date": {
                 "type": "string",
                 "description": (
-                    "到期日，ISO 格式 'YYYY-MM-DD'。"
+                    "дата истечения, ISO 'YYYY-MM-DD'."
                     "把用户的自然语言日期转成此格式。"
-                    "例: '下周五'→'2026-07-25', '8月15号'→'2026-08-15'"
+                    "пример: 'в эту пятницу'→'2026-07-25', '15 авг'→'2026-08-15'"
                 ),
             },
             "remind_days": {
@@ -122,7 +122,7 @@ class AddDeadlineTool(Tool):
                 f"✓ 已注册截止日期\n"
                 f"  标题: {title}\n"
                 f"  到期: {due_date}\n"
-                f"  提醒: {remind_desc}\n"
+                f"  напомнить: {remind_desc}\n"
                 f"  ID: {deadline.id}"
             )
         )
@@ -229,7 +229,7 @@ class CompleteDeadlineTool(Tool):
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         deadline_id = args.get("deadline_id", "").strip()
         if not deadline_id:
-            return ToolResult.error("deadline_id 不能为空")
+            return ToolResult.error("deadline_id не может быть пустым")
 
         if self._tracker.complete(deadline_id):
             return ToolResult(data=f"✓ 已标记截止日期 {deadline_id} 为完成")
@@ -292,7 +292,7 @@ def register_deadline_tools(registry, tracker: DeadlineTracker) -> int:
     """注册截止日期相关工具。返回注册数。
 
     Args:
-        registry: ToolRegistry 实例。
+        registry: ToolRegistry экземпляр。
         tracker: DeadlineTracker 实例（daemon 启动时创建的全局单例）。
 
     Returns: 注册的工具数。

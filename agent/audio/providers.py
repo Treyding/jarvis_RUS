@@ -42,7 +42,7 @@ DEFAULT_VENDOR = "dashscope"
 
 #: 语音厂商的展示名（报错文案用，不写死在调用点）。
 VENDOR_LABELS: dict[str, str] = {
-    "dashscope": "DashScope（阿里云百炼）",
+    "dashscope": "DashScope (Alibaba Cloud Bailian)",
 }
 
 
@@ -121,7 +121,7 @@ _DASHSCOPE_WS_URL = "wss://dashscope.aliyuncs.com/api-ws/v1/realtime"
 DASHSCOPE_QWEN_AUDIO = VoiceProviderMeta(
     vendor="dashscope",
     series="qwen-audio",
-    label="DashScope 百炼（Qwen-Audio 实时对话）",
+    label="DashScope Bailian (Qwen-Audio, диалог в реальном времени)",
     ws_url=_DASHSCOPE_WS_URL,
     realtime_models=(
         "qwen-audio-3.0-realtime-flash",
@@ -145,7 +145,7 @@ DASHSCOPE_QWEN_AUDIO = VoiceProviderMeta(
 DASHSCOPE_QWEN3_ASR = VoiceProviderMeta(
     vendor="dashscope",
     series="qwen3-asr",
-    label="DashScope 百炼（Qwen3-ASR 实时识别）",
+    label="DashScope Bailian (Qwen3-ASR, распознавание в реальном времени)",
     ws_url=_DASHSCOPE_WS_URL,
     stt_models=("qwen3-asr-flash-realtime",),
     modalities=("text",),
@@ -174,14 +174,14 @@ def vendor_label(vendor: str) -> str:
 def resolve_vendor(settings: Any, *, kind: str = "realtime") -> str:
     """取本机生效的语音厂商。
 
-    解析顺序（对应计划 §1.1）：更细粒度覆盖 > ``voice_vendor`` > 默认值。
-    阶段一只有 ``voice_vendor`` 一个配置项；``voice_stt_vendor`` /
-    ``voice_tts_vendor`` 仅在代码里预留，不写进 Settings——将来加第二个 TTS
-    厂商时不必改 ``voice_vendor`` 的含义。
+    Порядок разрешения (см. план §1.1): более детальное переопределение > ``voice_vendor`` > значение по умолчанию.
+    На первом этапе есть только один параметр ``voice_vendor``; ``voice_stt_vendor`` /
+    ``voice_tts_vendor`` зарезервирован только в коде, не записывается в Settings — при добавлении второго TTS в будущем
+    производителя не нужно менять смысл ``voice_vendor``.
 
     Args:
-        settings: 任意带 ``voice_vendor`` 属性的对象；None 取默认值。
-        kind: ``realtime`` / ``stt`` / ``tts``，只影响细粒度覆盖键名。
+        settings: любой объект с атрибутом ``voice_vendor``; None — значение по умолчанию.
+        kind: ``realtime`` / ``stt`` / ``tts``, влияет только на имя ключа детального переопределения.
 
     @author aceFelix
     """
@@ -198,11 +198,11 @@ def provider_for(vendor: str, *, kind: str = "realtime") -> VoiceProviderMeta:
     """按厂商与能力取系列条目；取不到或未核实一律 fail-closed。
 
     Args:
-        vendor: 厂商标识（大小写不敏感）。
-        kind: ``realtime`` / ``stt``；``tts`` 本阶段没有条目，会抛错。
+        vendor: идентификатор производителя (без учёта регистра).
+        kind: ``realtime`` / ``stt``; для ``tts`` на этом этапе нет записи, будет выброшена ошибка.
 
     Raises:
-        VoiceProviderError: 未知厂商、该厂商无此能力、或条目 ``verified=False``。
+        VoiceProviderError: неизвестный производитель, у него нет этой возможности или запись ``verified=False``.
 
     @author aceFelix
     """
@@ -261,8 +261,8 @@ def validate_turn_detection(meta: VoiceProviderMeta, mode: str) -> str:
         return meta.turn_detection_supported[0]
     if value not in meta.turn_detection_supported:
         raise VoiceProviderError(
-            f"{meta.label} 不支持 turn_detection={value}；"
-            f"可选：{list(meta.turn_detection_supported)}"
+            f"{meta.label} не поддерживает turn_detection={value};"
+            f"Доступно: {list(meta.turn_detection_supported)}"
         )
     return value
 

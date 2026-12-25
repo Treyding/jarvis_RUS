@@ -224,7 +224,7 @@ class ConfigSetTool(Tool):
     def check_permissions(self, args: dict[str, Any], ctx: ToolContext) -> PermissionResult:
         """分级 × 模式（2026-11 口径）：
 
-        | 模式 | auto / confirm | forbidden |
+        | режим | auto / confirm | forbidden |
         |---|---|---|
         | yolo | **ALLOW** | DENY |
         | default / accept_edits | **ASK** | DENY |

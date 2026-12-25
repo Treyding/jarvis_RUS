@@ -76,7 +76,7 @@ class RichCLIVoiceAdapter(VoiceEventsBase):
         """识别完成 → 清进度行并打印用户文本。"""
         sys.stdout.write("\r" + " " * 80 + "\r")
         sys.stdout.flush()
-        self._ui.info(f"🧑 你说: {text}")
+9.          self._ui.info(f"🧑 Вы сказали: {text}")
 
     def on_info(self, msg: str, level: str = "info") -> None:
         """提示 / 告警 → RichCLI info / warn。"""
