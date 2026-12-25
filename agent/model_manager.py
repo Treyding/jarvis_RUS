@@ -47,8 +47,8 @@ _VENDOR_ENV_KEYS = VENDOR_ENV_KEYS
 # 用户看过一眼表单保存后它就从 unknown 变成确定值，这正是我们想要的。
 # @author aceFelix
 _MODEL_TYPE_OPTIONS: list[tuple[str, str]] = [
-    (MODEL_TYPE_MULTIMODAL, "мультимодальный — распознавание картинок"),
-    (MODEL_TYPE_TEXT, "текст — визуал отключён (экономит токены)"),
+    (MODEL_TYPE_MULTIMODAL, "多模态 - 支持图片识别"),
+    (MODEL_TYPE_TEXT, "纯文本 - 禁用视觉（省 token）"),
 ]
 
 # 「Provider SDK」表单字段：值仍是 provider_sdk（openai/anthropic/dashscope/zai），
@@ -155,8 +155,8 @@ def _rank_catalog_models(vendor: str, models: list[str]) -> list[str]:
     """过滤专用模型并按“版本新→旧”排序（尤其 DashScope 不按时间返回）。
 
     Args:
-        vendor: ключ вендора; DashScope сортирует по версии/уровню qwen.
-        models: id моделей, возвращаемые вендором.
+        vendor: 厂商 key；DashScope 会按 qwen 版本号/档位排序。
+        models: 厂商返回的模型 id。
 
     @author aceFelix
     @since 2026-12-06
@@ -210,13 +210,13 @@ def _rank_catalog_models(vendor: str, models: list[str]) -> list[str]:
 def _vendor_catalog_options(values: dict[str, str]) -> list[tuple[str, str]]:
     """表单“模型名”字段的动态选项：拉取该厂商最新 20 个模型。
 
-    Key берётся по порядку: форма > keyring > переменная окружения вендора; без Key/при ошибке получения возвращается пустой список,
-    поле автоматически переходит в ручной ввод.
+    Key 依次取表单 > keyring > 厂商环境变量；无 Key/拉取失败返回空列表，
+    字段会自动退化为手动输入。
 
-    Зачем ``newest_first=True`` (исправление 2026-12-08): порядок от вендора не гарантирует новое→старое.
-    StepFun на практике `GET /v1/models` возвращает 39 моделей по ``created`` **по возрастанию** (самые старые первыми),
-    Старая реализация не сортировала + обрезала ``[:5]``, в выпадающем списке оставались только старые модели вроде step-1o-* / step-audio-2,
-    Самая новая step-5 стояла на 39-м месте и обрезалась. Сортировка по полю ``created`` вендора, без догадок по имени.
+    为什么要 ``newest_first=True``（2026-12-08 修复）：厂商返回顺序不保证新→旧。
+    StepFun 实测 `GET /v1/models` 按 ``created`` **升序**返回 39 个模型（最老在前），
+    旧实现不排序 + ``[:5]`` 截断，下拉里只剩 step-1o-* / step-audio-2 这类老模型，
+    最新的 step-5 排在第 39 位被截掉。排序交给厂商的 ``created`` 字段，不按名字猜。
 
     @author aceFelix
     @since 2026-12-06
@@ -245,11 +245,11 @@ def _vendor_catalog_options(values: dict[str, str]) -> list[tuple[str, str]]:
 def _add_custom_model_flow(ui: RichCLI, settings: Settings) -> bool:
     """两步式添加自定义模型：填参数 → 拉取并选择模型。
 
-    «Имя модели» в форме — поле catalog: при фокусе сразу подтягиваются последние 5 моделей вендора,
-    под полем раскрывается для выбора ↑↓ (можно и вручную), без повторного окна после отправки.
+    表单内「模型名」为 catalog 字段：焦点移入时即时拉取该厂商最新 5 个模型，
+    在字段下方展开供 ↑↓ 选择（也可手动输入），不需要提交后二次弹窗。
 
     Returns:
-        True означает успешное добавление (settings.custom_models обновлён).
+        True 表示添加成功（settings.custom_models 已更新）。
     """
     from agent.ui.terminal_picker import form_input
 
@@ -295,7 +295,7 @@ def _add_custom_model_flow(ui: RichCLI, settings: Settings) -> bool:
 
     result = form_input(title="添加自定义模型", fields=fields)
     if result is None:
-1.          ui.info("Отменено")
+        ui.info("已取消")
         return False
 
     provider_sdk = result[_PROVIDER_SDK_LABEL]
@@ -309,7 +309,7 @@ def _add_custom_model_flow(ui: RichCLI, settings: Settings) -> bool:
 
     name = (result.get("模型名") or "").strip()
     if not name:
-2.          ui.warn("Модель не выбрана（при неудачной загрузке списка можно ввести вручную）")
+        ui.warn("未选择模型（列表没拉到时可选手动输入）")
         return False
 
     # 落盘字段：vendor = 厂商（deepseek/dashscope…），provider_sdk = 接入协议
@@ -330,13 +330,13 @@ def _add_custom_model_flow(ui: RichCLI, settings: Settings) -> bool:
         if save_custom_model(name, config):
             settings.custom_models[name] = config
             mlabel = describe_model_type(model_type)
-3.              ui.info(f"Модель「{name}」добавлена и сохранена（{mlabel}）")
+            ui.info(f"模型「{name}」已添加并保存（{mlabel}）")
             return True
         else:
-4.              ui.warn("Ошибка сохранения：не удалось записать ~/.jarvis/models.toml")
+            ui.warn("保存失败：无法写入 ~/.jarvis/models.toml")
             return False
     except Exception as e:
-5.          ui.error(f"Ошибка сохранения модели: {e}")
+        ui.error(f"保存模型失败: {e}")
         return False
 
 
@@ -345,12 +345,12 @@ def _pick_model_action(ui: RichCLI, model_name: str, *, allow_delete: bool = Tru
     from agent.ui.terminal_picker import pick_from_list
 
     items = [
-        ("edit", "Изменить конфигурацию", f"Изменить параметры «{model_name}»: интерфейс/Key/тип и т.п."),
+        ("edit", "修改配置", f"修改「{model_name}」的接口/Key/类型等参数"),
     ]
     if allow_delete:
-        items.append(("delete", "Удалить модель", f"Удалить «{model_name}» из списка (необратимо)"))
-    items.append(("cancel", "Отмена", "Вернуться к списку моделей"))
-    return pick_from_list(items, title=f"Управление «{model_name}»", current="cancel")
+        items.append(("delete", "删除模型", f"从列表中移除「{model_name}」（不可恢复）"))
+    items.append(("cancel", "取消", "返回模型列表"))
+    return pick_from_list(items, title=f"管理「{model_name}」", current="cancel")
 
 
 def _edit_custom_model(ui: RichCLI, settings: Settings, name: str) -> str | None:
@@ -367,16 +367,16 @@ def _edit_custom_model(ui: RichCLI, settings: Settings, name: str) -> str | None
 
     cfg = settings.custom_models.get(name)
     if not isinstance(cfg, dict):
-        ui.warn(f"Конфигурация модели «{name}» недействительна")
+        ui.warn(f"模型「{name}」配置无效")
         return None
 
     fields = [
         {
-            "name": "Вендор модели", "type": "select",
+            "name": "模型厂商", "type": "select",
             "options": _MODEL_VENDOR_OPTIONS,
             "default": cfg.get("vendor", "deepseek"),
         },
-        {"name": "Имя модели", "type": "text", "default": name},
+        {"name": "模型名", "type": "text", "default": name},
         {"name": "API Key", "type": "password", "default": cfg.get("api_key", "")},
         {
             "name": _PROVIDER_SDK_LABEL, "type": "select",
@@ -385,24 +385,24 @@ def _edit_custom_model(ui: RichCLI, settings: Settings, name: str) -> str | None
         },
         {"name": "Base URL", "type": "text", "default": cfg.get("base_url", "")},
         {
-            "name": "Тип модели", "type": "select",
+            "name": "模型类型", "type": "select",
             "options": _MODEL_TYPE_OPTIONS,
             # 历史配置可能没写 model_type → unknown，表单上落到保守的一边（text）
             "default": vision_form_default(cfg.get("model_type")),
         },
     ]
 
-    result = form_input(title=f"Изменить «{name}»", fields=fields)
+    result = form_input(title=f"修改「{name}」", fields=fields)
     if result is None:
-        ui.info("Отменено")
+        ui.info("已取消")
         return None
 
-    new_name = (result.get("Имя модели") or "").strip()
+    new_name = (result.get("模型名") or "").strip()
     if not new_name:
-        ui.warn("Имя модели не может быть пустым")
+        ui.warn("模型名不能为空")
         return None
 
-    new_vendor = result.get("Вендор модели", "deepseek") or "deepseek"
+    new_vendor = result.get("模型厂商", "deepseek") or "deepseek"
     new_provider_sdk = result[_PROVIDER_SDK_LABEL]
     new_base_url = (result.get("Base URL") or "").strip()
     # Base URL 留空时按厂商自动推断。
@@ -414,7 +414,7 @@ def _edit_custom_model(ui: RichCLI, settings: Settings, name: str) -> str | None
         "provider_sdk": new_provider_sdk,
         "base_url": new_base_url,
         "api_key": (result.get("API Key") or "").strip(),
-        "model_type": result["Тип модели"],
+        "model_type": result["模型类型"],
     }
 
     from agent.config.settings import save_custom_model
@@ -422,14 +422,14 @@ def _edit_custom_model(ui: RichCLI, settings: Settings, name: str) -> str | None
     # 先存新名，成功后再删旧名。旧顺序（先删后存）在保存失败时会把用户
     # 现有模型直接从内存里抹掉——一次写盘失败就丢配置。@author aceFelix
     if not save_custom_model(new_name, new_config):
-        ui.warn("Сохранение не удалось")
+        ui.warn("保存失败")
         return None
 
     settings.custom_models[new_name] = new_config
     if new_name != name:
         _remove_custom_model_from_toml(name)
         settings.custom_models.pop(name, None)
-    ui.info(f"Конфигурация модели «{new_name}» обновлена")
+    ui.info(f"模型「{new_name}」配置已更新")
     return new_name
 
 
@@ -484,7 +484,7 @@ def _edit_builtin_model(ui: RichCLI, settings: Settings, name: str) -> str | Non
 
     fields = [
         {
-            "name": "Вендор модели", "type": "select",
+            "name": "模型厂商", "type": "select",
             "options": _MODEL_VENDOR_OPTIONS,
             "default": default_vendor,
         },
@@ -496,25 +496,25 @@ def _edit_builtin_model(ui: RichCLI, settings: Settings, name: str) -> str | Non
         },
         {"name": "Base URL", "type": "text", "default": default_base_url},
         {
-            "name": "Тип модели", "type": "select",
+            "name": "模型类型", "type": "select",
             "options": _MODEL_TYPE_OPTIONS,
             "default": vision_form_default(default_model_type),
         },
     ]
 
-    result = form_input(title=f"Изменить встроенную модель «{name}»", fields=fields)
+    result = form_input(title=f"修改内置模型「{name}」", fields=fields)
     if result is None:
-        ui.info("Отменено")
+        ui.info("已取消")
         return None
 
-    vendor = result.get("Вендор модели", "dashscope") or "dashscope"
+    vendor = result.get("模型厂商", "dashscope") or "dashscope"
     api_fmt = result[_PROVIDER_SDK_LABEL]
     base_url = (result.get("Base URL") or "").strip()
     # Base URL 留空时按厂商自动推断。
     if not base_url:
         base_url = _infer_base_url(vendor, api_fmt)
     api_key = (result.get("API Key") or "").strip()
-    model_type = result["Тип модели"]
+    model_type = result["模型类型"]
 
     config = {
         "name": name,
@@ -530,9 +530,9 @@ def _edit_builtin_model(ui: RichCLI, settings: Settings, name: str) -> str | Non
         settings.custom_models[name] = config
         # 不再笼统地说“重启后生效”：若改的正是运行中的模型，/models 会立刻
         # 按新配置重建 provider（见 handle_models 的 force 分支）。
-        ui.info(f"Для встроенной модели «{name}» сохранена пользовательская переопределяющая конфигурация (если изменена текущая модель, применится сразу)")
+        ui.info(f"内置模型「{name}」已保存自定义覆盖配置（改的是当前模型则立刻生效）")
         return name
-    ui.warn("Сохранение не удалось: невозможно записать ~/.jarvis/models.toml")
+    ui.warn("保存失败：无法写入 ~/.jarvis/models.toml")
     return None
 
 
@@ -546,18 +546,18 @@ def _delete_custom_model(ui: RichCLI, settings: Settings, name: str) -> None:
     ]
     choice = pick_from_list(confirm_items, title=f"⚠ 确认删除「{name}」？", current="no")
     if choice != "yes":
-【нужно】         ui.info("ужеотмена")
+        ui.info("已取消")
         return
 
     _remove_custom_model_from_toml(name)
     settings.custom_models.pop(name, None)
-6.      ui.info(f"Модель「{name}」удалена")
+    ui.info(f"模型「{name}」已删除")
 
 
 def _remove_custom_model_from_toml(name: str) -> None:
     """从 ~/.jarvis/models.toml 中移除指定自定义模型段（/models 删除）。
 
-    После разделения домена моделей в 2026-09 реализация записи/удаления унифицирована в agent/config/models_config.py.
+    2026-09 模型域拆分后，写入/删除实现统一在 agent/config/models_config.py。
 
     @author aceFelix
     """
@@ -569,10 +569,10 @@ def _remove_custom_model_from_toml(name: str) -> None:
 def _vendor_api_key(vendor: str) -> str:
     """按厂商从系统 keyring 取 API Key；取不到返回空串（由调用方决定回落）。
 
-    Почему при смене вендора обязательно проверять и key: политика `keyring_store` — «TOML больше не записывает api_key
-    в открытом виде (это берёт на себя keyring)» (S-01), поэтому `api_key` в записи пользовательской модели **обычно пустой**.
-    Старый код использовал его как критерий различия и при пустом значении наследовал текущий key, поэтому при возврате к исходному вендору оставался key другого вендора —
-    После исправления endpoint ошибка превратится лишь из 404 в 401. Если не найдено — не ошибка: вызывающая сторона всё равно наследует `settings.api_key`.
+    为什么跨厂商切换时必须连带查 key：`keyring_store` 的策略是「TOML 不再写入 api_key
+    明文（由 keyring 接管）」（S-01），所以自定义模型条目里的 `api_key` **正常就是空的**。
+    旧代码拿它做差异判据、空则继承当前 key，于是切回原厂商时带着别家的 key——
+    端点修好之后只会从 404 变成 401。查不到不报错：仍由调用方继承 `settings.api_key`。
 
     @author aceFelix
     """
@@ -591,11 +591,11 @@ def _switch_target_changed_vendor(
 ) -> bool:
     """判定「目标模型所属厂商」与「运行中 provider 所属厂商」是否已不是同一家。
 
-    Участвует в решении о пересоздании только если cfg явно не задаёт base_url (то есть опирается на вывод). Три безопасных условия без пересоздания:
-    - вендора нельзя определить (custom/other или имя модели без префикса): нет оснований, ничего не трогаем;
-    - endpoint вендора управляется SDK (`_infer_base_url` возвращает пустую строку): нет host для сравнения;
-    - host текущего base_url отсутствует в таблице вендоров (пользовательский шлюз/прокси): нельзя считать это
-      доказательством «не тот вендор», иначе трафик, который должен идти через прокси, уйдёт на официальный адрес.
+    只在 cfg 未显式写 base_url（即依赖推断）时参与重建判定。三个不重建的安全边界：
+    - 厂商推不出来（custom/other 或模型名不带前缀）：无事实依据，不折腾；
+    - 该厂商端点由 SDK 自管（`_infer_base_url` 返回空串）：无 host 可比；
+    - 当前 base_url 的 host 不在厂商表里（用户自配网关/代理）：不能拿它当
+      「厂商不对」的证据，否则会把本该走代理的流量拐到官方地址。
 
     @author aceFelix
     """
@@ -619,35 +619,35 @@ def _build_switched_provider(
 ) -> tuple[object, str, Settings]:
     """按目标模型构造 provider（REPL /model 与工作台热切换共用）。
 
-    Пользовательская модель: сначала вычислить **ожидаемые** для неё endpoint и ключ (явная конфигурация > вывод по вендору-владельцу > если пусто —
-    наследовать текущие), затем сравнить с «endpoint текущего provider» по provider_sdk / base_url / api_key, и при различии
-    пересоздать, иначе переиспользовать исходный provider и синхронизировать model_type (разные модели одного вендора могут быть text/multimodal).
-    Встроенные модели: всегда пересоздавать по endpoint Alibaba Cloud Bailian + встроенной цепочке key (см. ``builtin_models.builtin_endpoint``),
-    чтобы при возврате с пользовательской модели не подключиться ошибочно к пользовательскому endpoint.
+    自定义模型：先解析该模型**应有**的端点与密钥（显式配置 > 按归属厂商推断 > 留空则
+    继承当前），再与「当前 provider 端点」比较 provider_sdk / base_url / api_key，有差异
+    才重建，否则复用原 provider 并同步 model_type（同厂商不同模型可能是 text/multimodal）。
+    内置模型：一律按阿里云百炼端点 + 内置 key 链重建（见 ``builtin_models.builtin_endpoint``），
+    避免从自定义模型切回时误连到自定义端点。
 
     Args:
-        settings: снимок конфигурации endpoint текущего provider. REPL передаёт глобальные settings; горячее переключение
-            передаёт снимок с момента последнего создания provider, чтобы база сравнения совпадала с работающим provider
-            —— иначе цикл «пользовательская → встроенная → пользовательская» ошибочно сочтётся не требующим пересоздания,
-            и переиспользуется provider со встроенным endpoint.
-        provider: текущий provider (для решения о переиспользовании).
-        model_name: имя целевой модели.
-        baseline: **какая конфигурация реально использована для создания работающего provider**. Отдельно от settings, чтобы
-            путь `/init`: он сначала записывает новые значения обратно в ``ctx.settings`` (изменение на месте, другие модули
-            держат ту же ссылку), затем вызывает переключение модели здесь. Если взять уже изменённые settings как базу сравнения,
-            «различие» уже стёрто самим собой → всегда считается, что пересоздание не нужно → переиспользуется старый
-            provider времени запуска, поэтому после «✓ соединение успешно» следующая реплика всё равно идёт на старый endpoint/старый key.
-            None означает использовать settings (вызывающая сторона гарантирует, что settings — это снимок работающего provider).
-        force: безусловное пересоздание. Для ``/models → изменение конфигурации``: если редактируется именно **работающая**
-            модель, поля endpoint могли совсем не измениться (изменён только model_type) или изменены в
-            месте, не видимом для ``baseline``, и сравнение различий молча переиспользует старый provider.
-            оболочка рабочего стола использует ``model_switch.handle_switch_model(force=True)``,
-            здесь делаем так же.
+        settings: 当前 provider 的端点配置快照。REPL 传全局 settings；热切换
+            传上次构造 provider 时的快照，保证比较基准与运行中的 provider 一致
+            —— 否则「自定义 → 内置 → 自定义」往返会被误判为无需重建，
+            复用到内置端点的 provider。
+        provider: 当前 provider（复用判定用）。
+        model_name: 目标模型名。
+        baseline: **运行中 provider 实际是用哪份配置建的**。与 settings 分开是为了
+            `/init` 那条路：它先把新值写回 ``ctx.settings``（原地改，别的模块
+            持有同一引用），再调这里切模型。若拿被改过的 settings 当比较基准，
+            「差异」早被自己抹掉了 → 永远判定无需重建 → 复用启动时那个旧
+            provider，于是「✓ 连接成功」之后下一句话仍打旧端点/旧 key。
+            None 表示沿用 settings（调用方保证 settings 就是运行中那份快照）。
+        force: 无条件重建。给``/models → 修改配置``用：编辑的若正是**运行中**
+            那个模型，端点类字段可能一字未变（只改了 model_type）或改在
+            ``baseline`` 看不见的地方，靠差异判断就会静默复用旧 provider。
+            桌面壳走的是 ``model_switch.handle_switch_model(force=True)``，
+            这里对齐它。
 
     Returns:
-        ``(provider, model_desc, used_settings)``: новый provider (может быть сам входной параметр),
-        описание модели для отображения, снимок settings, описывающий endpoint этого provider (вызывающая сторона сохраняет,
-        чтобы использовать как базу сравнения при следующем переключении).
+        ``(provider, model_desc, used_settings)``：新 provider（可能是入参本身）、
+        展示用模型描述、描述该 provider 端点的 settings 快照（调用方留存，
+        作为下一次切换的比较基准）。
 
     @author aceFelix
     """
@@ -772,10 +772,10 @@ def _build_switched_provider(
 def _vision_flipped(old: object, new: object) -> bool:
     """两个 provider 之间「图片能不能进模型」是否翻转。
 
-    Общий для переключения в REPL и горячего переключения в рабочей области (обеим сторонам нужно знать, пересобирать ли промпт).
+    供 REPL 切换与工作台热切换共用（两边都需要知道要不要重拼提示词）。
 
-    Если нет атрибута ``has_vision`` (тестовый двойник, mock provider), считать, что «есть зрение»: лучше
-    лишний раз собрать промпт (ценой потери части кэша префикса), чем пропустить переключение, где действительно нужно ограничение деградации.
+    没有 ``has_vision`` 属性（测试替身、mock provider）时按「有视觉」处理：宁可
+    多拼一次提示词（代价是丢一段前缀缓存），也不要漏掉真需要降级约束的那次切换。
 
     @author aceFelix
     """
@@ -796,17 +796,17 @@ def _switch_model(
 ) -> tuple[object, object, str] | None:
     """切换模型并返回新的 (provider, loop, model_name)。
 
-    Если пользовательская модель задаёт другие provider_sdk/base_url/api_key, provider пересоздаётся
-    (см. _build_switched_provider). Returns None означает, что переключение не нужно.
+    如果自定义模型指定了不同的 provider_sdk/base_url/api_key，会重建 provider
+    （见 _build_switched_provider）。Returns None 表示无需切换。
 
     Args:
-        baseline: снимок endpoint работающего provider; случай `/init` типа «сначала изменить settings, затем переключить»
-            вызывающая сторона обязана передать, иначе различие стирается ею же и переиспользуется старый provider. Подробнее см.
+        baseline: 运行中 provider 的端点快照；`/init` 那种「先改 settings 再切」
+            的调用方必须传，否则差异被自己抹掉、复用旧 provider。详见
             `_build_switched_provider`。
-        force: даже если цель совпадает по имени с текущей, пересоздать provider по **текущей конфигурации**. `/models → изменение
-            конфигурации` часто меняет именно работающую модель: без этого правила «одно имя = текущая»
-            короткое условие заблокирует только что изменённые пользователем base_url / key / тип, поэтому
-            после «конфигурация обновлена» следующая реплика всё равно идёт на старый endpoint (Connection error на реальном устройстве).
+        force: 目标与当前同名时仍按**现配置**重建 provider。`/models → 修改
+            配置` 改的往往就是运行中那个模型：不加这一条，“同名即当前”的
+            短理会把用户刚改的 base_url / key / 类型全部挡在门外，于是
+            「配置已更新」之后下一句话仍打旧端点（真机实测的 Connection error）。
     """
     old_model = getattr(provider, '_model', '')
     if model_name == old_model and not force:
@@ -865,10 +865,10 @@ def _switch_model(
 def _list_models(ui: RichCLI, settings: Settings, current: str) -> None:
     """列出可选的内置模型，标注当前模型。
 
-    Встроенный список с 2026-12-08 формируется во время выполнения из последних 10 моделей Alibaba Cloud Bailian (см.
-    ``agent/llm/builtin_models.py``), больше не читает статическую таблицу ``[llm.models]``.
-    Пользовательские модели по-прежнему отображаются в сгруппированном списке ``/models``, здесь не дублируются.
-    Детали рендеринга — в ``agent/ui/model_list.py``.
+    内置清单 2026-12-08 起改为运行时从阿里云百炼拉取最新前 10（见
+    ``agent/llm/builtin_models.py``），不再读 ``[llm.models]`` 静态表。
+    自定义模型仍由 ``/models`` 的分组列表展示，这里不重复列出。
+    渲染细节在 ``agent/ui/model_list.py``。
 
     @author aceFelix
     @updated 2026-12-08

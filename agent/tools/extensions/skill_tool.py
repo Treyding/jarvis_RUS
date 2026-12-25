@@ -60,9 +60,9 @@ class LoadSkillTool(Tool):
             if s.name == skill_name or s.name.lower() == skill_name.lower():
                 content = f"# 技能: {s.name}\n"
                 if s.description:
-                    content += f"**описание**: {s.description}\n"
+                    content += f"**描述**: {s.description}\n"
                 if s.when_to_use:
-                    content += f"**когда применять**: {s.when_to_use}\n"
+                    content += f"**使用时机**: {s.when_to_use}\n"
                 content += f"\n{s.content}"
                 return ToolResult.ok(content)
 

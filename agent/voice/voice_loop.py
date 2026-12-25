@@ -184,7 +184,7 @@ def _detect_standby(messages: list, since_index: int = 0) -> bool:
             if text and _STANDBY_TAG.search(text):
                 body = _STANDBY_TAG.sub("", text).strip()
                 if len(body) > 30:
-                    return False  # есть существенное содержание — это не реальный уход
+                    return False  # 有实质内容，不是真正的退下
                 return True
             # 只查最后一条 assistant 消息即可
             break
@@ -335,7 +335,7 @@ async def _voice_loop_round(
         err = str(result["error"])
         # 依赖缺失（dashscope/pyaudio 未安装）属永久性错误：每轮都会立即失败，
         # 继续 return True 只会无限刷屏。上抛致命错误让 voice_loop 干净退出。
-        if "не установлено" in err or "No module named" in err:
+        if "未安装" in err or "No module named" in err:
             raise _VoiceDependencyError(err)
         # 账号/鉴权/额度等永久错误：重试只会反复开关麦克风，直接退出语音模式
         if ve.is_permanent_stt_error(err):

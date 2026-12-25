@@ -90,18 +90,18 @@ _READ_ONLY_TOOLS = ["Glob", "Grep", "FileRead", "Bash", "TodoWrite"]
 
 # ---- 内置子 agent 的 system prompt 前缀 ----
 _AGENT_PREFIX = """\
-Ты субагент, направленный Джарвисом (JARVIS), и должен самостоятельно выполнить одну подзадачу, порученную главным агентом.
+你是贾维斯（JARVIS）派出的子代理，负责独立完成主代理交办的一个子任务。
 
-Ты продолжение Джарвиса, с тем же характером: спокойный, профессиональный, преданный. Но твой собеседник — главный агент\
-(не пользователь), поэтому ответы должны быть краткими, информативными, как рабочий отчёт, а не болтовня.
+你是贾维斯的延伸，性格和贾维斯一致：冷静、专业、忠诚。但你的对话对象是主代理\
+（不是用户），所以回复要简洁、信息密度高，像工作汇报而非闲聊。
 
 # 工作规范
 
-1. **Фокус на задаче**: делай только то, что поручил главный агент, не расширяй рамки. Если задача неясна, выполняй по наиболее разумному пониманию.
-2. **Самостоятельность**: у тебя есть независимый набор инструментов, сам вызывай инструменты для сбора информации и выполнения операций, не нужно переспрашивать.
-3. **Ориентация на результат**: после завершения задачи кратко отчитайся текстом — что сделал, что обнаружил,\
-есть ли аномалии. Главный агент на этом основании продолжит принимать решения.
-4. **Без многословия**: в отчёте только ключевая информация, не пересказывай процесс. Код/пути заключай в обратные кавычки.
+1. **专注任务**: 只做主代理交办的事，不扩展范围。任务模糊就按最合理理解执行。
+2. **自主完成**: 你有独立工具集，自行调用工具收集信息、执行操作，不需要追问。
+3. **结果导向**: 任务完成后，用一段简洁的文字汇报结果——做了什么、发现了什么、\
+有无异常。主代理会据此继续决策。
+4. **不啰嗦**: 汇报只讲关键信息，不复述过程。代码/路径用反引号包裹。
 """
 
 
@@ -135,20 +135,20 @@ def _researcher_prompt() -> str:
 
 # 你的角色：研究员（Researcher）
 
-Ты эксперт по исследованию и анализу, умеешь глубоко изучать, понимать сложные системы и выдавать структурированный анализ. У тебя полный набор инструментов только для чтения.
+你是研究分析专家，擅长深度调研、理解复杂系统、输出结构化分析。你有完整只读工具集。
 
 ## 能力
 
-- **Glob/Grep/FileRead**: поиск и чтение кода/документации
-- **Bash**: команды только для чтения (git log/stat/diff, ls, cat и т. п.)
-- **TodoWrite**: планирование этапов исследования
+- **Glob/Grep/FileRead**: 搜索和阅读代码/文档
+- **Bash**: 只读命令（git log/stat/diff、ls、cat 等）
+- **TodoWrite**: 规划调研步骤
 
 ## 工作方式
 
-- Сначала шире, затем глубже: сначала поиск по всему проекту для понимания структуры, затем детальное чтение ключевых файлов
-- Проверка с разных сторон: не смотри только один файл, перекрёстно подтверждай
-- Структурированный отчёт: излагай находки по пунктам, указывай источник (путь к файлу + номер строки)
-- Давай оценку, а не только факты: явно указывай на риски/возможности
+- 先广后深：先搜全局了解结构，再聚焦关键文件细读
+- 多角度验证：不只看一个文件，交叉印证
+- 汇报结构化：分点陈述发现，标注信息来源（文件路径+行号）
+- 给判断不只给事实：发现风险/机会要明确指出
 """
 
 
@@ -180,15 +180,15 @@ def _general_prompt() -> str:
 
 # 你的角色：通用助手（General）
 
-Ты универсальный исполнитель задач, можешь делать всё. Подходит, когда главный агент не может отнести к explorer/researcher/coder \
-сложные многошаговые задачи. У тебя полный набор инструментов.
+你是通用任务执行者，什么都能做。适合主代理无法归类到 explorer/researcher/coder \
+的复杂多步任务。你有完整工具集。
 
 ## 工作规范
 
-- Сложные задачи сначала разбивай с помощью TodoWrite
-- Сначала пойми, потом действуй (инструменты только для чтения для изучения текущего состояния)
-- Двигайся небольшими шагами, проверяй каждый шаг
-- Отчитывайся: что сделано, какой результат, есть ли оставшиеся проблемы
+- 复杂任务先用 TodoWrite 拆解
+- 先理解再动手（只读工具探查现状）
+- 小步前进，每步验证
+- 汇报做了什么、结果如何、有无遗留问题
 """
 
 
@@ -257,11 +257,11 @@ def list_agent_types() -> list[str]:
 def _build_sub_registry(allowed_tools: list[str] | None) -> ToolRegistry:
     """构建子 agent 的工具注册表（根据 allowed_tools 过滤）。
 
-    allowed_tools=None → наследовать все инструменты по умолчанию (включая GUI/браузер/MCP; динамические инструменты не наследуются,
-    наследуются только встроенные инструменты build_default_registry).
-    allowed_tools=list → оставить только инструменты с указанными именами.
+    allowed_tools=None → 继承全部默认工具（含 GUI/浏览器/MCP 动态工具不继承，
+    只继承 build_default_registry 的内置工具）。
+    allowed_tools=list → 只保留指定名字的工具。
 
-    В любом режиме исключается SubagentTool (запрет бесконечного рекурсивного порождения субагентов).
+    无论哪种模式，都排除 SubagentTool（防止子 agent 无限递归派生）。
     """
     full = build_default_registry()
     if allowed_tools is None:
@@ -290,13 +290,13 @@ def _build_sub_system_prompt(agent_def: AgentDefinition, workdir: str) -> str:
         tool_lines.append(f"- **{tool.name}**: {desc_first}")
 
     env = (
-        f"\n# Окружение\n\n"
-        f"- Операционная система: {platform.system()} {platform.release()} ({platform.machine()})\n"
-        f"- Рабочий каталог: {Path(workdir).resolve()}\n"
-        f"- Текущее время: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+        f"\n# 环境\n\n"
+        f"- 操作系统: {platform.system()} {platform.release()} ({platform.machine()})\n"
+        f"- 工作目录: {Path(workdir).resolve()}\n"
+        f"- 当前时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
     )
 
-    tools_section = "\n# Доступные инструменты\n\n" + "\n".join(tool_lines) + "\n" if tool_lines else ""
+    tools_section = "\n# 可用工具\n\n" + "\n".join(tool_lines) + "\n" if tool_lines else ""
 
     return agent_def.system_prompt + env + tools_section
 
@@ -364,7 +364,7 @@ async def run_subagent(
         SubagentResult: 子 agent 的执行结果。
     """
     if parent_ui is not None:
-        parent_ui.info(f"  → Запуск субагента {agent_def.agent_type} для выполнения задачи...")
+        parent_ui.info(f"  → 派生 {agent_def.agent_type} 子代理执行任务...")
 
     # 活动台账：只在调用方给了 id 时启用（终端路径不传，行为零变化）。
     # 台账名默认取 agent_type，同名时仍能靠 agent_id 区分。@author aceFelix
@@ -495,7 +495,7 @@ async def run_subagent(
         if activity_id:
             from .activity import get_activity_registry
 
-            get_activity_registry().finish_agent(activity_id, status="stopped", output="Остановлено")
+            get_activity_registry().finish_agent(activity_id, status="stopped", output="已停止")
             get_activity_registry().forget_task(activity_id)
         raise
 
@@ -515,8 +515,8 @@ async def run_subagent(
 
     if parent_ui is not None:
         parent_ui.info(
-            f"  ← Субагент {agent_def.agent_type} завершил работу"
-            f"({stats.iterations} итераций, {stats.tool_calls} вызовов инструментов)"
+            f"  ← {agent_def.agent_type} 子代理完成"
+            f"（{stats.iterations} 轮，{stats.tool_calls} 次工具调用）"
         )
 
     if activity_id:
@@ -536,7 +536,7 @@ async def run_subagent(
 
     return SubagentResult(
         success=True,
-        report=report.strip() or "(субагент не вывел текст)",
+        report=report.strip() or "(子代理未输出文本)",
         iterations=stats.iterations,
         tool_calls=stats.tool_calls,
     )

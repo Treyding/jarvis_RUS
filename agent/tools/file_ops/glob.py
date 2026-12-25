@@ -73,5 +73,5 @@ class GlobTool(Tool):
 
     def activity_description(self, args: dict[str, Any] | None = None) -> str | None:
         if args and args.get("pattern"):
-            return f"поиск {args['pattern']}"
+            return f"搜索 {args['pattern']}"
         return None

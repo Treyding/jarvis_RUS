@@ -118,10 +118,10 @@ def vision_tag(model_type: Any) -> str:
     """
     normalized = normalize_model_type(model_type)
     if normalized == MODEL_TYPE_MULTIMODAL:
-        return "мультимодальный"
+        return "多模态"
     if normalized == MODEL_TYPE_TEXT:
-        return "текст"
-    return "визуал не подтверждён"
+        return "纯文本"
+    return "视觉未确认"
 
 
 def describe_model_type(model_type: Any) -> str:
@@ -131,8 +131,8 @@ def describe_model_type(model_type: Any) -> str:
     知道它意味着什么；而这一句直接决定他要不要去 /models 改。
     """
     tag = vision_tag(model_type)
-    if tag == "визуал не подтверждён":
-        return "визуал не подтверждён (обрабатывается как без визуала)"
+    if tag == "视觉未确认":
+        return "视觉未确认（按无视觉处理）"
     return tag
 
 

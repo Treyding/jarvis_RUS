@@ -420,7 +420,7 @@ def _startup_section(data: dict) -> HealthSection:
         "logon_tasks": data.get("logonTasks"),
     }
     if not items and err:
-        return HealthSection(key="startup", title="автозапуск при включении", ok=False, note=err)
+        return HealthSection(key="startup", title="开机自启", ok=False, note=err)
     return HealthSection(
         key="startup", title="开机自启（只报告，不会禁用任何项）",
         ok=True, data=payload,
@@ -439,9 +439,9 @@ def _power_section(data: dict) -> HealthSection:
     if isinstance(raw, dict):
         sid = raw.get("statusId")
         try:
-            status_text = _BATTERY_STATUS.get(int(sid), f"неизвестно({sid})")
+            status_text = _BATTERY_STATUS.get(int(sid), f"未知({sid})")
         except (TypeError, ValueError):
-            status_text = "неизвестно"
+            status_text = "未知"
         payload["battery_percent"] = raw.get("percent")
         payload["battery_status"] = status_text
     else:
@@ -483,9 +483,9 @@ def _advise(report: HealthReport) -> list[str]:
                 extra = ""
                 if isinstance(trend, (int, float)) and trend > 0.5:
                     # 这是 360 之类答不了的问题：不只是"满了"，而是"在涨、涨得快"
-                    extra = f", за последние 7 дней выросло на {trend:.1f} GB"
+                    extra = f"，且近 7 天又涨了 {trend:.1f} GB"
                 out.append(
-                    f"на {mount} осталось {free:.1f} GB ({free / total * 100:.0f}%){extra}."
+                    f"{mount} 只剩 {free:.1f} GB（{free / total * 100:.0f}%）{extra}。"
                     f"建议先跑 /disk 看能清什么；白名单之外的大目录用 /disk --top 看谁占着。"
                 )
                 # 一次性清理只能拓一时：真正把「磁盘慢慢变满」这个趋势管起来的是

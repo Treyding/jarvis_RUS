@@ -37,70 +37,70 @@ async def handle_exit(ctx: "CommandContext", stripped: str) -> bool:
 def _print_help(ui: RichCLI) -> None:
     """打印可用命令帮助。"""
     help_text = (
-        "[bold]Команды:[/bold]\n"
-        "  /exit        выход\n"
-        "  /help        справка\n"
-        "  /mode <m>    переключить режим прав (default/plan/accept_edits/yolo)\n"
-        "  /model [префикс]  смена модели по префиксу (нечёткий ввод)\n"
-        "  /reset       очистить историю диалога\n"
-        "  /compact     ручное сжатие контекста (краткое содержание старых сообщений)\n"
-        "  /cost        показать расход токенов и оценку стоимости за сессию\n"
-        "  /context     показать использование окна контекста\n"
-        "  /rewind [n]  откатить последние n сообщений (по умолч. 1; можно заодно откатить файлы рабочей папки)\n"
-        "  /diff [path] показать git diff (изменения рабочей папки)\n"
-        "  /doctor      диагностика системы (окружение/конфиг/логи/состояние миграции)\n"
-        "  /update      проверить и обновить jarvis до последней версии (применится после перезапуска)\n"
-        "  /theme       просмотр/смена темы терминала (jarvis / neon; preview — только предпросмотр)\n"
-        "  /schedule    просмотр/пауза/возобновление/перенос/отмена расписаний (list|pause|resume|reschedule|run|cancel|result)\n"
-        "  /config show показать действующий полный конфиг (включая состояние MCP)\n"
-        "  /me          просмотр/изменение профиля (имя, пол, обращение)\n"
-        "  /workdir     просмотр/настройка рабочей папки по умолчанию для ярлыка на рабочем столе\n"
-        "  /trace       последняя цепочка операций (какие инструменты, время, причины сбоев)\n"
-        "  /net         сетевая диагностика (выход, доступность движков, ключевые сайты): стена/прокси/движок\n"
-        "  /config list список изменяемых настроек (протокольный ключ / текущее значение / нужно ли подтверждение)\n"
-        "  /config set  изменить одну настройку (для требующих подтверждения — сначала предпросмотр, затем --yes)\n"
-        "  /prefs       запомненные предпочтения (условные «в дальнейшем…»; suggest — выделить / accept — принять)\n"
+        "[bold]命令:[/bold]\n"
+        "  /exit        退出\n"
+        "  /help        查看帮助\n"
+        "  /mode <m>    切换权限模式 (default/plan/accept_edits/yolo)\n"
+        "  /model [前缀] 前缀匹配切换模型（支持模糊输入）\n"
+        "  /reset       清空对话历史\n"
+        "  /compact     手动压缩上下文（摘要旧消息）\n"
+        "  /cost        显示本会话 token 用量与成本估算\n"
+        "  /context     显示上下文窗口使用情况\n"
+        "  /rewind [n]  回退最近 n 条消息（默认 1，可连带回滚工作区文件）\n"
+        "  /diff [path] 显示 git diff（工作区改动）\n"
+        "  /doctor      系统诊断（环境/配置/日志/迁移状态）\n"
+        "  /update      检查并升级 jarvis 到最新版本（重启生效）\n"
+        "  /theme       查看/切换终端主题（jarvis / neon；preview 只预览）\n"
+        "  /schedule    查看/暂停/恢复/改期/取消定时任务（list|pause|resume|reschedule|run|cancel|result）\n"
+        "  /config show 查看当前生效的完整配置（含 MCP 状态）\n"
+        "  /me          查看/修改用户资料（姓名、性别、称呼）\n"
+        "  /workdir     查看/设置桌面快捷方式的默认工作区\n"
+        "  /trace       查看最近一轮操作轨迹（哪些工具、耗时、失败原因）\n"
+        "  /net         网络诊断（出口、引擎可达性、关键站点），排查墙/代理/引擎\n"
+        "  /config list 列出可以改的配置项（协议键/当前值/要不要确认）\n"
+        "  /config set 改一项配置（需确认的项先给预览，再加 --yes 执行）\n"
+        "  /prefs       查看记住的偏好（带条件的「以后…」；suggest 提炼 / accept 接受）\n"
         # 系统维护层（BLUEPRINT 6.1/6.2/6.4）@author aceFelix
-        "  /disk        занятость диска и список на очистку (только чтение); --top — кто занял место\n"
-        "  /clean       очистка: без --yes только предпросмотр, после выполнения — в карантин (--restore возвращает)\n"
-        "  /health      проверка здоровья и безопасности (--save — сохранить отчёт; security/threats/scan/caps)\n"
-        "  /repair      шлюз самовосстановления способностей (off — аварийный стоп; disable <действие> — отключить один класс)\n"
-        "  /save [name] сохранить текущую сессию\n"
-        "  /load [префикс]  загрузить сессию по префиксу (нечёткий ввод)\n"
-        "  /loads       список и выбор сохранённых сессий\n"
-        "  /memory      просмотр файла долгосрочной памяти\n"
-        "  /skills      список загруженных навыков\n"
-        "  /mcp         статус подключений MCP-серверов\n"
-        "  /tools       список доступных инструментов\n"
-        "  /server [каталог] [--port N] [--command \"cmd\"] запустить dev-сервер (Vite/Next/…)\n"
-        "  /server stop [--pid N|--port N] остановить dev-сервер, запущенный Jarvis\n"
-        "  /plugin                 список установленных плагинов (система Plugin)\n"
-        "  /plugin search [слово]  поиск в маркете Plugin\n"
-        "  /plugin install <имя>   установить плагин системы Plugin\n"
-        "  /plugin uninstall <имя> удалить плагин системы Plugin\n"
-        "  /plugin info <имя>      подробности о плагине Plugin\n"
-        "  /plugin update           проверить обновления плагинов Plugin\n"
-        "  /plugin enable <имя>    включить отключённый плагин (общее)\n"
-        "  /plugin disable <имя>   отключить плагин, не удаляя (общее)\n"
-        "  /plugin create <имя>    создать каркас нового плагина (--type harness|plugin)\n"
-        "  /plugin validate <путь>  проверить plugin.json / SKILL.md (общее)\n"
-        "  /cli_anything list    список установленных harness CLI-Anything\n"
-        "  /cli_anything market  доступные в маркете harness\n"
-        "  /cli_anything install <id>  установить harness\n"
-        "  /cli_anything uninstall <id> удалить harness\n"
-        "  /image <path> добавить локальное изображение в очередь отправки (приложится к следующему сообщению)\n"
-        "  /img <path>   добавить локальное изображение (синоним /image)\n"
-        "  /paste       добавить изображение из буфера обмена в очередь (как Ctrl+V; приложится к следующему сообщению)\n"
-        "  /p           изображение из буфера обмена (синоним /paste)\n"
-        "  /say <text>  прочитать текст голосом\n"
-        "  /listen      записать и распознать в текст (микрофон → текст)\n"
-        "  /voice       режим голосового диалога (слушать→думать→говорить; скажи «выход» для завершения)\n"
-        "  /connect-phone  подключение JARVIS по QR со смартфона (общая текущая сессия; на телефоне режим PLAN)\n"
-        "  /connect-wechat подключение JARVIS по QR в WeChat (диалог через WeChat ClawBot)\n"
-        "  /disconnect-wechat разорвать подключение WeChat ClawBot\n"
-        "  /away /back    режим «нет на месте» (операции под подтверждением уходят в очередь, по возвращении — на утверждение)\n"
-        "  /pending       накопившиеся запросы на утверждение за время отсутствия\n"
-        "  /lease <tools> [путь] [минут]  выдать арендный допуск (на срок — без подтверждений); /lease list|revoke <id>\n"
+        "  /disk        磁盘占用与可回收清单（只读）；--top 看空间被谁占了\n"
+        "  /clean       清理：不带 --yes 只预览，执行后进隔离区（--restore 还原）\n"
+        "  /health      系统体检与安全诊断（--save 存报告；security/threats/scan/caps）\n"
+        "  /repair      能力自我修复的闸门（off 急停；disable <动作> 只关一类）\n"
+        "  /save [name] 保存当前会话\n"
+        "  /load [前缀]  前缀匹配加载会话（支持模糊输入）\n"
+        "  /loads       列出并选择已保存会话\n"
+        "  /memory      查看长期记忆文件\n"
+        "  /skills      列出已加载的技能包\n"
+        "  /mcp         查看 MCP server 连接状态\n"
+        "  /tools       列出可用工具\n"
+        "  /server [目录] [--port N] [--command \"cmd\"] 启动开发服务器（Vite/Next/...）\n"
+        "  /server stop [--pid N|--port N] 关闭由 Jarvis 启动的开发服务器\n"
+        "  /plugin                 列出已安装插件（Plugin 系统）\n"
+        "  /plugin search [关键词]  搜索 Plugin 系统市场\n"
+        "  /plugin install <名称>   安装 Plugin 系统的插件\n"
+        "  /plugin uninstall <名称> 卸载 Plugin 系统的插件\n"
+        "  /plugin info <名称>      查看 Plugin 插件详情\n"
+        "  /plugin update           检查 Plugin 插件更新\n"
+        "  /plugin enable <名称>    启用被禁用的插件（通用）\n"
+        "  /plugin disable <名称>   禁用插件，不卸载（通用）\n"
+        "  /plugin create <名称>    创建新插件脚手架（--type harness|plugin）\n"
+        "  /plugin validate <路径>  校验 plugin.json / SKILL.md（通用）\n"
+        "  /cli_anything list    列出已安装 CLI-Anything harness\n"
+        "  /cli_anything market  列出市场可用 harness\n"
+        "  /cli_anything install <id>  安装 harness\n"
+        "  /cli_anything uninstall <id> 卸载 harness\n"
+        "  /image <path> 添加本地图片到待发送列表（下条消息附带）\n"
+        "  /img <path>   添加本地图片（/image 别名）\n"
+        "  /paste       添加剪贴板图片到待发送列表（同 Ctrl+V，下条消息附带）\n"
+        "  /p           添加剪贴板图片（/paste 别名）\n"
+        "  /say <text>  用语音朗读一段文字\n"
+        "  /listen      录音并识别成文字（麦克风→文字）\n"
+        "  /voice       进入语音对话模式（连续听→想→说，说「退出」结束）\n"
+        "  /connect-phone  手机扫码连接 JARVIS（共享当前会话，手机端 PLAN 模式）\n"
+        "  /connect-wechat 微信扫码连接 JARVIS（通过微信 ClawBot 对话）\n"
+        "  /disconnect-wechat 断开微信 ClawBot 连接\n"
+        "  /away /back    无人值守开关（需确认的操作入待批清单，回来呈批）\n"
+        "  /pending       查看无人值守期间积压的待批请求\n"
+        "  /lease <tools> [路径] [分钟]  签发授权租约（期内免确认）；/lease list|revoke <id>\n"
     )
     if ui._console:
         ui._console.print(help_text)
@@ -118,7 +118,7 @@ def handle_reset(ctx: "CommandContext", stripped: str) -> bool:
     """处理 /reset /clear：清空对话历史与工具上下文。"""
     ctx.messages.clear()
     ctx.ctx.extra.clear()
-    ctx.ui.info("Диалог сброшен")
+    ctx.ui.info("对话已重置")
     return True
 
 
@@ -138,13 +138,13 @@ def handle_mode(ctx: "CommandContext", stripped: str) -> bool:
         from agent.ui.terminal_picker import pick_from_list
         modes = ["default", "plan", "accept_edits", "yolo"]
         mode_descs = {
-            "default": "по умолчанию: запись требует подтверждения, опасные команды отклоняются",
-            "plan": "планирование: только чтение, все записи отклоняются",
-            "accept_edits": "принятие правок: правки файлов — без подтверждения, остальное — с подтверждением",
-            "yolo": "полный автомат: вне защищённых корней (по умолч. диск C) всё разрешено; необратимые действия на C — одно подтверждение",
+            "default": "默认：写操作需确认，危险命令拒绝",
+            "plan": "规划：只读规划，拒绝所有写操作",
+            "accept_edits": "接受编辑：文件编辑自动放行，其他需确认",
+            "yolo": "全自动：受保护根（默认 C 盘）之外全放行；C 盘上的不可逆动作需你点头一次",
         }
         items = [(m, m, mode_descs.get(m, "")) for m in modes]
-        choice = pick_from_list(items, title="Выбор режима прав")
+        choice = pick_from_list(items, title="选择权限模式")
         if choice is None:
             return True
         mode_str = choice
@@ -154,12 +154,12 @@ def handle_mode(ctx: "CommandContext", stripped: str) -> bool:
         valid_modes = ["default", "plan", "accept_edits", "yolo"]
         matches = [m for m in valid_modes if m.startswith(mode_str)]
         if not matches:
-            ui.warn(f"Неизвестный режим: {mode_str} (доступны: default/plan/accept_edits/yolo)")
+            ui.warn(f"未知模式: {mode_str}（可选: default/plan/accept_edits/yolo）")
             return True
         if len(matches) > 1:
             from agent.ui.terminal_picker import pick_from_list
             items = [(m, m, "") for m in matches]
-            choice = pick_from_list(items, title="Несколько совпадений — выберите")
+            choice = pick_from_list(items, title="多个匹配，请选择")
             if choice is None:
                 return True
             mode_str = choice
@@ -204,7 +204,7 @@ def handle_mode(ctx: "CommandContext", stripped: str) -> bool:
     ctx.orchestrator = orchestrator
     ctx.loop = loop
     ctx.ctx.permission_mode = new_mode.value
-    ui.info(f"Режим прав переключён: {new_mode.value}")
+    ui.info(f"权限模式切换为: {new_mode.value}")
     return True
 
 
@@ -227,26 +227,26 @@ async def _compact(ui: RichCLI, loop: QueryLoop, ctx: Any) -> None:
 
     # 提前判断：消息数 ≤ 保留阈值时，没有可摘要的内容，直接提示
     if not loop.enable_compaction:
-        ui.warn(f"Сжатие отключено (enable_compaction=False)")
+        ui.warn(f"压缩功能已禁用（enable_compaction=False）")
         return
     if len(ctx.messages) <= keep_recent:
         ui.info(
-            f"Сейчас {len(ctx.messages)} сообщений, ~{pre_tokens} токенов (история диалога, без system)\n"
-            f"Сообщений ≤ порога сохранения ({keep_recent}) — всё остаётся, сжатие не нужно"
+            f"当前 {len(ctx.messages)} 条消息，约 {pre_tokens} tokens（对话历史，不含 system）\n"
+            f"消息数 ≤ 保留阈值（{keep_recent}），全部保留，无需压缩"
         )
         return
 
-    ui.info(f"Сжатие ({len(ctx.messages)} сообщений, ~{pre_tokens} токенов)…")
+    ui.info(f"开始压缩（{len(ctx.messages)} 条消息，约 {pre_tokens} tokens）...")
     # 直接 await，不能用 asyncio.run()——会与已运行的事件循环冲突导致崩溃
     ok = await loop.compact_now(ctx)
     if ok:
         post_tokens = estimate_tokens(ctx.messages)
         ui.info(
-            f"Сжато: {pre_tokens} → {post_tokens} токенов"
-            f" (сэкономлено {pre_tokens - post_tokens}, теперь {len(ctx.messages)} сообщений)"
+            f"压缩完成：{pre_tokens} → {post_tokens} tokens"
+            f"（节省 {pre_tokens - post_tokens}，现在 {len(ctx.messages)} 条消息）"
         )
     else:
-        ui.warn("Сжатие не выполнено (краткое содержание пусто или вызов LLM не удался)")
+        ui.warn("压缩未执行（摘要为空或 LLM 调用失败）")
 
 
 async def handle_compact(ctx: "CommandContext", stripped: str) -> bool:
@@ -272,42 +272,42 @@ def _print_cost(ui: RichCLI, messages: list[Message], dialog_count: int, model: 
     session = ctx.loop.session_usage if ctx.loop is not None else Usage()
     dialog_tokens = estimate_tokens(messages)
     rows = [
-        ["Диалоговых раундов", str(dialog_count)],
-        ["Сообщений", str(len(messages))],
+        ["对话轮数", str(dialog_count)],
+        ["消息数", str(len(messages))],
     ]
     # 上下文规模：优先报**实测**（最近一次请求的输入 token），没有实测才留空。
     # 不再用字符比例估算——实测反推显示中文/英文粗估都比真值大一档到一倍，
     # 有 API 实计数还去估算，等于把准数据换成不准的。@author aceFelix
     if session.last_input_tokens:
-        rows.append(["Текущий контекст (факт, последний запрос)", f"{session.last_input_tokens:,}"])
+        rows.append(["当前上下文（最近一次请求实计）", f"{session.last_input_tokens:,}"])
     else:
-        rows.append(["Текущий контекст (запросов ещё не было)", "—"])
+        rows.append(["当前上下文（尚无请求）", "—"])
     # 系统提示只报字符数：字符数是确定的，换算成 token 必然带估算误差
-    rows.append(["System Prompt, символов", f"{len(ctx.system_prompt or ''):,}"])
-    rows.append(["История диалога, токенов (по символам)", f"{dialog_tokens:,}"])
-    rows.append(["Модель", model])
-    rows.append(["Поставщик", vendor_name])
+    rows.append(["System Prompt 字符数", f"{len(ctx.system_prompt or ''):,}"])
+    rows.append(["对话历史 token（字符估算）", f"{dialog_tokens:,}"])
+    rows.append(["模型", model])
+    rows.append(["Vendor", vendor_name])
 
     # 会话级真实用量统计（含缓存命中，来自各 Provider 归一化后的 usage）
     if session.input_tokens:
-        rows.append(["Накоплено входных токенов (факт API)", f"{session.input_tokens:,}"])
-        rows.append(["Накоплено выходных токенов (факт API)", f"{session.output_tokens:,}"])
-        rows.append(["Токенов из кэша (попадание)", f"{session.cache_read_tokens:,}"])
-        rows.append(["Токенов кэша (промах)", f"{session.cache_miss_tokens:,}"])
-        rows.append(["Токенов создания кэша", f"{session.cache_creation_tokens:,}"])
+        rows.append(["累计输入 token（API 实计）", f"{session.input_tokens:,}"])
+        rows.append(["累计输出 token（API 实计）", f"{session.output_tokens:,}"])
+        rows.append(["缓存命中 token", f"{session.cache_read_tokens:,}"])
+        rows.append(["缓存未命中 token", f"{session.cache_miss_tokens:,}"])
+        rows.append(["缓存创建 token", f"{session.cache_creation_tokens:,}"])
         # 命中率：厂商给了命中/未命中一对时直接相除（精确、协议无关）；否则按协议
         # 口径兜底。实现见 Usage.cache_hit_rate —— 与桌面壳 cost.get 共用同一份
         # 计算，避免两处各写一套分母规则导致指标对不上。@author aceFelix
-        rows.append(["Попаданий в кэш", f"{session.cache_hit_rate:.1f}%"])
+        rows.append(["缓存命中率", f"{session.cache_hit_rate:.1f}%"])
         # 思考 token 已包含在输出 token 内（OpenAI/DeepSeek 口径下是子集），
         # 这里只作展示，不参与计价——相加会重复计费。@author aceFelix
         if session.reasoning_tokens:
-            rows.append(["Из них токенов рассуждения (внутри выходных)", f"{session.reasoning_tokens:,}"])
+            rows.append(["其中思考 token（含在输出内）", f"{session.reasoning_tokens:,}"])
 
         # 金额：每笔请求返回时按「该笔实际时段」结算后累加，不是用折扣系数从
         # 总 token 反推——DeepSeek 命中价是未命中的 1/50，系数近似会差几十倍。
         # @author aceFelix
-        rows.append(["Накопленная сумма (CNY)", f"¥{session.cost_cny:.4f}"])
+        rows.append(["累计金额（人民币）", f"¥{session.cost_cny:.4f}"])
         # 按模型拆分（2026-11）：跨模型会话里只报"当前模型"会误导——实测一次 7 轮
         # 会话显示 ¥0.2491，而按当时的 flash 算只该 ¥0.065，差的都是中途切进贵模型
         # 那几轮烧的。金额必须能自己解释自己。@author aceFelix
@@ -315,27 +315,27 @@ def _print_cost(ui: RichCLI, messages: list[Message], dialog_count: int, model: 
         if by_model:
             for name, b in sorted(by_model.items(), key=lambda kv: -kv[1].get("cost", 0.0)):
                 rows.append([
-                    f"из них {name}",
-                    f"вход {int(b.get('input', 0)):,} / попаданий {int(b.get('hit', 0)):,}"
-                    f" / выход {int(b.get('output', 0)):,} · ¥{b.get('cost', 0.0):.4f}",
+                    f"其中 {name}",
+                    f"输入 {int(b.get('input', 0)):,} / 命中 {int(b.get('hit', 0)):,}"
+                    f" / 输出 {int(b.get('output', 0)):,} · ¥{b.get('cost', 0.0):.4f}",
                 ])
         # 缓存失效归因：让"命中率为什么低"自解释，不必等人去猜。
         breaks = getattr(ctx.loop, "cache_breaks", []) if ctx.loop is not None else []
         if breaks:
             from agent.core.cache_attribution import summarize_breaks
 
-            rows.append(["Причина сброса кэша", summarize_breaks(breaks)])
+            rows.append(["缓存失效归因", summarize_breaks(breaks)])
         if session.unpriced_input_tokens:
             rows.append([
-                "Не тарифицировано",
-                f"{session.unpriced_input_tokens:,} входных токенов (официальных цен на модель нет)",
+                "未计价部分",
+                f"{session.unpriced_input_tokens:,} 输入 token（该模型未收录官方价目）",
             ])
-        rows.append(["Источник цен", f"Официальная страница DeepSeek (сверено {PRICING_VERIFIED_AT})"])
+        rows.append(["价目来源", f"DeepSeek 官方中文页（核对于 {PRICING_VERIFIED_AT}）"])
 
-    ui.info("Стоимость за сессию: число токенов — факт API, суммы по официальным ценам построчно")
-    render_table(rows, headers=["Показатель", "Значение"])
-    ui.info("Пик/простой: пн–пт 9–12 и 14–18 по Пекину, цена простоя = половина пика; "
-            "окончательно — по счёту провайдера")
+    ui.info("本会话成本统计：token 数为 API 实计，金额按官方价目逐笔结算")
+    render_table(rows, headers=["指标", "值"])
+    ui.info("提示: 高峰/空闲按北京时间周一至周五 9-12、14-18 点判定，空闲价 = 高峰价一半；"
+            "最终以厂商账单为准")
     if show_raw:
         # 只读核对用：把厂商返回的原始 usage 键值照原样打出来，便于确认
         # 「completion_tokens 是否含思考」「缓存字段用的是哪个名字」这类口径问题。
@@ -343,11 +343,11 @@ def _print_cost(ui: RichCLI, messages: list[Message], dialog_count: int, model: 
         import json as _json
 
         raw = getattr(session, "raw_usage", None)
-        ui.info("Сырой usage последнего запроса (как вернул провайдер, без обработки):")
+        ui.info("最近一次请求的原始 usage（厂商原样返回，未做任何加工）：")
         ui.info(
             _json.dumps(raw, ensure_ascii=False, indent=2, sort_keys=True)
             if raw
-            else "(в этой сессии usage ещё не приходил — отправь одно сообщение и повтори)"
+            else "（本会话还没收到过 usage，先发一句话再试）"
         )
 
 
@@ -363,7 +363,7 @@ def handle_cost(ctx: "CommandContext", stripped: str) -> bool:
     unknown = [a for a in args if a not in ("--raw",)]
     if unknown:
         # 静默忽略参数会让人以为命令生效了（/cost --raww 这种手滑最难查）
-        ctx.ui.warn(f"Неизвестные параметры: {' '.join(unknown)} (доступно: --raw)")
+        ctx.ui.warn(f"未知参数: {' '.join(unknown)}（可用: --raw）")
     _print_cost(ctx.ui, ctx.messages, ctx.dialog_count, ctx.model, vendor_name, ctx, show_raw)
     return True
 
@@ -403,29 +403,29 @@ def _print_context(
     pct = (total / window * 100) if window else 0
     # 文案区分窗口来源：用户配置值是真实窗口，只有回退值才叫「假设窗口」。
     # @author aceFelix
-    window_label = "окно" if window_configured else "предполагаемое окно"
-    ui.info(f"Использование контекста (модель: {model}, {window_label} {window:,} токенов)")
+    window_label = "窗口" if window_configured else "假设窗口"
+    ui.info(f"上下文使用情况（模型: {model}，{window_label} {window:,} tokens）")
     rows = [
         [role, str(role_counts.get(role, 0)), f"{role_tokens.get(role, 0):,}"]
         for role in ["system", "user", "assistant", "tool"]
         if role in role_counts
     ]
-    render_table(rows, headers=["Роль", "Сообщений", "токены"])
+    render_table(rows, headers=["角色", "消息数", "tokens"])
     # 「字符估算」与「含 tools schema」两个限定必须写明：估算按字符比例算，
     # 而真实请求还带工具 schema 那一大块（本机实测约占四成），不说明就会被
     # 当成上下文总量的账。@author aceFelix
     ui.info(
-        f"Итого (по символам, без tools schema): {len(messages)} сообщений + system prompt"
-        f" / {total:,} токенов / доля окна {pct:.1f}%"
+        f"合计（字符估算，不含 tools schema）: {len(messages)} 条消息 + system prompt"
+        f" / {total:,} tokens / 窗口占比 {pct:.1f}%"
     )
     if measured:
         # 上面各行是按字符比例的估算，只能用来**看构成**；真实占用以 API 实计为准。
         # 两个数并列，避免把估算当账。@author aceFelix
         ui.info(
-            f"Факт: последний запрос входных {measured:,} токенов (с tools schema и system, "
-            f"та же база, что /cost) / доля окна {measured / window * 100:.1f}%"
+            f"实计: 最近一次请求输入 {measured:,} tokens（含 tools schema 与 system，"
+            f"与 /cost 同一口径）/ 窗口占比 {measured / window * 100:.1f}%"
             if window
-            else f"Факт: последний запрос входных {measured:,} токенов (та же база, что /cost)"
+            else f"实计: 最近一次请求输入 {measured:,} tokens（与 /cost 同一口径）"
         )
     children = []
     for m in messages[-5:]:
@@ -435,10 +435,10 @@ def _print_context(
                 first_text = b.text[:50].replace("\n", " ")
                 break
             elif hasattr(b, "name"):  # ToolUseContent
-                first_text = f"[вызов инструмента: {b.name}]"
+                first_text = f"[工具调用: {b.name}]"
                 break
         children.append((f"{m.role}: {first_text}...", None))
-    render_tree("Последние 5 сообщений", children)
+    render_tree("最近 5 条消息", children)
 
 
 def handle_context(ctx: "CommandContext", stripped: str) -> bool:
@@ -468,17 +468,17 @@ def _rewind(ui: RichCLI, messages: list[Message], cmd: str) -> None:
         try:
             n = int(parts[1])
             if n < 1:
-                ui.warn("Значение должно быть ≥ 1")
+                ui.warn("参数必须 ≥ 1")
                 return
         except ValueError:
-            ui.warn(f"Недопустимый параметр: {parts[1]} (ожидается положительное целое)")
+            ui.warn(f"无效参数: {parts[1]}（应为正整数）")
             return
     if n > len(messages):
-        ui.warn(f"Сообщений мало: сейчас {len(messages)} шт., нельзя откатить {n} шт.")
+        ui.warn(f"消息数不足：当前 {len(messages)} 条，无法回退 {n} 条")
         return
     for _ in range(n):
         messages.pop()
-    ui.info(f"Откачено {n} сообщений, сейчас {len(messages)} шт.")
+    ui.info(f"已回退 {n} 条消息，当前 {len(messages)} 条")
 
 
 async def _confirm_restore_files(ui: RichCLI, mgr, cid: str) -> None:
@@ -490,27 +490,27 @@ async def _confirm_restore_files(ui: RichCLI, mgr, cid: str) -> None:
     files = desc.get("files") or []
     untracked = desc.get("untracked") or []
     if files or untracked:
-        ui.info("У этого сообщения есть checkpoint рабочей папки; откат восстановит следующие файлы:")
-        _marks = {"M": "изменён", "A": "добавлен", "D": "удалён"}
+        ui.info("该消息有工作区检查点，回滚将恢复以下文件：")
+        _marks = {"M": "修改", "A": "新增", "D": "删除"}
         for f in files[:20]:
             mark = _marks.get(str(f.get("status", "")), str(f.get("status", "")))
             ui.info(f"  [{mark}] {f.get('path', '')}")
         if len(files) > 20:
-            ui.info(f"  … всего {len(files)} пунктов изменений")
+            ui.info(f"  …… 共 {len(files)} 项改动")
         if untracked:
-            ui.info(f"  плюс {len(untracked)} новых неотслеживаемых файлов будет удалено")
+            ui.info(f"  另有 {len(untracked)} 个新增未跟踪文件将被删除")
     else:
-        ui.info("Этот checkpoint не отличается от рабочей папки — откат файлов не нужен")
+        ui.info("该检查点与工作区无差异，无需回滚文件")
         return
     try:
-        answer = await ui.read_user_input_async("Откатить и файлы рабочей папки? [y/N] ")
+        answer = await ui.read_user_input_async("同时回滚工作区文件？[y/N] ")
     except Exception:
         answer = ""
     if answer.strip().lower() in ("y", "yes"):
         ok, note = mgr.restore(cid)
-        (ui.info if ok else ui.warn)(f"Откат файлов: {note}")
+        (ui.info if ok else ui.warn)(f"文件回滚：{note}")
     else:
-        ui.info("Пропустить откат файлов, только откат диалога (в следующий раз можно добавить --chat-only, чтобы не спрашивать)")
+        ui.info("跳过文件回滚，仅回退对话（下次可加 --chat-only 跳过询问）")
 
 
 async def handle_rewind(ctx: "CommandContext", stripped: str) -> bool:
@@ -529,14 +529,14 @@ async def handle_rewind(ctx: "CommandContext", stripped: str) -> bool:
         try:
             n = int(p)
         except ValueError:
-            ctx.ui.warn(f"Недопустимый параметр: {p} (ожидается положительное целое или --chat-only)")
+            ctx.ui.warn(f"无效参数: {p}（应为正整数或 --chat-only）")
             return True
         if n < 1:
-            ctx.ui.warn("Значение должно быть ≥ 1")
+            ctx.ui.warn("参数必须 ≥ 1")
             return True
     messages = ctx.messages
     if n > len(messages):
-        ctx.ui.warn(f"Сообщений мало: сейчас {len(messages)} шт., нельзя откатить {n} шт.")
+        ctx.ui.warn(f"消息数不足：当前 {len(messages)} 条，无法回退 {n} 条")
         return True
 
     # 文件回滚联动：从后往前扫，第一条带有效检查点的用户消息即最早目标
@@ -554,7 +554,7 @@ async def handle_rewind(ctx: "CommandContext", stripped: str) -> bool:
 
     for _ in range(n):
         messages.pop()
-    ctx.ui.info(f"Откачено {n} сообщений, сейчас {len(messages)} шт.")
+    ctx.ui.info(f"已回退 {n} 条消息，当前 {len(messages)} 条")
     return True
 
 
@@ -577,18 +577,18 @@ async def _show_diff(ui: RichCLI, settings: Any, cmd: str) -> None:
         diff_text = stdout.decode("utf-8", errors="replace")
         err = stderr.decode("utf-8", errors="replace")
         if not diff_text and not err:
-            ui.info("Рабочая папка чиста, неотправленных изменений нет")
+            ui.info("工作区干净，无未提交改动")
             return
         if err and not diff_text:
-            ui.warn(f"git diff не удался: {err.strip()}")
+            ui.warn(f"git diff 失败: {err.strip()}")
             if "not a git repository" in err.lower():
-                ui.info("(подсказка: текущий каталог не git-репозиторий, /diff работает только с git)")
+                ui.info("（提示: 当前目录不是 git 仓库，/diff 仅支持 git）")
             return
         render_diff(diff_text)
     except FileNotFoundError:
-        ui.warn("Не найден git — проверьте, что git установлен и добавлен в PATH")
+        ui.warn("找不到 git 命令，请确认 git 已安装并加入 PATH")
     except Exception as e:
-        ui.error(f"/diff не выполнился: {type(e).__name__}: {e}")
+        ui.error(f"/diff 执行失败: {type(e).__name__}: {e}")
 
 
 async def handle_diff(ctx: "CommandContext", stripped: str) -> bool:
@@ -602,7 +602,7 @@ def _doctor(ui: RichCLI, settings: Any, provider, model: str, messages: list[Mes
     from agent.core.diag import get_log_path, read_recent_logs
     from agent.config.migrations import list_all_migrations
 
-    ui.info("JARVIS — диагностика системы")
+    ui.info("JARVIS 系统诊断")
     env_rows = [
         ["Python", sys.version.split()[0]],
         ["Platform", platform.platform()],
@@ -610,16 +610,16 @@ def _doctor(ui: RichCLI, settings: Any, provider, model: str, messages: list[Mes
         ["Provider", settings.vendor],
         ["Model", model],
         ["Debug", "on" if settings.debug else "off"],
-        ["Файл прав", settings.permissions_file or "(не настроено)"],
+        ["Permissions file", settings.permissions_file or "(未配置)"],
     ]
-    render_table(env_rows, headers=["Параметр", "Значение"], title="Информация об окружении")
+    render_table(env_rows, headers=["项", "值"], title="环境信息")
 
     prov_rows = [
-        ["Класс Provider", type(provider).__name__],
-        ["Режим рассуждений", "on" if provider.is_thinking_enabled() else "off"],
-        ["Модель", model],
+        ["Provider 类", type(provider).__name__],
+        ["思考模式", "on" if provider.is_thinking_enabled() else "off"],
+        ["模型", model],
     ]
-    render_table(prov_rows, headers=["Параметр", "Значение"], title="Состояние Provider")
+    render_table(prov_rows, headers=["项", "值"], title="Provider 状态")
 
     # 配置文件是否存在。2026-11-05 实修：main 拆分那次重构把 `from pathlib import Path`
     # 弄丢了，而此前没有任何用例真的执行过 `_doctor` 的函数体（只测了路由），于是
@@ -632,41 +632,41 @@ def _doctor(ui: RichCLI, settings: Any, provider, model: str, messages: list[Mes
     if not models_cfg.exists():
         models_cfg = Path.home() / ".my-agent" / "models.toml"
     cfg_rows = [
-        ["Пользовательский конфиг", "есть" if user_cfg.exists() else "нет (значения по умолчанию)"],
+        ["用户配置", "存在" if user_cfg.exists() else "不存在（用默认值）"],
         [
-            "Конфиг моделей",
-            str(models_cfg) if models_cfg.exists() else "не вынесен (ключи моделей всё ещё в settings.toml)",
+            "模型配置",
+            str(models_cfg) if models_cfg.exists() else "未拆分（模型键仍在 settings.toml）",
         ],
         ["API key", mask_key(settings.api_key)],
-        ["Base URL", settings.base_url or "(по умолчанию)"],
+        ["Base URL", settings.base_url or "(默认)"],
     ]
-    render_table(cfg_rows, headers=["Параметр", "Состояние"], title="Конфигурация")
+    render_table(cfg_rows, headers=["项", "状态"], title="配置")
 
     migrations = list_all_migrations()
     if migrations:
         mig_rows = [
-            [mid, desc, "выполнено" if done else "ожидает"]
+            [mid, desc, "已执行" if done else "待执行"]
             for mid, desc, done in migrations
         ]
-        render_table(mig_rows, headers=["ID", "Описание", "Состояние"], title="Конфигурационные миграции")
+        render_table(mig_rows, headers=["ID", "描述", "状态"], title="配置迁移")
     else:
-        ui.info("Миграции: нет ожидающих выполнения")
+        ui.info("迁移: 无待执行迁移")
 
     log_path = get_log_path()
     if log_path and log_path.exists():
         recent = read_recent_logs(max_lines=5)
         if recent:
-            render_panel("\n".join(recent), title=f"Последние 5 строк диагностического журнала ({log_path.name})")
+            render_panel("\n".join(recent), title=f"最近 5 条诊断日志 ({log_path.name})")
         else:
-            ui.info(f"Диагностический журнал: пуст ({log_path})")
+            ui.info(f"诊断日志: 空 ({log_path})")
     else:
-        ui.info("Диагностический журнал: ещё не создан")
+        ui.info("诊断日志: 尚未生成")
 
     sess_rows = [
-        ["Сообщений", str(len(messages))],
-        ["Диалоговых раундов", "(см. /cost)"],
+        ["消息数", str(len(messages))],
+        ["对话轮数", "(请用 /cost 查看)"],
     ]
-    render_table(sess_rows, headers=["Параметр", "Значение"], title="Текущая сессия")
+    render_table(sess_rows, headers=["项", "值"], title="当前会话")
 
     _doctor_recovery(ui, settings)
 
@@ -677,27 +677,27 @@ def _doctor_recovery(ui: RichCLI, settings: Any) -> None:
 
     telemetry = RecoveryTelemetry()
     summary = telemetry.get_summary()
-    ui.info("Самовосстановление ошибок инструментов")
+    ui.info("工具错误自愈")
     state_rows = [
-        ["Главный переключатель", "включён" if settings.enable_tool_self_healing else "выключен"],
-        ["Макс. попыток", str(settings.tool_retry_max)],
-        ["База задержки", f"{settings.tool_retry_backoff_base}s"],
-        ["Макс. задержка", f"{settings.tool_retry_backoff_max}s"],
-        ["Исторических событий", str(summary["total_incidents"])],
-        ["Самовосстановлено", str(summary["resolved"])],
-        ["Не восстановлено", str(summary["unresolved"])],
+        ["总开关", "开启" if settings.enable_tool_self_healing else "关闭"],
+        ["最大重试", str(settings.tool_retry_max)],
+        ["退避基数", f"{settings.tool_retry_backoff_base}s"],
+        ["最大退避", f"{settings.tool_retry_backoff_max}s"],
+        ["历史事件", str(summary["total_incidents"])],
+        ["已自愈", str(summary["resolved"])],
+        ["未恢复", str(summary["unresolved"])],
     ]
-    render_table(state_rows, headers=["Параметр", "Значение"], title="Конфиг самовосстановления")
+    render_table(state_rows, headers=["项", "值"], title="自愈配置")
 
     if summary["by_category"]:
         cat_rows = [
             [_CATEGORY_REASONS.get(cat, cat), str(cnt)]
             for cat, cnt in sorted(summary["by_category"].items(), key=lambda x: -x[1])
         ]
-        render_table(cat_rows, headers=["Тип ошибки", "Кол-во"], title="Распределение ошибок")
+        render_table(cat_rows, headers=["错误类型", "次数"], title="错误分布")
         top = telemetry.top_category()
         if top:
-            ui.warn(f"Частый тип ошибки: {_CATEGORY_REASONS.get(top, top)} — проверьте зависимости/сеть/конфиг")
+            ui.warn(f"高频错误类型: {_CATEGORY_REASONS.get(top, top)}，建议检查相关依赖/网络/配置")
 
     recent = telemetry.get_recent(5)
     if recent:
@@ -705,13 +705,13 @@ def _doctor_recovery(ui: RichCLI, settings: Any) -> None:
             [
                 i.tool_name,
                 _CATEGORY_REASONS.get(i.category.value, i.category.value),
-                "успех" if i.resolved else "сбой",
+                "成功" if i.resolved else "失败",
                 str(i.attempts),
                 i.message,
             ]
             for i in recent
         ]
-        render_table(recent_rows, headers=["Инструмент", "Ошибка", "Результат", "Попытки", "Пояснение"], title="Последние 5 самовосстановлений")
+        render_table(recent_rows, headers=["工具", "错误", "结果", "重试", "说明"], title="最近 5 次自愈")
 
 
 def handle_doctor(ctx: "CommandContext", stripped: str) -> bool:
@@ -721,22 +721,22 @@ def handle_doctor(ctx: "CommandContext", stripped: str) -> bool:
 
 
 async def _toggle_plan(ui: RichCLI, settings: Any, ctx: Any) -> None:
-    """ /plan — переключение режима планирования. """
+    """/plan —— 切换规划模式。"""
     current = ctx.permission_mode
     if current == "plan":
         prev = ctx.extra.pop("_plan_mode_previous", "default")
         ctx.permission_mode = prev
         ctx.extra.pop("_plan_mode_entered", None)
         plan_content = ctx.extra.pop("_plan_content", None)
-        ui.info(f"Режим планирования выключен, права возвращены: {prev}")
+        ui.info(f"已退出规划模式，权限恢复为: {prev}")
         if plan_content:
-            ui.info(f"Содержимое плана сохранено в контексте ({len(plan_content)} символов)")
+            ui.info(f"方案内容已保留在上下文中（{len(plan_content)} 字符）")
     else:
         ctx.extra["_plan_mode_entered"] = True
         ctx.extra["_plan_mode_previous"] = current
         ctx.permission_mode = "plan"
-        ui.info("Режим планирования включён (только чтение).")
-        ui.info("После завершения исследования — ExitPlanMode для отправки плана, или /plan для выхода.")
+        ui.info("已进入规划模式（只读）。")
+        ui.info("调研完整后，用 ExitPlanMode 提交方案，或用 /plan 切回。")
 
 
 async def handle_plan(ctx: "CommandContext", stripped: str) -> bool:
@@ -778,7 +778,7 @@ def _toggle_thinking(
         elif arg in ("off", "0", "false", "disable"):
             new_state, effort = False, "off"
         elif arg in ("low", "medium", "high"):
-            # Уровни интенсивности: включить рассуждения и записать уровень; бэкенд переводит по THINKING_CONFIGS вендора.
+            # 强度档位：开启思考并记录档位，后端按厂商 THINKING_CONFIGS 翻译
             new_state, effort = True, arg
         elif arg in ("1", "2", "3"):
             new_state, effort = True, {"1": "low", "2": "medium", "3": "high"}[arg]
@@ -788,8 +788,8 @@ def _toggle_thinking(
                 new_state, effort = True, hits[0]
             else:
                 ui.warn(
-                    f"Использование: /think on|off|low|medium|high (нечёткий префикс, напр. /think l; "
-                    f"1/2/3 = low/medium/high; сейчас: {'вкл' if current else 'выкл'})"
+                    f"用法: /think on|off|low|medium|high（支持模糊前缀，如 /think l；"
+                    f"1/2/3 = low/medium/high；当前: {'开' if current else '关'}）"
                 )
                 return
 
@@ -810,9 +810,9 @@ def _toggle_thinking(
         can_off = provider.can_disable_thinking(runtime_model)
 
     if not new_state and not can_off:
-        ui.warn("Этот режим не отключается у текущей модели (всегда рассуждает) — снижено до низшего уровня low")
+        ui.warn("当前模型不支持关闭思考（始终推理），已降到最低档 low")
     else:
-        ui.info(f"Глубокое рассуждение: {'✅ ' + effort if new_state else '❌ выкл'}")
+        ui.info(f"深度思考: {'✅ ' + effort if new_state else '❌ 关'}")
 
 
 def handle_think(ctx: "CommandContext", stripped: str) -> bool:

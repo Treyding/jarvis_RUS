@@ -50,7 +50,7 @@ if TYPE_CHECKING:
 #: 首启只问这三件（顺序即提问顺序）。
 #: 语音（DashScope）API Key 是**条件第四问**（见模块说明）：LLM 已在 DashScope 或
 #: 语音已配好的情形一律不问，所以这里仍只列三件，不把这承诺改成四。
-FIRST_RUN_QUESTIONS: tuple[str, str, str] = ("Производитель", "API Key", "Модель")
+FIRST_RUN_QUESTIONS: tuple[str, str, str] = ("厂商", "API Key", "模型")
 
 #: 「用几天后主动提议」的门槛：至少启动过 5 次、且首启满 3 天
 SUGGEST_AFTER_STARTS = 5
@@ -250,17 +250,17 @@ def _ask_voice_key(ui: Any, settings: "Settings | None", *, vendor_key: str,
     #    以及想换时去哪换。否则这句提示等于“此项已自动处理”的噪声。@author aceFelix
     if vk.is_configured(settings):
         ui.info(
-            f"Голос (Alibaba Cloud Bailian): {vk.describe_detail(settings)}, этот пункт пропущен"
+            f"语音（阿里云百炼）：{vk.describe_detail(settings)}，此项跳过"
         )
         if vk.source(settings) != "configured":
             # 靠复用（LLM 的 key / 顶层 key）时才提醒：这种“配了”是推导出来的，
             # 用户很可能以为自己从来没配过语音，想单独换的时候会找不到入口。
             ui.info(
-                "  Сейчас нет отдельного голосового Key, он переиспользуется из конфигурации верхнего уровня."
-                "Чтобы задать отдельный, запустите /init voice"
+                "  当前没有独立的语音 Key，是靠上层配置复用出来的。"
+                "想单独指定一个就跑 /init voice"
             )
         else:
-            ui.info("  Чтобы заменить этот Key: запустите /init voice")
+            ui.info("  要更换这个 Key：运行 /init voice")
         return "", True
 
     # ② LLM 就是 DashScope：同一串 key 就是百炼 key，复用且不写盘
@@ -268,30 +268,30 @@ def _ask_voice_key(ui: Any, settings: "Settings | None", *, vendor_key: str,
         from agent.utils.mask import mask_key
 
         ui.info(
-            "Голос (Alibaba Cloud Bailian): переиспользуется указанный выше key "
-            f"{mask_key(llm_api_key.strip())} — текущий LLM и есть Bailian,"
-            "синтез/распознавание речи используют один аккаунт"
+            "语音（阿里云百炼）：复用上面这个 key "
+            f"{mask_key(llm_api_key.strip())}——当前 LLM 就是百炼，"
+            "说话/听话走同一账号"
         )
         return "", True
 
     # ③ 真需要单独配一个百炼 key（LLM 用别家 / 刚好没填 LLM key）
     ui.info(
-        "Голосовые возможности (синтез и распознавание) всегда идут через Alibaba Cloud Bailian, независимо от указанного выше LLM-производителя,"
-        "Нужен отдельный Bailian API Key (получить на bailian.console.aliyun.com)"
+        "语音能力（说话与听话）固定走阿里云百炼，与上面的 LLM 厂商无关，"
+        "需要单独一个百炼 API Key（在 bailian.console.aliyun.com 取）"
     )
     try:
         key = ui.ask_user(
-            "Голосовой API Key (Alibaba Cloud Bailian; Enter — пропустить = только текст, без голоса)"
+            "语音 API Key（阿里云百炼；回车跳过 = 只有文字，没有语音）"
         ).strip()
     except (EOFError, KeyboardInterrupt):
         return "", False
     if not key:
         ui.info(
-            "Настройка голоса пропущена (на ввод текста не влияет). Позже можно дополнить через /init,"
-            "или указать dashscope_api_key на верхнем уровне models.toml"
+            "已跳过语音配置（不影响打字）。之后可运行 /init 补，"
+            "或在 models.toml 顶层写 dashscope_api_key"
         )
         return "", False
-    ui.info("Голосовой API Key: заполнен")
+    ui.info("语音 API Key：已填写")
     return key, True
 
 
@@ -322,19 +322,19 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
     from agent.llm.builtin_models import BUILTIN_VENDOR, fetch_builtin_models
     from agent.ui.terminal_picker import pick_from_list
 
-    ui._console.print("\n[bold cyan]═══ J.A.R.V.I.S первичная настройка ═══[/bold cyan]")
+    ui._console.print("\n[bold cyan]═══ J.A.R.V.I.S 首次配置 ═══[/bold cyan]")
     # 标题不写死“3 个问题”：语音那一问是条件出现的，写死数字会和实际显示对不上
     # （实测有人跑完反问“没有第四问啊”——他反而不确定是不是漏了）。
     ui._console.print(
-        "[dim]Три вопроса: производитель / API Key / модель; список моделей производитель предоставляет в реальном времени, мы не выбираем за вас;\n"
-        "Голосовой Key (Alibaba Cloud Bailian) спрашивается дополнительно только если его ещё нет. Остальное по умолчанию, потом можно менять в любой момент[/dim]\n"
+        "[dim]厂商 / API Key / 模型三问，模型清单由厂商实时提供、不由我们替你选；\n"
+        "语音（阿里云百炼）的 Key 仅在还缺时才多问一句。其余都用默认值，之后随时可改[/dim]\n"
     )
 
     # ① 厂商（含“其他 OpenAI 兼容服务”，自建也能接）
     items = [(v["key"], v["name"], v["desc"]) for v in _VENDORS]
-    picked = pick_from_list(items, title="Модель какого производителя использовать")
+    picked = pick_from_list(items, title="用哪家厂商的模型")
     if picked is None:
-        ui.info("Первичная настройка отменена (позже можно в любой момент запустить /init)")
+        ui.info("已取消首次配置（以后可随时运行 /init）")
         mark_declined(path)
         return False
     found = next((v for v in _VENDORS if v["key"] == picked), None)
@@ -347,23 +347,23 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
         # 自建服务没有默认接入地址，这一项没默认值，必须问
         try:
             vendor["default_base_url"] = ui.ask_user(
-                "base_url (OpenAI-совместимый адрес подключения)"
+                "base_url（OpenAI 兼容接入地址）"
             ).strip()
         except (EOFError, KeyboardInterrupt):
             pass
 
     # ② API Key
     try:
-        api_key = ui.ask_user("API Key (Enter — пропустить, позже дополнить через /init)").strip()
+        api_key = ui.ask_user("API Key（回车跳过，稍后用 /init 补）").strip()
     except (EOFError, KeyboardInterrupt):
         api_key = ""
-    ui.info("API Key: " + ("заполнен" if api_key else "пропущен"))
+    ui.info("API Key：" + ("已填写" if api_key else "跳过"))
 
     # ③ 模型：在线目录优先，内置推荐兑底，手动输入永远可用
     online: list[str] = []
     reason = ""
     if api_key:
-        ui.info("Запрашиваем у производителя доступные для этого аккаунта модели…")
+        ui.info("正在向厂商查询这个账号可用的模型…")
         online, reason = model_catalog.fetch_with_reason(
             provider_sdk=vendor.get("provider_sdk", "openai"),
             base_url=vendor.get("default_base_url", ""),
@@ -375,7 +375,7 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
             newest_first=True,
         )
     else:
-        reason = "API Key не предоставлен, онлайн-запрос не выполнен"
+        reason = "未提供 API Key，未发起在线查询"
     builtin = str(vendor.get("default_model", "") or "")
     if not online and api_key and str(vendor.get("key", "")) == BUILTIN_VENDOR:
         # 内置推荐款：2026-12-08 起内置清单改为运行时拉阿里云最新前 10（见
@@ -391,8 +391,8 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
         # 厂商目录里混着图像/语音/ embedding 等专用模型（实测 DashScope 返回 181 个），
         # 不能按名字猜着过滤（各家命名不同、会误伤），但要提醒用户选的是“对话模型”
         ui.info(
-            f"Производитель вернул {len(online)} доступных моделей. Выберите **диалоговую модель**"
-            "(можно фильтровать вводом символов; специализированные модели для изображений/голоса не подходят для чата)"
+            f"厂商返回 {len(online)} 个可用模型。请选一个**对话模型**"
+            "（可输入字符筛选；图像/语音专用模型不适合聊天）"
         )
     else:
         ordered = [builtin] if builtin else []
@@ -400,16 +400,16 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
         # 该补 key 还是查网络。只显示一个模型时他必须能看懂为什么。
         ui.info(
             reason
-            + (f". Сначала встроенная рекомендация {builtin}, можно также ввести вручную." if builtin
-               else ". Введите имя модели вручную.")
+            + (f"。先用内置推荐 {builtin}，也可以手动输入。" if builtin
+               else "。请手动输入模型名。")
         )
     options = [(m, m, "") for m in ordered]
-    options.append(("__manual__", "Ввести имя модели вручную…", "Нужной нет в списке? Заполните сами, список не ограничивает"))
-    chosen = pick_from_list(options, title="Выбор модели")
+    options.append(("__manual__", "手动输入模型名…", "列表里没有你要的？自己填，不受列表限制"))
+    chosen = pick_from_list(options, title="选模型")
     if chosen in (None, "__manual__"):
         try:
             typed = ui.ask_user(
-                f"Имя модели{('［по умолчанию ' + builtin + '］') if builtin else ''}"
+                f"模型名{('［默认 ' + builtin + '］') if builtin else ''}"
             ).strip()
         except (EOFError, KeyboardInterrupt):
             typed = ""
@@ -417,7 +417,7 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
     else:
         model = chosen
     vendor["default_model"] = model
-    ui.info(f"Модель: {model or '(не заполнено, позже настроить через /models)'}")
+    ui.info(f"模型：{model or '（未填，稍后 /models 设置）'}")
 
     llm_key = api_key if isinstance(api_key, str) else ""
 
@@ -430,7 +430,7 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
     # 其余全默认：provider_sdk / base_url 取厂商默认，model_type 保守给 text
     # （要用图片输入就 /models 改——猜成多模态会让不支持视觉的模型在发图时报错）
     path_saved = _save_config(vendor, llm_key, "text")
-    ui._console.print(f"\n[green]✓ Конфигурация сохранена в {path_saved}[/green]")
+    ui._console.print(f"\n[green]✓ 配置已保存到 {path_saved}[/green]")
 
     # 语音 key 单独写：它与 LLM 的 api_key 是**两套凭据**，但同住 models.toml 顶层
     # （dashscope_api_key 属 MODEL_TOP_KEYS，写在 settings.toml 会被启动期拆分搬走）
@@ -440,11 +440,11 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
         voice_path = save_dashscope_api_key(voice_key)
         if voice_path:
             ui._console.print(
-                f"[green]✓ Голос настроен (Bailian Key записан в {voice_path})[/green]"
+                f"[green]✓ 语音已配置（百炼 Key 写入 {voice_path}）[/green]"
             )
         else:
             ui._console.print(
-                "[yellow]⚠ Не удалось записать голосовой Key, вручную измените в models.toml "
+                "[yellow]⚠ 语音 Key 写入失败，请手改 models.toml 的 "
                 "dashscope_api_key[/yellow]"
             )
 
@@ -453,8 +453,8 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
         if ok:
             ui._console.print(f"[green]✓ {msg}[/green]")
         else:
-            ui._console.print(f"[yellow]⚠ Проверка соединения не удалась: {msg}[/yellow]")
-            ui._console.print("[dim]Конфигурация сохранена; проверьте key и повторите попытку[/dim]")
+            ui._console.print(f"[yellow]⚠ 连接测试失败: {msg}[/yellow]")
+            ui._console.print("[dim]配置已保存；确认 key 正确后重试即可[/dim]")
 
     workdir = str(getattr(settings, "workdir", "") or os.getcwd())
     mark_onboarded(path)
@@ -465,10 +465,10 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
 
         ui._console.print(f"[dim]{_apply_to_session(ctx, model)}[/dim]")
     else:
-        ui._console.print("[dim]Вступит в силу после перезапуска jarvis[/dim]")
+        ui._console.print("[dim]重启 jarvis 后生效[/dim]")
     ui._console.print(
-        f"\n[dim]Рабочий каталог: {workdir}\n"
-        "Сменить: jarvis --workdir <путь>; сменить модель: /models[/dim]"
+        f"\n[dim]工作目录：{workdir}\n"
+        "要换：jarvis --workdir <路径>；要换模型：/models[/dim]"
     )
     # 语音没配时把“怎么补”留在一屏可见的地方：否则用户只会在 /voice 里看到
     # 一句“TTS 连接建立失败”，完全不知道缺的是百炼 key。@author aceFelix
@@ -476,7 +476,7 @@ async def run_quick_setup(ui: Any, settings: "Settings | None" = None, *,
         from agent.config.voice_key import missing_hint
 
         ui._console.print(f"[yellow]ℹ {missing_hint(settings)}[/yellow]")
-    ui._console.print("\n[bold cyan]Можно начинать: просто скажите, что хотите сделать.[/bold cyan]")
+    ui._console.print("\n[bold cyan]可以开始了：直接说你想做什么。[/bold cyan]")
     return True
 
 
@@ -512,10 +512,10 @@ def maybe_suggest_adjustment(ui: Any, *, path: Path | str | None = None,
     if not created:
         return False
 
-    lines = ["Я заметил, что вы, возможно, хотите, чтобы я запомнил это (**пока не действует**, нужно ваше согласие):"]
+    lines = ["我注意到你可能想让我记住这些（**还没生效**，需要你点头）："]
     for cand in created[:3]:
         lines.append(f"  · {cand.describe()}")
-        lines.append(f"    Основание: {cand.said}")
-    lines.append("  Посмотреть всё и принять: /prefs    Если не нужно — игнорируйте, больше автоматически предлагать не буду.")
+        lines.append(f"    依据：{cand.said}")
+    lines.append("  看全部并接受：/prefs    不要就忽略这条，我不会再自动提。")
     ui.info("\n".join(lines))
     return True

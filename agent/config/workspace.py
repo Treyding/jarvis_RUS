@@ -60,15 +60,15 @@ def unsafe_reason(path: Path | str) -> str:
     norm = _norm(path)
     # 盘根：Windows 是 `C:\\`，POSIX 是 `/`（两者都要判，否则 Linux 在根目录启动会中招）
     if norm in ("/", "\\") or re.fullmatch(r"[a-z]:\\", norm):
-        return "корень диска — весь диск станет проектом"
+        return "盘根目录会把整个磁盘当项目"
     home = Path.home()
     if norm == _norm(home):
-        return "корень домашней папки втянет рабочий стол/загрузки/документы как проект"
+        return "用户主目录根会把桌面/下载/文档一起当项目"
     if norm == _norm(home.parent):
-        return "родитель домашней папки нельзя как проект"
+        return "用户目录的父级不能当项目"
     for prefix in _UNSAFE_PREFIXES:
         if norm == prefix or norm.startswith(prefix + "\\"):
-            return f"системная папка {path}"
+            return f"系统目录 {path}"
     return ""
 
 
@@ -110,7 +110,7 @@ def resolve_workdir(requested: str | None = None) -> Path:
     except OSError:
         # 极端环境（home 不可写）：保留旧行为，交给会话记忆/检查点的降级兜住
         return cwd
-    _WORKDIR_NOTE = f"Каталог не подходит как рабочая область ({reason}), используется {target}"
+    _WORKDIR_NOTE = f"当前目录不适合当工作区（{reason}），已改用 {target}"
     return target
 
 

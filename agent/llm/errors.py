@@ -32,7 +32,7 @@ class ErrorCategory(str, Enum):
     CONTEXT_TOO_LONG = "context_too_long"  # 上下文超长
     NETWORK = "network"         # 网络超时/连接失败
     SERVER_ERROR = "server_error"  # 服务端错误（5xx）
-    BAD_REQUEST = "bad_request"  # параметрошибка（4xx）
+    BAD_REQUEST = "bad_request"  # 参数错误（4xx）
     UNKNOWN = "unknown"         # 未分类
 
 

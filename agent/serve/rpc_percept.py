@@ -59,7 +59,7 @@ def _budget_stats() -> dict[str, Any]:
         budget = get_budget()
         return budget.stats() if budget is not None else {}
     except Exception as e:  # 预算未启用/状态文件异常都不影响状态主流程
-【нужно】         logger.debug("Ошибка чтения состояния бюджета беспокойства（игнорируется）: %s", e)
+        logger.debug("打扰预算状态读取失败（忽略）: %s", e)
         return {}
 
 
@@ -154,7 +154,7 @@ class PerceptRpcMixin:
 
             record_choice("on" if enabled else "off")
         except Exception as e:  # noqa: BLE001 - 留档失败不影响本次保存
-【нужно】             logger.warning("Ошибка записи позиции восприятия: %s", e)
+            logger.warning("感知表态记录失败: %s", e)
 
     def _rewire_percept(self) -> bool:
         """请宿主重装配感知总线；没宿主或装配报错都返回 False（配置已经落盘）。

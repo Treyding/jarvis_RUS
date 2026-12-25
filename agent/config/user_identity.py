@@ -42,11 +42,11 @@ VALID_GENDERS = frozenset({
 })
 
 GENDER_LABELS = {
-    "": "не задано",
-    GENDER_MALE: "муж",
-    GENDER_FEMALE: "жен",
-    GENDER_OTHER: "другое",
-    GENDER_UNDISCLOSED: "не хочу говорить",
+    "": "未设置",
+    GENDER_MALE: "男",
+    GENDER_FEMALE: "女",
+    GENDER_OTHER: "其他",
+    GENDER_UNDISCLOSED: "不想说",
 }
 
 #: 命令与首启输入共用：英文码、中文文案都可直接写。
@@ -68,7 +68,7 @@ _GENDER_ALIASES = {
     "not to say": GENDER_UNDISCLOSED,
     "不想说": GENDER_UNDISCLOSED,
     "保密": GENDER_UNDISCLOSED,
-    "пропустить": "",
+    "跳过": "",
     "skip": "",
 }
 
@@ -175,15 +175,15 @@ def validate_text(field_name: str, value: Any, max_chars: int) -> tuple[str, str
     if not text:
         return "", ""
     if len(text) > max_chars:
-        return "", f"{field_name} не более {max_chars} символов"
+        return "", f"{field_name} 最多 {max_chars} 个字符"
     for char in text:
         category = unicodedata.category(char)
         if category in {"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"}:
-            return "", f"{field_name} содержит управляющие символы или перевод строки"
+            return "", f"{field_name} 含控制字符或换行"
         if char in _FORBIDDEN_CHARS:
-            return "", f"{field_name} содержит недопустимый символ:{char}"
+            return "", f"{field_name} 含不允许的字符：{char}"
         if category in {"Sm", "So", "Sk"}:
-            return "", f"{field_name} содержит недопустимый знак:{char}"
+            return "", f"{field_name} 含不允许的符号：{char}"
     if any(marker in text for marker in _FORBIDDEN_MARKERS):
         return "", f"{field_name} 含提示词结构标记"
     return text, ""
@@ -364,13 +364,13 @@ def run_identity_onboarding(ui: Any, path: Path | str | None = None) -> bool:
         return False
     console = getattr(ui, "_console", None)
     if console is not None:
-8. 【нужно】         console.print("\n[bold cyan]═══ J.A.R.V.I.S профиль пользователя ═══[/bold cyan]")
-9. 【нужно】         console.print("[dim]Спрашивается только один раз，чтобы определить，как к вам обращаться；позже это можно изменить командой /me в любой момент[/dim]\n")
+        console.print("\n[bold cyan]═══ J.A.R.V.I.S 用户资料 ═══[/bold cyan]")
+        console.print("[dim]只问一次，用来决定怎么称呼您；之后随时可用 /me 修改[/dim]\n")
 
     identity = load_identity(path)
     try:
         name, error = validate_text(
-10. 【нужно】             "name", ui.ask_user("1. Ваше имя или никнейм（Enter—пропустить）"), MAX_NAME_CHARS
+            "name", ui.ask_user("1. 您的姓名或昵称（回车跳过）"), MAX_NAME_CHARS
         )
         if error:
             ui.warn(error)
@@ -395,7 +395,7 @@ def run_identity_onboarding(ui: Any, path: Path | str | None = None) -> bool:
         if not ok:
             ui.warn(message)
         else:
-11. 【нужно】             ui.info("Мастер профиля пользователя отменён；позже можно снова настроить командой /me init")
+            ui.info("已取消用户资料引导；以后可运行 /me init 重新设置")
         return ok
 
     provided = bool(name or gender or address)
@@ -409,9 +409,9 @@ def run_identity_onboarding(ui: Any, path: Path | str | None = None) -> bool:
         ui.warn(message)
         return False
     if provided:
-12. 【нужно】         ui.info(f"Профиль пользователя сохранён：{address_text(identity)}")
+        ui.info(f"用户资料已保存：{address_text(identity)}")
     else:
-13. 【нужно】         ui.info("Профиль пользователя пропущен；Джарвис будет обращаться к вам как “Вы”，позже можно настроить командой /me init")
+        ui.info("已跳过用户资料；贾维斯会使用“您”称呼您，之后可用 /me init 设置")
     return True
 
 

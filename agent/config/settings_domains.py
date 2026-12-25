@@ -72,7 +72,7 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("delegate_summary_chars", "realtime_delegate_summary_chars"),
         ("delegate_permission_ttl_s", "realtime_delegate_permission_ttl_s"),
     )),
-    ("bridge", (  # P3-1 взаимодействие между устройствами
+    ("bridge", (  # P3-1 跨设备协同
         ("http_port", "bridge_http_port"),
         ("ws_port", "bridge_ws_port"),
         ("token", "bridge_token"),
@@ -175,7 +175,7 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     )),
     ("skills", (("enable", "enable_skills"),)),
     ("mcp", (("enable", "enable_mcp"),)),
-    ("profile_bridge", (  # P2 двусторонняя синхронизация профиля (мост графа знаний)
+    ("profile_bridge", (  # P2 画像双向同步（知识图谱桥）
         ("enabled", "profile_bridge_enabled"),
         ("server", "profile_bridge_server"),
         ("token_limit", "profile_bridge_token_limit"),
@@ -185,11 +185,11 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("marketplace_url", "plugin_marketplace"),
         ("marketplace_local", "plugin_market_local"),
     )),
-    ("cli_anything", (  # рынок пользовательских harness
+    ("cli_anything", (  # 自定义 harness 市场
         ("market_url", "harness_market_url"),
         ("market_local", "harness_market_local"),
     )),
-    ("email", (  # почта: отправка SMTP + приём IMAP (источник W2 mail); единый источник правил чтения/записи см. config/email_settings.py
+    ("email", (  # 邮件：SMTP 发件 + IMAP 收件（W2 mail 源）；读写口径单一真源见 config/email_settings.py
         ("enabled", "email_enabled"),
         ("smtp_host", "email_smtp_host"),
         ("smtp_port", "email_smtp_port"),
@@ -203,8 +203,8 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("imap_password", "email_imap_password"),
         ("imap_mailbox", "email_imap_mailbox"),
     )),
-    ("lsp", (("enable", "enable_lsp"),)),  # вложенные servers см. DICT_CHILDREN
-    ("daemon", (  # P2-3 ежедневная сводка + общий переключатель TTS активного оповещения фазы 2
+    ("lsp", (("enable", "enable_lsp"),)),  # 嵌套 servers 见 DICT_CHILDREN
+    ("daemon", (  # P2-3 每日简报 + 二期主动播报 TTS 总开关
         # 没有 hotkey*：全局热键 2026-11-01 整体下线（该能力归 Electron 桌面壳的
         # globalShortcut），旧配置里写了会被静默忽略。
         ("briefing_enabled", "briefing_enabled"),
@@ -212,7 +212,7 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("briefing_catchup_window_min", "briefing_catchup_window_min"),
         ("proactive_tts_enabled", "proactive_tts_enabled"),
     )),
-    ("monitor", (  # пороги системного мониторинга + улучшения P2-3
+    ("monitor", (  # 系统监控阈值 + P2-3 增强项
         # 没有 enabled：监控启停看 [percept] system_enabled。本段以前的
         # monitor_enabled 字段没有任何代码读，留着会让人以为关了其实还在跑，
         # 已于 2026-10-31 连同 Settings 字段一起删除（旧配置里写了也会被静默忽略）。
@@ -237,7 +237,7 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("ics_url", "calendar_ics_url"),
         ("remind_minutes_before", "calendar_remind_minutes_before"),
     )),
-    ("sandbox", (  # P3-8 безопасная песочница
+    ("sandbox", (  # P3-8 安全沙箱
         ("enabled", "sandbox_enabled"),
         ("max_memory_mb", "sandbox_max_memory_mb"),
         ("max_cpu_seconds", "sandbox_max_cpu_seconds"),
@@ -247,28 +247,28 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("auto_allow_medium", "sandbox_auto_allow_medium"),
         ("audit", "sandbox_audit"),
         ("max_snapshots", "sandbox_max_snapshots"),
-        ("excluded_commands", "sandbox_excluded_commands"),  # массив, см. LIST_FIELDS
+        ("excluded_commands", "sandbox_excluded_commands"),  # 数组，见 LIST_FIELDS
     )),
-    ("checkpoint", (  # контрольная точка отката на уровне сообщений (shadow git)
+    ("checkpoint", (  # 消息级回溯检查点（shadow git）
         ("enabled", "checkpoint_enabled"),
         ("max_per_session", "checkpoint_max_per_session"),
         ("timeout_seconds", "checkpoint_timeout_seconds"),
     )),
-    ("policy", (  # слой времени выполнения W1: ключи enabled/path устарели (движок политик объединён с конвейером), отсутствие в этом маппинге = молча игнорировать
+    ("policy", (  # W1 运行时层：enabled/path 两键已废弃（策略引擎并入管线），不在此映射即静默忽略
         ("away_idle_minutes", "away_idle_minutes"),
     )),
-    ("actions", (  # W3.2 журнал побочных эффектов (подключи без префикса actions_, та же семантика, что [percept])
+    ("actions", (  # W3.2 副作用账本（子键不带 actions_ 前缀，与 [percept] 同口径）
         ("journal_enabled", "actions_journal_enabled"),
         ("undo_window_s", "actions_undo_window_s"),
         ("track_local_writes", "actions_track_local_writes"),
-        ("irreversible_tools", "actions_irreversible_tools"),  # массив, см. LIST_FIELDS
+        ("irreversible_tools", "actions_irreversible_tools"),  # 数组，见 LIST_FIELDS
         ("hold_blocks_equivalent", "actions_hold_blocks_equivalent"),
-        ("hold_in_yolo", "actions_hold_in_yolo"),  # оставлять ли окно задержки в yolo (по умолчанию False)
+        ("hold_in_yolo", "actions_hold_in_yolo"),  # yolo 下是否仍挂延时窗口（默认 False）
         # 文件级撤销（2026-10）：写前留底的配额与体积闸
         ("file_snapshots", "actions_file_snapshots"),
         ("file_snapshot_mb", "actions_file_snapshot_mb"),
     )),
-    ("tasks", (  # W3.1 позвоночник задач (автономное продвижение, по умолчанию выкл, требуется явное включение пользователем)
+    ("tasks", (  # W3.1 任务脊柱（自主推进，默认关，需用户显式开启）
         ("enabled", "tasks_enabled"),
         ("blocked_ask_days", "tasks_blocked_ask_days"),
         ("step_max_attempts", "tasks_step_max_attempts"),
@@ -276,7 +276,7 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("wait_deadline_hours", "tasks_wait_deadline_hours"),
         ("checkpoint_max", "tasks_checkpoint_max"),
     )),
-    ("maintenance", (  # слой системного обслуживания (очистка/проверка вирусов/диагностика производительности): подключи без префикса maintenance_
+    ("maintenance", (  # 系统维护层（清理/查毒/性能诊断）：子键不带 maintenance_ 前缀
         ("enabled", "maintenance_enabled"),
         ("rules_file", "maintenance_rules_file"),
         ("quarantine_days", "maintenance_quarantine_days"),
@@ -329,7 +329,7 @@ FLAT_DOMAINS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("vision_auto_stop_minutes", "percept_vision_auto_stop_minutes"),
         ("vision_interval_s", "percept_vision_interval_s"),
     )),
-    ("tools", (  # отложенная загрузка инструментов
+    ("tools", (  # 工具延迟加载
         ("deferred_loading", "tools_deferred_loading"),
         ("chat_detection", "tools_chat_detection"),
     )),

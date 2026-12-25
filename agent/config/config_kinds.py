@@ -25,9 +25,9 @@ if TYPE_CHECKING:  # 只为类型标注；运行时不导入，避免与 config_
 
 #: enum 的取值别名（只放跨字段通用的口语说法；字段私有的别名写在 choices 里）
 _ENUM_ALIASES: dict[str, str] = {
-    "максимум": "high", "максимальный": "high", "высокий": "high",
-    "средний": "medium", "средний уровень": "medium", "средне": "medium",
-    "низкий": "low", "минимум": "low", "минимальный": "low",
+    "最高": "high", "最高档": "high", "高": "high",
+    "中": "medium", "中档": "medium", "中等": "medium",
+    "低": "low", "最低": "low", "最低档": "low",
 }
 
 
@@ -51,16 +51,16 @@ ALIAS_MAP_MAX_ITEMS = 50
 def validate_alias_map(spec: "ConfigSpec", value: Any) -> dict[str, str]:
     """alias_map：``{别名: 展示名}``；空表合法（表示清空）。"""
     if not isinstance(value, dict):
-        raise ValueError(f"{spec.key} должен быть отображением псевдоним→отображаемое имя")
+        raise ValueError(f"{spec.key} 必须是 别名→展示名 的映射")
     if len(value) > ALIAS_MAP_MAX_ITEMS:
         raise ValueError(
-            f"{spec.key}: максимум {ALIAS_MAP_MAX_ITEMS} элементов, сейчас {len(value)} элементов"
+            f"{spec.key} 最多 {ALIAS_MAP_MAX_ITEMS} 项，当前 {len(value)} 项"
         )
     out: dict[str, str] = {}
     for k, v in value.items():
         key = str(k or "").strip()
         if not key:
-            raise ValueError(f"{spec.key}: псевдоним не может быть пустым")
+            raise ValueError(f"{spec.key} 的别名不能为空")
         out[key] = str(v or "").strip()
     return out
 
@@ -117,8 +117,8 @@ def parse_text_value(
     """把**文本**解析成结构值并校验；解析与校验一体，失败即抛 ``ValueError``。
 
     Args:
-        notes: необязательно; собирает случаи "пользователь должен знать, но это не ошибка" (например, дубликат псевдонима, побеждает последний).
-            Вызывающая сторона добавляет это в отчёт — если молча проглотить такую информацию, пользователь решит, что обе записи применились.
+        notes: 可选，收集"用户该知道但不该算失败"的情形（如重复别名后者覆盖）。
+            由调用方拼进回执——静默吞掉这类信息，用户会以为两份都生效了。
     """
     if spec.kind == "enum":
         return validate_enum(spec, raw)
@@ -143,15 +143,15 @@ def _parse_alias_map_text(
             continue
         if "=" not in piece and "＝" not in piece:
             raise ValueError(
-                f"{spec.key}: каждый элемент записывается как имя=отображаемое имя"
-                f"（напр. qwen3.8-max=Тунъи Цяньвэнь 3.8 Max），этот элемент: {piece!r}"
+                f"{spec.key} 的每项要写成 名=展示名"
+                f"（如 qwen3.8-max=通义千问 3.8 Max），这一项是 {piece!r}"
             )
         name, label = re.split(r"[=＝]", piece, maxsplit=1)
         name, label = name.strip(), label.strip()
         if not name:
-            raise ValueError(f"{spec.key}: псевдоним не может быть пустым：{piece!r}")
+            raise ValueError(f"{spec.key} 的别名不能为空：{piece!r}")
         if name in out and notes is not None:
-            notes.append(f"{name} повторяется, берётся последний（{out[name]} → {label}）")
+            notes.append(f"{name} 重复出现，以后一个为准（{out[name]} → {label}）")
         out[name] = label
     return out
 

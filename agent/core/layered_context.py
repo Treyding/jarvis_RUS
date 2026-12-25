@@ -140,7 +140,7 @@ class LayeredContext:
             keep_recent: 冻结时保留最近 N 条不压缩。默认 DEFAULT_KEEP_RECENT
             base_tokens: 固定开销 token（system prompt 等），计入阈值判断。
                 estimate_tokens 不计 system，若忽略此值会系统性低估真实请求体积。
-            on_progress: UI обратный вызов（необязательно）
+            on_progress: UI 回调（可选）
             based_on_total: True = 比例模式，按「总 token（冻结区+活跃窗口+固定开销）」
                 与 window_limit 比较（用于「总量超窗口 N% 才压缩」）；
                 False = 默认模式，只看活跃窗口（冻结后窗口重置，滚动压缩）。

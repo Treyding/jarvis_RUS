@@ -469,7 +469,7 @@ def build_reply(cmd_type: str, *, ok: bool, result: object = None, error: str = 
     if ok:
         data["result"] = result
     else:
-        data["error"] = error or "неизвестноошибка"
+        data["error"] = error or "未知错误"
     return {"event": EVT_REPLY, "data": data}
 
 

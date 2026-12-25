@@ -175,17 +175,17 @@ def notify_gate_action(
             # 且都是只影响 speak 不影响 kind，叠加时后说的那条原因更具体。
             action = _apply_preference_silence(action, source, logger)
             if not action.should_emit:
-23. 【нужно】                 logger.info("Оповещение отложено[%s]: %s（%s）", source, action.reason, text[:40])
+                logger.info("播报暂缓[%s]: %s（%s）", source, action.reason, text[:40])
             elif not action.speak:
-24. 【нужно】                 logger.info("Доставка с деградацией[%s]: %s", source, action.reason)
+                logger.info("降级投递[%s]: %s", source, action.reason)
             return action
         except Exception as e:
-25. 【нужно】             logger.warning("Ошибка бюджета прерываний，резервное прямое оповещение: %s", e)
+            logger.warning("打扰预算异常，降级直接播报: %s", e)
             # 不落到末尾那句“未设预算闸”上：reason 会说谎，排查时会把人带偏
             fallback = NotifyAction("emit", text, "预算异常，降级直接播报")
             return _apply_preference_silence(fallback, source, logger)
     elif away:
-26. 【нужно】         logger.info("Без оператора，пропуск оповещения[%s]", source)
+        logger.info("无人值守，跳过播报[%s]", source)
         return NotifyAction("queue", text, "无人值守，跳过播报")
     action = NotifyAction("emit", text, "未设预算闸，直接播报")
     return _apply_preference_silence(action, source, logger)
@@ -206,7 +206,7 @@ def _apply_preference_silence(action: Any, source: str, logger: Any) -> Any:
     reason = _preference_silence_reason()
     if not reason:
         return action
-27. 【нужно】     logger.info("Деградация предпочтений[%s]: %s", source, reason)
+    logger.info("偏好降级[%s]: %s", source, reason)
     return NotifyAction("emit", action.text, reason, speak=False)
 
 
@@ -253,7 +253,7 @@ class ProactiveEngine:
     统一管理每日简报、截止日期检查、日历事件提醒。
     通过 Scheduler 注册定时任务，到期触发 on_notify 回调。
 
-    использование:::
+    用法::
 
         engine = ProactiveEngine(
             scheduler=scheduler,
@@ -281,8 +281,8 @@ class ProactiveEngine:
         Args:
             scheduler: Scheduler 实例（复用其定时触发机制）。
             config: 主动感知配置。
-            deadline_tracker: DeadlineTracker экземпляр（необязательно）。
-            calendar_source: CalendarSource экземпляр（необязательно）。
+            deadline_tracker: DeadlineTracker 实例（可选）。
+            calendar_source: CalendarSource 实例（可选）。
             monitor: SystemMonitor 实例（可选，用于简报中的系统状态）。
             on_notify: 通知回调。接收组装好的文本，由 daemon 负责播报。
             budget: W1 打扰预算（NotifyBudget，可选）。传入后所有播报
@@ -481,7 +481,7 @@ class ProactiveEngine:
                     expired, dormant, pruned, events_removed, len(store),
                 )
         except Exception as e:
-28. 【нужно】             logger.warning("Ошибка обслуживания профиля: %s", e)
+            logger.warning("画像维护失败: %s", e)
 
     # ---- 任务触发处理 ----
 
@@ -657,8 +657,8 @@ class ProactiveEngine:
             try:
                 events = self._calendar_source.get_today_events()
                 if events:
-                    lines.append(f"\n📆 расписание на сегодня ({len(events)}):")
-                    for ev in events[:10]:  # не более 10
+                    lines.append(f"\n📆 今日日程（{len(events)} 个）：")
+                    for ev in events[:10]:  # 最多显示 10 个
                         lines.append(f"  • {ev}")
             except Exception:
                 pass

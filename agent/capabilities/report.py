@@ -32,12 +32,12 @@ from agent.capabilities.registry import (
 
 # 状态 → 给用户看的一个词。刻意把「没看清」和「没有」分成两个词。
 _STATE_LABEL = {
-    CapState.OK: "Доступно",
-    CapState.DEGRADED: "Доступно（есть недостающие элементы）",
-    CapState.MISSING: "недоступно",
-    CapState.UNSUPPORTED: "не применимо на этой платформе",
-    CapState.PROBE_FAILED: "невозможно подтвердить",
-    CapState.UNKNOWN: "не зарегистрировано",
+    CapState.OK: "可用",
+    CapState.DEGRADED: "可用（有缺项）",
+    CapState.MISSING: "不可用",
+    CapState.UNSUPPORTED: "本平台不适用",
+    CapState.PROBE_FAILED: "无法确认",
+    CapState.UNKNOWN: "未登记",
 }
 
 # 每行前面的符号：让"要不要处理"在扫一眼时就能分出来
@@ -186,8 +186,8 @@ def _table_evidence(rep: CapabilityReport) -> str:
 def render_caps_table(reports: dict[str, CapabilityReport], *, deep: bool = False) -> str:
     """人读表格版：先给 13 项总览表，再保留原有详情与修复命令。
 
-    В таблице только краткие доказательства；длинные пути、полные предварительные условия и способы исправления всё ещё в подробностях ниже，чтобы избежать「таблица есть
-    но обрезает реально пригодную для действия информацию」。
+    表格只放短证据；长路径、完整前置条件和补法仍在下方详情里，避免「表格有了
+    却把真正能行动的信息截掉」。
     """
     from rich.console import Console
     from rich.table import Table
@@ -223,15 +223,15 @@ def render_caps_table(reports: dict[str, CapabilityReport], *, deep: bool = Fals
 
 def render_caps_markdown(reports: dict[str, CapabilityReport], *, deep: bool = False) -> str:
     """Markdown 版（`/health --save` 那套报告口径沿用；表头字段与文本版一致）。"""
-    tier = "статический + дымовой" if deep else "статический"
+    tier = "静态 + 冒烟" if deep else "静态"
     lines = [
-        "# Отчёт самопроверки возможностей",
+        "# 能力自检报告",
         "",
-        f"- время генерации：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"- уровень：{tier}",
-        f"- количество записей：{len(reports)}",
+        f"- 生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        f"- 档位：{tier}",
+        f"- 条目数：{len(reports)}",
         "",
-        "| Возможность | Статус | Доказательство | Команда исправления |",
+        "| 能力 | 状态 | 证据 | 修复命令 |",
         "|---|---|---|---|",
     ]
     for name, rep in sorted(reports.items()):
@@ -258,7 +258,7 @@ def render_one(name: str, *, deep: bool = False) -> str:
     """
     if name not in CAPABILITY_REGISTRY:
         known = "、".join(sorted(CAPABILITY_REGISTRY))
-        return f"Возможность「{name}」не зарегистрирована。Существующие записи：{known}\n"
+        return f"没有登记过能力「{name}」。现有条目：{known}\n"
     # 只探这一项：详情视图不该为了看一个能力而把全表冒烟跑一遍（那是一两分钟）
     if deep:
         from agent.capabilities.probe import deep_check
@@ -269,19 +269,19 @@ def render_one(name: str, *, deep: bool = False) -> str:
     lines = [
         f"{rep.title}  [{rep.name}]  {_STATE_LABEL.get(rep.state, rep.state)}",
         "",
-        f"- группа extras：{rep.extras_group or '（нет，исправление только рекомендация，без установки）'}",
-        f"- допустимые действия исправления：{'、'.join(rep.repair_actions) or '（нет）'}",
-        f"- путь деградации：{rep.degradable or '（нет）'}",
-        f"- влияет на самопроверку перед сдачей：{'да' if rep.blocks_selfcheck else 'нет'}",
+        f"- extras 组：{rep.extras_group or '（无，修复只给建议不代装）'}",
+        f"- 允许的修复动作：{'、'.join(rep.repair_actions) or '（无）'}",
+        f"- 降级路径：{rep.degradable or '（无）'}",
+        f"- 影响交付自查：{'是' if rep.blocks_selfcheck else '否'}",
         "",
-        "Проверка предварительных условий：",
+        "前置条件实测：",
     ]
     for req in rep.requirements:
         mark = "✓" if req.state == ReqState.OK else _REQ_MARK.get(req.state, "?")
-        opt = "（опционально）" if req.optional else ""
+        opt = "（可选）" if req.optional else ""
         lines.append(f"  {mark} [{req.kind}] {req.label}{opt}：{req.state}｜{req.evidence}")
         if req.fix_hint:
-            lines.append(f"      способ исправления：{req.fix_hint}")
+            lines.append(f"      补法：{req.fix_hint}")
     return "\n".join(lines) + "\n"
 
 

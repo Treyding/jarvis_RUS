@@ -53,7 +53,7 @@ def _mark_executed(migration_id: str) -> None:
         with path.open("a", encoding="utf-8") as f:
             f.write(migration_id + "\n")
     except Exception as e:
-        diag_warn("migrations", f"Не удалось записать запись миграции: {e}")
+        diag_warn("migrations", f"无法写入迁移记录: {e}")
 
 
 # ---- 迁移函数注册表 ----
@@ -108,7 +108,7 @@ def run_migrations(config_path: Path | None = None) -> tuple[int, list[str]]:
             with config_path.open("rb") as f:
                 data = tomllib.load(f)
         except Exception as e:
-            diag_warn("migrations", f"Не удалось прочитать конфигурацию, миграция пропущена: {config_path}: {e}")
+            diag_warn("migrations", f"读取配置失败，跳过迁移: {config_path}: {e}")
             return 0, [mid for mid, _, _ in pending]
 
     failed: list[str] = []
@@ -119,17 +119,17 @@ def run_migrations(config_path: Path | None = None) -> tuple[int, list[str]]:
             data = func(data) or data
             _mark_executed(mid)
             executed_count += 1
-            diag_log("migrations", f"Миграция выполнена {mid}: {desc}")
+            diag_log("migrations", f"已执行迁移 {mid}: {desc}")
         except Exception as e:
             failed.append(mid)
-            diag_warn("migrations", f"Миграция {mid} не удалась: {type(e).__name__}: {e}")
+            diag_warn("migrations", f"迁移 {mid} 失败: {type(e).__name__}: {e}")
 
     # 写回配置文件
     if config_path and executed_count > 0 and failed.__len__() == 0:
         try:
             _write_toml(config_path, data)
         except Exception as e:
-            diag_warn("migrations", f"Не удалось записать конфигурацию: {e}")
+            diag_warn("migrations", f"写回配置失败: {e}")
 
     return executed_count, failed
 

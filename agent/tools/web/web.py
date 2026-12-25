@@ -254,7 +254,7 @@ class WebFetchTool(Tool):
         url = args["url"].strip()
         max_chars = int(args.get("max_chars", _MAX_CONTENT_CHARS))
         if ctx.ui:
-4.              ctx.ui.info(f"Идёт сбор: {url}")
+            ctx.ui.info(f"抓取中: {url}")
 
         try:
             content, content_type, status = await _fetch_url_async(url)
@@ -320,14 +320,14 @@ class WebSearchTool(Tool):
     def validate_input(self, args: dict[str, Any], ctx: ToolContext) -> ValidationResult:
         q = args.get("query", "").strip()
         if not q:
-            return ValidationResult.fail("query не может быть пустым")
+            return ValidationResult.fail("query 不能为空")
         return ValidationResult.pass_()
 
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         query = args["query"].strip()
         max_results = min(int(args.get("max_results", _MAX_SEARCH_RESULTS)), 20)
         if ctx.ui:
-            ctx.ui.info(f"поиск: {query}")
+            ctx.ui.info(f"搜索: {query}")
 
         results, failures = await _run_search_engines(query, max_results, ctx)
 
@@ -388,7 +388,7 @@ async def _run_search_engines(
         except Exception as e:
             failures.append((name, f"{type(e).__name__}: {e}"[:200]))
             if ctx.ui:
-【нужно】                 ctx.ui.info(f"Поисковая система {name} не работает，переход к следующему движку...")
+                ctx.ui.info(f"搜索引擎 {name} 失效，降级下一个引擎...")
             continue
         if results:
             return results, failures
@@ -415,12 +415,12 @@ async def _browser_search_fallback(
     except ImportError as e:
         return [], f"不可用（浏览器模块未安装依赖: {e}）"
     if ctx.ui:
-【нужно】         ctx.ui.info("Все поисковые системы HTTP не работают，запуск локального безголового браузера для резервного поиска...")
+        ctx.ui.info("HTTP 搜索引擎全部失效，启动本地无头浏览器兜底搜索...")
     try:
         results = await search_via_browser(_manager, query, max_results)
         return results, f"已执行，解析到 {len(results)} 条结果"
     except Exception as e:
-        return [], f"сбой: {type(e).__name__}: {e}"[:200]
+        return [], f"失败: {type(e).__name__}: {e}"[:200]
 
 
 def _format_search_results(

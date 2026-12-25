@@ -202,7 +202,7 @@ class RichCLI(UIProtocol):
         self._pt_session: PromptSession | None = None
         # 语音模式：隐藏思维链文本，通过 TTS 播报进度（voice_loop 设置）
         self._voice_mode: bool = False
-        self._voice_tts_feed: Any = None  # TTS feed обратный вызов
+        self._voice_tts_feed: Any = None  # TTS feed 回调
         if _HAS_PT:
             try:
                 self._pt_history = InMemoryHistory()
@@ -253,7 +253,7 @@ class RichCLI(UIProtocol):
         self._end_thinking()
         self._assistant_buf += text
         if self._console:
-            self._console.print(escape(text), end="", highlight=False, soft_wrap=True)
+            self._console.print(text, end="", highlight=False, soft_wrap=True)
         else:
             sys.stdout.write(text)
             sys.stdout.flush()
@@ -384,7 +384,7 @@ class RichCLI(UIProtocol):
         self._end_assistant_line()
         if not self._console:
             import json
-            print(f"\n[вызов инструмента] {tool_name}: {json.dumps(tool_input, ensure_ascii=False, indent=2)}")
+            print(f"\n[工具调用] {tool_name}: {json.dumps(tool_input, ensure_ascii=False, indent=2)}")
             return
 
         import json as _json
@@ -402,7 +402,7 @@ class RichCLI(UIProtocol):
                     code_fields.append((k, lang, v))
                     # 在 JSON 里用摘要占位
                     lines = v.splitlines()
-                    summary = f"<{lang} код, {len(lines)} строк>"
+                    summary = f"<{lang} 代码, {len(lines)} 行>"
                     meta_input[k] = summary
                     continue
             meta_input[k] = v
@@ -422,9 +422,9 @@ class RichCLI(UIProtocol):
             total = len(lines)
 
             if panels_body:
-                panels_body.append(Text(""))  # разделять пустой строкой
+                panels_body.append(Text(""))  # 空行分隔
             panels_body.append(
-                Text(f"⤵ {field_name} ({lang}, {total} строк):", style="dim italic")
+                Text(f"⤵ {field_name} ({lang}, {total} 行):", style="dim italic")
             )
 
             if total > self._MAX_CODE_LINES:
@@ -435,7 +435,7 @@ class RichCLI(UIProtocol):
                            line_numbers=True)
                 )
                 panels_body.append(
-                    Text(f"  … +{total - self._MAX_CODE_LINES} строк", style="dim")
+                    Text(f"  … +{total - self._MAX_CODE_LINES} 行", style="dim")
                 )
             else:
                 panels_body.append(
@@ -653,14 +653,14 @@ class RichCLI(UIProtocol):
     def info(self, text: str) -> None:
         self._end_assistant_line()
         if self._console:
-            self._console.print(escape(text), style="dim")
+            self._console.print(text, style="dim")
         else:
             print(f"[info] {text}")
 
     def notify_reminder(self, text: str) -> None:
         """从后台线程（Scheduler 到期回调）安全播报一条定时提醒。
 
-        Ключевое отличие от info()/warn()：этот метод, весьма вероятно, в prompt_toolkit в данный момент удерживает
+        与 info()/warn() 的关键区别：本方法极可能在 prompt_toolkit 正持有
         屏幕时被调用——直接 print 会把输入行顶掉、文字叠在提示符上。因此
         打印后调用 app.invalidate()，让 prompt_toolkit 把提示符重绘到输出
         下方；无 PT 会话（非交互 / 管道）时退化为普通打印。
@@ -677,7 +677,7 @@ class RichCLI(UIProtocol):
                 mark = self._mark("⏰ ", "[提醒] ")
                 self._console.print(f"\n{mark}{escape(text)}", style="bold cyan")
             else:
-5.                  print(f"\n[Напоминание] {text}")
+                print(f"\n[提醒] {text}")
             session = getattr(self, "_pt_session", None)
             app = getattr(session, "app", None) if session is not None else None
             if app is not None:
@@ -753,7 +753,7 @@ class RichCLI(UIProtocol):
     def on_user_speaking(self, speaking: bool) -> None:
         """用户开始/停止说话。"""
         if self.verbose:
-            self.info("Пользователь " + ("начинает" if speaking else "прекращает") + " говорить")
+            self.info("用户" + ("开始" if speaking else "停止") + "说话")
 
     def on_ai_speaking(self, speaking: bool) -> None:
         """AI 开始/停止说话。"""
@@ -762,7 +762,7 @@ class RichCLI(UIProtocol):
 
     def on_user_transcript(self, text: str) -> None:
         """用户语音转录完成——在终端中显示为对话气泡样式。"""
-        self.info(f"\n🧑 Вы: {text}")
+        self.info(f"\n🧑 你: {text}")
 
     def on_ai_transcript(self, text: str) -> None:
         """AI 语音转录完成——在终端中显示为对话气泡样式。
@@ -770,7 +770,7 @@ class RichCLI(UIProtocol):
         标签与 /talk 人设对齐为「星期五」（2026-11-26）：原先写死「贾维斯」
         会与实际自称冲突，用户容易搞混两条语音链路的身份。
         """
-        self.info(f"\n🤖 Пятница: {text}")
+        self.info(f"\n🤖 星期五: {text}")
 
     def is_running(self) -> bool:
         """终端 UI 始终认为自己在运行。"""
@@ -832,9 +832,9 @@ class RichCLI(UIProtocol):
                 f"[bold]{theme.text}jarvis[/bold] v0.1\n"
                 f"vendor: [{theme.primary}]{vendor}[/]  model: [{theme.primary}]{model}[/]\n"
                 f"workdir:  [{theme.primary_soft}]{workdir}[/]\n"
-                f"Введите [{theme.accent}]/help[/] для просмотра команд，[{theme.accent}]/theme[/] для смены темы，"
-                f"[{theme.accent}]/voice[/] голосовой диалог，[{theme.accent}]/talk[/] чат в реальном времени，"
-                f"[{theme.accent}]/exit[/] выход",
+                f"输入 [{theme.accent}]/help[/] 查看命令，[{theme.accent}]/theme[/] 切换主题，"
+                f"[{theme.accent}]/voice[/] 语音对话，[{theme.accent}]/talk[/] 实时聊天，"
+                f"[{theme.accent}]/exit[/] 退出",
                 border_style=theme.primary,
                 expand=False,
             )
@@ -844,9 +844,9 @@ class RichCLI(UIProtocol):
         """退出：先关驾驶舱窗口，再打印告别语。"""
         self.shutdown_cockpit_window()
         if self._console:
-            self._console.print("[dim]До свидания.[/dim]")
+            self._console.print("[dim]再见。[/dim]")
         else:
-            print("До свидания.")
+            print("再见。")
 
     # ---- 内部 ----
 
@@ -860,7 +860,7 @@ class RichCLI(UIProtocol):
         self._end_thinking()
         if self._assistant_buf:
             if self._console:
-6.                  self._console.print()  # Добавить перенос строки
+                self._console.print()  # 补换行
             else:
                 print()
             self._assistant_buf = ""

@@ -1,6 +1,6 @@
-"""Голосовые команды: /listen, /voice, /talk.
+"""语音相关命令处理器。
 
-Обработчики /listen, /voice, /talk.
+包含 /listen, /voice, /talk 命令。
 
 @author aceFelix
 """
@@ -19,15 +19,15 @@ if TYPE_CHECKING:
 
 
 def _say(ui, settings, text: str) -> None:
-    """Озвучить текст через TTS. Обработчик команды /say."""
+    """用 TTS 朗读一段文字。/say 命令的执行体。"""
     text = text.strip()
     if not text:
-        ui.warn("Использование: /say <текст для озвучки>")
+        ui.warn("用法: /say <要朗读的文字>")
         return
     try:
         from agent.voice.tts import CosyVoiceTTS
     except ImportError as e:
-        ui.error(f"Голосовой модуль недоступен: {e}")
+        ui.error(f"语音模块不可用: {e}")
         return
 
     tts = CosyVoiceTTS(
@@ -38,30 +38,30 @@ def _say(ui, settings, text: str) -> None:
         speech_rate=settings.tts_speech_rate,
         pitch_rate=settings.tts_pitch_rate,
     )
-    ui.info(f"Озвучка (голос {settings.tts_voice}): {text[:60]}{'...' if len(text) > 60 else ''}")
+    ui.info(f"朗读（音色 {settings.tts_voice}）: {text[:60]}{'...' if len(text) > 60 else ''}")
     t0 = time.time()
-    result = tts.speak(text, on_first_data=lambda: ui.info("🔊 Начинаю воспроизведение..."))
+    result = tts.speak(text, on_first_data=lambda: ui.info("🔊 开始播放..."))
     elapsed = time.time() - t0
     if result.get("error"):
-        ui.error(f"Сбой синтеза речи: {result['error']}")
+        ui.error(f"语音合成失败: {result['error']}")
         return
     ui.info(
-        f"Воспроизведение завершено ({elapsed:.1f}s, "
-        f"аудио {result.get('total_seconds', 0)}s, "
-        f"задержка первого пакета {result.get('first_package_delay_ms', '?')}ms）"
+        f"播放完成（{elapsed:.1f}s，"
+        f"音频 {result.get('total_seconds', 0)}s，"
+        f"首包延迟 {result.get('first_package_delay_ms', '?')}ms）"
     )
 
 
 def _listen(ui, settings, loop, ctx) -> None:
-    """Запись → распознавание в текст. Обработчик команды /listen."""
+    """录音→识别成文字。/listen 命令的执行体。"""
     try:
         from agent.voice import create_stt
     except ImportError as e:
-        ui.error(f"Голосовой модуль недоступен: {e}")
+        ui.error(f"语音模块不可用: {e}")
         return
 
-    # Голосовой вендор и ключ разбираются единообразно через voice_providers + voice_key (этап первый — только dashscope).
-    # Старая реализация брала settings.api_key: при смене LLM на DeepSeek тянулся чужой ключ к облаку Alibaba.
+    # 语音厂商与密钥统一经 voice_providers + voice_key 解析（阶段一仅 dashscope）。
+    # 旧实现用 settings.api_key：LLM 换成 DeepSeek 时会拿别家 key 连阿里云。
     from agent.config import voice_key as vk
     from agent.audio import providers as vp
 
@@ -81,16 +81,16 @@ def _listen(ui, settings, loop, ctx) -> None:
         vendor=vendor,
     )
     ui.info(
-        f"Слушаю... (модель {settings.stt_model}, до {settings.stt_max_seconds}s, "
-        f"пауза {settings.stt_silence_seconds}s — автоостановка）"
+        f"正在聆听...（模型 {settings.stt_model}，最多 {settings.stt_max_seconds}s，"
+        f"停顿 {settings.stt_silence_seconds}s 自动结束）"
     )
 
     def _on_partial(text: str) -> None:
-        sys.stdout.write(f"\r  Распознаю: {text}")
+        sys.stdout.write(f"\r  识别中: {text}")
         sys.stdout.flush()
 
     def _on_open() -> None:
-        ui.info("Микрофон готов, говорите")
+        ui.info("麦克风已就绪，请说话")
 
     t0 = time.time()
     result = stt.listen(
@@ -104,16 +104,16 @@ def _listen(ui, settings, loop, ctx) -> None:
     sys.stdout.flush()
 
     if result.get("error"):
-        ui.error(f"Ошибка распознавания речи: {result['error']}")
+        ui.error(f"语音识别失败: {result['error']}")
         return
 
     text = result.get("text", "").strip()
     duration = result.get("duration", 0)
-    ui.info(f"Распознавание завершено ({elapsed:.1f}s, запись {duration}s)")
+    ui.info(f"识别完成（{elapsed:.1f}s，录音 {duration}s）")
     if text:
-        ui.info(f"Результат: {text}")
+        ui.info(f"识别结果: {text}")
     else:
-        ui.warn("Ничего не распознано (возможно, шум или молчание)")
+        ui.warn("未识别到内容（可能环境噪音或未说话）")
 
 
 async def _voice_mode(ui, settings, loop, ctx, cmd_ctx=None) -> None:
@@ -134,7 +134,7 @@ async def _voice_mode(ui, settings, loop, ctx, cmd_ctx=None) -> None:
         from agent.voice.voice_loop import voice_loop
         from agent.voice.repl_adapter import RichCLIVoiceAdapter
     except ImportError as e:
-        ui.error(f"Голосовой модуль недоступен: {e}")
+        ui.error(f"语音模块不可用: {e}")
         return
     adapter = RichCLIVoiceAdapter(ui)
     interrupt_event = threading.Event()
@@ -171,9 +171,9 @@ async def _voice_mode(ui, settings, loop, ctx, cmd_ctx=None) -> None:
     # barge_in_key 是键盘打断总开关；关掉后仍可用语音关键词/退下退出
     if getattr(settings, "voice_barge_in_key", True):
         if not adapter.start_key_watcher(interrupt_event):
-            ui.info("   ⚠ библиотека keyboard не установлена, прерывание пробелом недоступно (pip install keyboard)")
+            ui.info("   ⚠ keyboard 库未安装，空格打断不可用（pip install keyboard）")
     else:
-        ui.info("   Прерывание с клавиатуры отключено ([voice] barge_in_key = false)")
+        ui.info("   键盘打断已关闭（[voice] barge_in_key = false）")
     try:
         await voice_loop(
             adapter,
@@ -224,7 +224,7 @@ async def _realtime_talk(ui, settings, cmd_ctx=None) -> None:
         # fail-fast：不启动引擎，直接给中文指引（否则用户只能看到英文 1007）
         ui.error(
             vk.missing_hint(settings)
-            + "\nи проверьте: нет задолженности у аккаунта Bailian, включён режим реального времени"
+            + "\n并确认百炼账号无欠费、已开通实时语音模型"
             "（qwen-audio-3.0-realtime-flash）。"
         )
         return
@@ -232,7 +232,7 @@ async def _realtime_talk(ui, settings, cmd_ctx=None) -> None:
     try:
         from agent.talk.realtime_talk import RealtimeTalk
     except ImportError as e:
-        ui.error(f"Голосовой модуль недоступен: {e}")
+        ui.error(f"实时语音模块不可用: {e}")
         return
 
     # 待机唤醒由宿主注入：talk 层不依赖 voice（分层守卫，2026-12-02）
@@ -381,11 +381,11 @@ def _switch_tts_voice(ui, settings, voice_id: str, label: str) -> bool:
             save_tts_voice(voice_id)
         except Exception:
             pass
-        ui.info(f"🎙️ TTS-голос переключён: {label}（{voice_id}）")
+        ui.info(f"🎙️ TTS 音色已切换: {label}（{voice_id}）")
         return True
-    ui.info(f"🎙️ TTS-голос переключён: {res['name']}（{res['voice_id']}）")
+    ui.info(f"🎙️ TTS 音色已切换: {res['name']}（{res['voice_id']}）")
     if res["linked_model"]:
-        ui.info(f"🔗 TTS-модель привязана к голосу: {res['old_model']} → {res['linked_model']}")
+        ui.info(f"🔗 TTS 模型已联动音色: {res['old_model']} → {res['linked_model']}")
     return True
 
 
@@ -404,49 +404,49 @@ def _add_tts_voice_flow(ui, settings) -> bool:
         {
             "name": "音色名",
             "type": "text",
-            "placeholder": "Например: мой_голос, мягкий женский",
+            "placeholder": "例如: 我的专属音色, 温柔女声",
             "default": "",
         },
         {
             "name": "DashScope 音色 ID",
             "type": "text",
-            "placeholder": "Например: longxiaochun_v3（voice_id копирования голоса тоже подойдёт）",
+            "placeholder": "例如: longxiaochun_v3（声音复刻的 voice_id 也可）",
             "default": "",
         },
         {
             "name": "适配模型",
             "type": "select",
             "options": [
-                ("cosyvoice-v3", "CosyVoice v3 — все системные _v3-голоса"),
-                ("cosyvoice-v3-flash", "cosyvoice-v3-flash（модель для копирования голоса）"),
-                ("cosyvoice-v3-plus", "cosyvoice-v3-plus（модель для копирования голоса）"),
-                ("cosyvoice-v3.5-plus", "cosyvoice-v3.5-plus（модель для копирования голоса）"),
-                ("", "Любой（гарантия соответствия голоса и модели — на вас）"),
+                ("cosyvoice-v3", "CosyVoice v3 全系（系统 _v3 音色）"),
+                ("cosyvoice-v3-flash", "cosyvoice-v3-flash（复刻 target_model）"),
+                ("cosyvoice-v3-plus", "cosyvoice-v3-plus（复刻 target_model）"),
+                ("cosyvoice-v3.5-plus", "cosyvoice-v3.5-plus（复刻 target_model）"),
+                ("", "不限（自行保证音色与模型匹配）"),
             ],
             "default": "cosyvoice-v3",
         },
         {
-            "name": "описание",
+            "name": "描述",
             "type": "text",
-            "placeholder": "Например: копирование голоса — мой голос（можно пусто）",
+            "placeholder": "例如: 声音复刻 - 我的声音（可留空）",
             "default": "",
         },
     ]
 
-    result = form_input(title="Добавить пользовательский TTS-голос（DashScope）", fields=fields)
+    result = form_input(title="添加自定义 TTS 音色（DashScope）", fields=fields)
     if result is None:
-        ui.info("Отменено")
+        ui.info("已取消")
         return False
 
     name = (result.get("音色名") or "").strip()
     voice_id = (result.get("DashScope 音色 ID") or "").strip()
     if not name:
-        ui.warn("Имя голоса не может быть пустым")
+        ui.warn("音色名不能为空")
         return False
     if not voice_id:
-        ui.warn("ID голоса DashScope не может быть пустым")
+        ui.warn("DashScope 音色 ID 不能为空")
         return False
-    description = (result.get("описание") or "").strip() or name
+    description = (result.get("描述") or "").strip() or name
     voice_model = (result.get("适配模型") or "").strip()
 
     config = {
@@ -460,13 +460,13 @@ def _add_tts_voice_flow(ui, settings) -> bool:
         from agent.config.settings import save_custom_voice
         if save_custom_voice(name, config):
             settings.custom_voices[name] = config
-            model_note = f"，сопоставлено с моделью {voice_model}" if voice_model else ""
-            ui.info(f"Голос «{name}» добавлен и сохранён（{voice_id}{model_note}）")
+            model_note = f"，适配 {voice_model}" if voice_model else ""
+            ui.info(f"音色「{name}」已添加并保存（{voice_id}{model_note}）")
             return True
-        ui.warn("Не удалось сохранить: не найден ~/.jarvis/settings.toml")
+        ui.warn("保存失败：找不到 ~/.jarvis/settings.toml")
         return False
     except Exception as e:
-        ui.error(f"Не удалось сохранить голос: {e}")
+        ui.error(f"保存音色失败: {e}")
         return False
 
 
@@ -475,10 +475,10 @@ def _delete_custom_voice(ui, settings, name: str) -> None:
     from agent.ui.terminal_picker import pick_from_list
 
     confirm_items = [
-        ("no", "Нет, отменить", "Оставить этот голос"),
-        ("yes", "Да, удалить", "Убрать голос из конфигурации"),
+        ("no", "否，取消", "保留该音色"),
+        ("yes", "是，删除", "从配置中移除该音色"),
     ]
-    choice = pick_from_list(confirm_items, title=f"⚠ Подтвердите удаление голоса «{name}»？", current="no")
+    choice = pick_from_list(confirm_items, title=f"⚠ 确认删除音色「{name}」？", current="no")
     if choice != "yes":
         return
 
@@ -486,15 +486,15 @@ def _delete_custom_voice(ui, settings, name: str) -> None:
     try:
         from agent.config.settings import remove_custom_voice
         remove_custom_voice(name)  # 段不存在返回 False，不阻断（内存已清）
-        ui.info(f"Голос «{name}» удалён")
+        ui.info(f"音色「{name}」已删除")
     except Exception as e:
-        ui.error(f"Не удалось удалить голос: {e}")
+        ui.error(f"删除音色失败: {e}")
 
 
 async def handle_tts_voice(ctx: "CommandContext", stripped: str) -> bool:
     """处理 /tts-voice：选择 / 切换 / 添加 TTS 音色（仅 DashScope）。
 
-    использование::
+    用法:
         /tts-voice            → 交互式选择（Space 管理自定义音色）
         /tts-voice <前缀>      → 前缀匹配切换音色
 
@@ -533,13 +533,13 @@ async def handle_tts_voice(ctx: "CommandContext", stripped: str) -> bool:
                 uniq.append((n, vid))
 
         if not uniq:
-            ui.warn(f"Нет совпадений по голосу: {arg}（см. /tts-voice для списка）")
+            ui.warn(f"无匹配音色: {arg}（用 /tts-voice 查看可用列表）")
         elif len(uniq) == 1:
             _switch_tts_voice(ui, settings, uniq[0][1], uniq[0][0])
         else:
             desc_map = {cfg["voice_id"]: cfg["description"] for cfg in voices.values()}
             items = [(vid, n, desc_map.get(vid, "")) for n, vid in uniq]
-            picked = pick_from_list(items, title=f"«{arg}» — {len(uniq)} совпадений", current=settings.tts_voice)
+            picked = pick_from_list(items, title=f"「{arg}」匹配 {len(uniq)} 个音色", current=settings.tts_voice)
             if picked:
                 _switch_tts_voice(ui, settings, picked, picked)
         return True
@@ -551,15 +551,15 @@ async def handle_tts_voice(ctx: "CommandContext", stripped: str) -> bool:
     items: list[tuple[str, str, str]] = []
     for name, cfg in voices.items():
         label = name if name == cfg["voice_id"] else f"{name} ({cfg['voice_id']})"
-        tag = " ✎ пользовательский" if name in custom_names else ""
+        tag = " ✎ 自定义" if name in custom_names else ""
         # 适配模型透出：与当前 tts_model 不兼容的音色标注联动去向，切换前一目了然
         model_hint = ""
         if cfg.get("model"):
             from agent.voice.tts_voices import aligned_tts_model
             link = aligned_tts_model(cfg["model"], settings.tts_model)
-            model_hint = f"（привязано к {link}）" if link else f"（сопоставлено с {cfg['model']}）"
+            model_hint = f"（联动 {link}）" if link else f"（适配 {cfg['model']}）"
         items.append((cfg["voice_id"], label, f"{cfg['description']}{model_hint}{tag}"))
-    items.append((_ADD_VOICE_MARKER, "+ Добавить голос", "Добавить пользовательский TTS-голос（DashScope）"))
+    items.append((_ADD_VOICE_MARKER, "+ 添加音色", "新增自定义 TTS 音色（DashScope）"))
 
     space_tags = {
         str(cfg.get("voice_id", n))
@@ -567,7 +567,7 @@ async def handle_tts_voice(ctx: "CommandContext", stripped: str) -> bool:
         if isinstance(cfg, dict)
     }
 
-    picked = pick_from_list(items, title="Выбор TTS-голоса", current=settings.tts_voice, space_tags=space_tags)
+    picked = pick_from_list(items, title="选择 TTS 音色", current=settings.tts_voice, space_tags=space_tags)
     if picked is None:
         return True
 

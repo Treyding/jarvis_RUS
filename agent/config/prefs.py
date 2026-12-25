@@ -72,16 +72,12 @@ def _ledger_path(path: Path | str | None) -> Path:
 class When:
     """一条偏好的适用条件。空条件 = 无条件（总是生效）。
 
-    По всем трём измерениям делаем мягкое сопоставление «подстрока/префикс», а не точное равенство: у имён процессов есть `Code.exe` /
-    `Code - Insiders.exe`, у рабочих каталогов есть подкаталоги — пользовательское «когда пишу код» именно такого уровня.
+    三个维度都做"子串/前缀"宽松匹配而不是精确相等：进程名有 `Code.exe` /
     `Code - Insiders.exe`，工作目录有子目录——用户说的"写代码时"本来就是这个粒度。
-    `Code - Insiders.exe`, у рабочих каталогов есть подкаталоги — пользовательское «когда пишу код» именно такого уровня.
-    ``app`` допускает **несколько через запятую** (`Code.exe,Qoder.exe`, любое совпадение считается):
-    "При написании кода" фактически редко используют только один редактор, а одно значение может совпасть только с одним — пользователь запомнил неверно
-    Видно только "0 совпадений", но непонятно почему.
-    Видно только "0 совпадений", но непонятно почему.
-    Видно только "0 совпадений", но непонятно почему.
-    Видно только "0 совпадений", но непонятно почему.
+
+    ``app`` 允许**逗号分隔多个**（`Code.exe,Qoder.exe`，任一命中即算）：
+    "写代码时"实际上很少只用一个编辑器，而单值只能命中一个——记错了用户
+    只会看到"命中 0 次"，却不知道为什么。
     """
 
     app: str = ""            # 前台进程名（不分大小写，含即算；多个用逗号分隔）
@@ -90,12 +86,12 @@ class When:
     hour_to: int = -1        # 结束小时（含），-1 = 不限
 
     @property
-        Проверять по `app_names()`, а не по исходной строке: `app=" , "` исходная строка непуста, но не даёт ни одного имени,
-        При сохранении получается "никогда не срабатывающая" призрачная настройка (пользователь думает, что запомнил, а на деле она никогда не действует).
-        Считать пустым условием, чтобы верхний уровень мог отсечь это через «обязательно с условием».
-        Считать пустым условием, чтобы верхний уровень мог отсечь это через «обязательно с условием».
-        Считать пустым условием, чтобы верхний уровень мог отсечь это через «обязательно с условием».
-        Считать пустым условием, чтобы верхний уровень мог отсечь это через «обязательно с условием».
+    def is_empty(self) -> bool:
+        """没有任何有效的条件。
+
+        按 `app_names()` 而不是原串判：`app=" , "` 原串非空、却拆不出任何名字，
+        存下去就是一条“永远不命中”的幽灵偏好（用户以为记了，其实从不生效）。
+        当成空条件，上层才能用“必须带条件”把它拦住。
         """
         return (
             not self.app_names()
@@ -317,15 +313,15 @@ def remember(
 
     Raises:
         ValueError: 键不认识 / 不属于 `auto` 域 / 值不合法。
-        raise ValueError(f"Неизвестный параметр конфигурации {key}: в настройках можно хранить только ключи из ConfigList")
-        raise ValueError(f"Неизвестный параметр конфигурации {key}: в настройках можно хранить только ключи из ConfigList")
-        raise ValueError(f"Неизвестный параметр конфигурации {key}: в настройках можно хранить только ключи из ConfigList")
-        raise ValueError(f"Неизвестный параметр конфигурации {key}: в настройках можно хранить только ключи из ConfigList")
-            f"{spec.label or spec.key} относится к уровню «{_tier_label(spec.tier)}», не может попасть в настройки:"
-            "Условная настройка закрепляет решение, которое следовало бы спросить у человека на месте. Чтобы изменить это надолго, отдельно измените конфигурацию."
-            "Условная настройка закрепляет решение, которое следовало бы спросить у человека на месте. Чтобы изменить это надолго, отдельно измените конфигурацию."
-            "Условная настройка закрепляет решение, которое следовало бы спросить у человека на месте. Чтобы изменить это надолго, отдельно измените конфигурацию."
-            "Условная настройка закрепляет решение, которое следовало бы спросить у человека на месте. Чтобы изменить это надолго, отдельно измените конфигурацию."
+    """
+    spec = get_spec(str(key).strip())
+    if spec is None:
+        raise ValueError(f"不认识配置项 {key}：偏好只能记 ConfigList 里列得出的键")
+    if spec.tier != TIER_AUTO:
+        # 这是本模块最重要的一道边界，别放宽
+        raise ValueError(
+            f"{spec.label or spec.key} 属于「{_tier_label(spec.tier)}」档，不能进偏好："
+            "带条件的偏好会固化一次本该当场问人的决定。要长期改它就单独改一次配置。"
         )
     clean = validate_value(spec, value)
     pref = Preference(
@@ -431,10 +427,10 @@ def suggest_from_records(
             continue
         args = rec.get("args") or {}
         if not isinstance(args, Mapping):
-            continue   # 一次改多项的不提炼：分不清是哪一项让用户不满意
+            continue
         patch = args.get("patch") or {}
-            continue   # 一раз改多项的不提炼：分不清是哪一项让用户不满意
-            continue   # 一раз改多项的不提炼：分不清是哪一项让用户不满意
+        if not isinstance(patch, Mapping) or len(patch) != 1:
+            continue   # 一次改多项的不提炼：分不清是哪一项让用户不满意
         key, value = next(iter(patch.items()))
         ctx = args.get("context") or {}
         if not isinstance(ctx, Mapping):
@@ -450,10 +446,10 @@ def suggest_from_records(
     created: list[Preference] = []
     for (key, value_json), rows in groups.items():
         if len(rows) < 2:
-            continue   # 提炼也只能落 auto 域（同记偏好的边界）
+            continue
         spec = get_spec(key)
         if spec is None or spec.tier != TIER_AUTO:
-            continue   # 没有共同上下文 → 不是偏好，不编
+            continue   # 提炼也只能落 auto 域（同记偏好的边界）
         when = _common_when(rows)
         if when is None or when.is_empty:
             continue   # 没有共同上下文 → 不是偏好，不编
@@ -505,13 +501,13 @@ def _common_when(rows: list[Mapping[str, Any]]) -> When | None:
 
 
 def _evidence_text(label: str, rows: list[Mapping[str, Any]], when: When) -> str:
-    tail = f"(тогда вы сказали: {said})" if said else ""
-    tail = f"(тогда вы сказали: {said})" if said else ""
-    tail = f"(тогда вы сказали: {said})" if said else ""
-    return f"Вы {when.describe()} изменили «{label}» на это значение, всего {len(rows)} раз{tail}"[:_MAX_SAID_CHARS]
-    return f"Вы {when.describe()} изменили «{label}» на это значение, всего {len(rows)} раз{tail}"[:_MAX_SAID_CHARS]
-    return f"Вы {when.describe()} изменили «{label}» на это значение, всего {len(rows)} раз{tail}"[:_MAX_SAID_CHARS]
-    return f"Вы {when.describe()} изменили «{label}» на это значение, всего {len(rows)} раз{tail}"[:_MAX_SAID_CHARS]
+    """候选的"凭据"：把"你为什么觉得这是习惯"写出来，用户才能判断要不要接受。"""
+    reasons = [str((r.get("args") or {}).get("reason") or "").strip() for r in rows]
+    said = next((s for s in reasons if s), "")
+    tail = f"（当时你说：{said}）" if said else ""
+    # `describe()` 的 app 分支已自带"在"（"在 Code.exe 时"），模板不能再拼一个，
+    # 否则会出"你在在 Code.exe 时…"这种话
+    return f"你{when.describe()}把「{label}」改成了这个值共 {len(rows)} 次{tail}"[:_MAX_SAID_CHARS]
 
 
 # ---------------------------------------------------------------------------
@@ -575,11 +571,11 @@ def effective(
     hit = evaluate(
         ctx if ctx is not None else current_context(),
         keys={key}, path=path, count_hit=count_hit,
-    said = f"(вы говорили «{hit.said}»)" if hit.said and not hit.said.startswith("Вы ") else ""
-    return hit.value, f"Контекстная настройка: {hit.when.describe()}→ {hit.key} = {hit.value}{said}"
-    return hit.value, f"Контекстная настройка: {hit.when.describe()}→ {hit.key} = {hit.value}{said}"
-    return hit.value, f"Контекстная настройка: {hit.when.describe()}→ {hit.key} = {hit.value}{said}"
-    return hit.value, f"Контекстная настройка: {hit.when.describe()}→ {hit.key} = {hit.value}{said}"
+    )
+    if hit is None:
+        return base, ""
+    said = f"（你说过「{hit.said}」）" if hit.said and not hit.said.startswith("你在") else ""
+    return hit.value, f"上下文偏好：{hit.when.describe()}→ {hit.key} = {hit.value}{said}"
 
 
 def current_context(*, workdir: str = "", hour: int | None = None) -> dict[str, Any]:
@@ -596,14 +592,14 @@ def current_context(*, workdir: str = "", hour: int | None = None) -> dict[str, 
 def current_foreground_app() -> str:
     """当前前台进程名；探测不可用返回空串（无 GUI 会话 / 平台不支持）。"""
     try:
-    except Exception:  # noqa: BLE001 - 上下文采集失败不该影响决策，退化成"不知道"
+        from agent.core.percept.source_window import current_foreground_app as _probe
 
         return _probe()
     except Exception:  # noqa: BLE001 - 上下文采集失败不该影响决策，退化成"不知道"
         return ""
 
 
-    return {TIER_CONFIRM: "спросить перед изменением", TIER_FORBIDDEN: "запрещено изменять"}.get(tier, tier)
-    return {TIER_CONFIRM: "спросить перед изменением", TIER_FORBIDDEN: "запрещено изменять"}.get(tier, tier)
-    return {TIER_CONFIRM: "спросить перед изменением", TIER_FORBIDDEN: "запрещено изменять"}.get(tier, tier)
-    return {TIER_CONFIRM: "спросить перед изменением", TIER_FORBIDDEN: "запрещено изменять"}.get(tier, tier)
+def _tier_label(tier: str) -> str:
+    from agent.config.config_specs import TIER_CONFIRM, TIER_FORBIDDEN
+
+    return {TIER_CONFIRM: "改前问人", TIER_FORBIDDEN: "禁改"}.get(tier, tier)

@@ -295,7 +295,7 @@ class SandboxAuditor:
             if self._entry_count > self._max_entries:
                 self._rotate()
         except OSError as e:
-44. 【нужно】             logger.debug(f"[SandboxAuditor] Ошибка записи: {e}")
+            logger.debug(f"[SandboxAuditor] 写入失败: {e}")
 
     def _rotate(self) -> None:
         """日志轮转: 保留最新的 max_entries 条。"""

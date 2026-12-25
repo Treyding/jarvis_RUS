@@ -37,7 +37,7 @@ class TrackGoalTool(Tool):
         "只在用户要「替我盯着…条件到了再往下做」「等 X 之后再 Y」这类**需要等待**的诉求时使用；"
         "本轮就能做完的事直接用对应工具，不要建目标。"
         "目标在等待期间不消耗模型调用，条件满足后由后台驱动器一步步执行并经打扰闸门播报。"
-        f"action необязательно: {'/'.join(_ALL_ACTIONS)}。"
+        f"action 可选: {'/'.join(_ALL_ACTIONS)}。"
     )
     input_schema: JSONSchema = {
         "type": "object",
@@ -56,9 +56,9 @@ class TrackGoalTool(Tool):
                 "type": "object",
                 "description": (
                     "create 可选：第一步开始前要满足的条件。"
-                    "kind=time — at (+90s/+2h или 2026-10-21T18:30);"
-                    "kind=file_exists — path и mode(exists|gone);"
-                    "kind=percept_event — source (mail/window/vcs) и event."
+                    "kind=time 给 at（+90s/+2h 或 2026-10-21T18:30）；"
+                    "kind=file_exists 给 path 与 mode(exists|gone)；"
+                    "kind=percept_event 给 source（mail/window/vcs）与可选 event。"
                 ),
                 "properties": {
                     "kind": {

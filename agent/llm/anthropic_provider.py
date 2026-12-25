@@ -64,7 +64,7 @@ def _block_to_anthropic(block: Any, *, skip_images: bool = False) -> dict[str, A
     if isinstance(block, ImageContent):
         # 用户直接传入的图片（/image /paste）
         if skip_images:
-            return {"type": "text", "text": f"[с изображением{IMAGE_OMITTED_NOTE}]"}
+            return {"type": "text", "text": f"[附带图片{IMAGE_OMITTED_NOTE}]"}
         return {
             "type": "image",
             "source": {

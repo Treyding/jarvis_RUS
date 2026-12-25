@@ -26,7 +26,7 @@ class LSPClientError(Exception):
 class LSPClient:
     """单个 LSP server 的客户端。
 
-    использование:::
+    用法::
 
         client = LSPClient("pylsp", cwd="/path/to/project")
         await client.start()
@@ -181,7 +181,7 @@ class LSPClient:
             return await asyncio.wait_for(future, timeout=timeout)
         except asyncio.TimeoutError:
             self._pending.pop(msg_id, None)
-            raise LSPClientError(f"LSP запростаймаут: {method} ({timeout}s)")
+            raise LSPClientError(f"LSP 请求超时: {method} ({timeout}s)")
 
     async def send_notification(self, method: str, params: Any = None) -> None:
         """发送 JSON-RPC 通知（无响应）。"""
@@ -263,7 +263,7 @@ class LSPClient:
 
                     line_str = line.decode("ascii", errors="replace").strip()
                     if not line_str:
-                        break  # header завершить
+                        break  # header 结束
 
                     if ":" in line_str:
                         key, _, val = line_str.partition(":")

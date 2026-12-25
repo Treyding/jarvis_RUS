@@ -61,7 +61,7 @@ def get_logger(name: str = "jarvis") -> logging.Logger:
         return _logger
 
     _logger = logging.getLogger(name)
-    _logger.setLevel(logging.DEBUG)  # сам логгер в DEBUG, уровень вывода задаёт handler
+    _logger.setLevel(logging.DEBUG)  # logger 自身设 DEBUG，handler 控制实际输出级别
 
     attached: list[logging.Handler] = []
 

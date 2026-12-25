@@ -223,7 +223,7 @@ class ILinkClient:
             status_callback: 状态变化通知（如 "scanned", "expired"）。
 
         Returns:
-            {"bot_token": ..., "baseurl": ...} или {"timeout": True} / {"expired": True}
+            {"bot_token": ..., "baseurl": ...} 或 {"timeout": True} / {"expired": True}
         """
         deadline = time.time() + timeout_seconds
         current_base_url = self._base_url

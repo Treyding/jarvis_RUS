@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
         os.makedirs(settings.workdir, exist_ok=True)
         os.chdir(settings.workdir)
     except OSError as e:
-        print(f"Не удалось войти в рабочий каталог {settings.workdir}: {e}", file=sys.stderr)
+        print(f"无法进入工作目录 {settings.workdir}: {e}", file=sys.stderr)
         return 1
 
     # 交互式首次配置（--init [full|voice]）

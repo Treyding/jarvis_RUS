@@ -194,7 +194,7 @@ class DevServerTool(Tool):
         1. 解析 project_dir
         2. 检测项目类型和 package manager
         3. 确定并检测端口
-        4. сборказапусккоманда
+        4. 构建启动命令
         5. 后台启动进程，重定向日志
         6. 等待端口就绪
         7. 登记到 ~/.jarvis/dev_servers.json 并返回结果（PID / 端口 / URL / 日志路径）
@@ -425,7 +425,7 @@ class DevServerTool(Tool):
             if ok and port:
                 # 进程退出后端口通常需要短暂时间才释放
                 if not wait_for_port_free(int(port), timeout=5):
-                    msg = "процесс завершён, но порт всё ещё занят"
+                    msg = "进程已终止，但端口仍被占用"
             unregister_server(pid=pid)
             item = {
                 "pid": pid,
@@ -475,7 +475,7 @@ def _detect_project(project_dir: Path) -> tuple[str, str, str]:
             deps = set(pkg.get("dependencies", {}).keys())
             dev_deps = set(pkg.get("devDependencies", {}).keys())
         except Exception as e:
-【нужно】             logger.warning("Ошибка разбора package.json %s: %s", project_dir, e)
+            logger.warning("解析 package.json 失败 %s: %s", project_dir, e)
 
     # 如果配置文件没识别出来，根据依赖判断
     if project_type == "unknown":

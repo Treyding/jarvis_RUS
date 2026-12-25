@@ -294,7 +294,7 @@ class RealtimeTalk(RealtimeEngine):
         """
 
         if pyaudio is None:
-【нужно】             ui.error("Отсутствует библиотека pyaudio，выполните: pip install pyaudio（в Windows может потребоваться скачать whl с https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio и установить）")
+            ui.error("缺少 pyaudio 库，请运行: pip install pyaudio（Windows 上可能需要从 https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio 下载 whl 安装）")
             return
 
         # 麦克风互斥：/voice 与 /talk、以及两个 /talk 不能同时跑。
@@ -305,7 +305,7 @@ class RealtimeTalk(RealtimeEngine):
 
         lock_ok, lock_info = acquire_voice_lock()
         if not lock_ok:
-            ui.error(f"микрофон занят другой голосовой сессией：{lock_info}")
+            ui.error(f"麦克风被其他语音会话占用：{lock_info}")
             return
 
         self._stop_requested = False
@@ -317,11 +317,11 @@ class RealtimeTalk(RealtimeEngine):
                 if not await self._wait_for_wake(ui):
                     break
                 self._ended_by_tool = False
-                ui.info("🔔 пробуждение — переподключаю реальный диалог…")
+                ui.info("🔔 已唤醒，重新连接实时对话…")
         finally:
             release_voice_lock()
             self._cleanup()
-【нужно】             ui.info("\nВыход из голосового диалога в реальном времени выполнен")
+            ui.info("\n已退出实时语音对话")
 
     async def _run_once(self, ui) -> str:
         """建立一次实时会话并跑到结束。
@@ -338,37 +338,37 @@ class RealtimeTalk(RealtimeEngine):
                 format=_PA_INT16, channels=1, rate=INPUT_RATE, input=True
             )
         except Exception as e:
-【нужно】             ui.error(f"Ошибка инициализации аудиоустройства: {e}")
+            ui.error(f"音频设备初始化失败: {e}")
             self._cleanup()
             return "error"
         self.attach_audio(mic, self._make_speaker())
 
         mode = "半双工轮替·AI 说完你再说" if self._half_duplex else "全双工·说话打断"
         ui.info("=" * 56)
-        ui.info("🎙️  реальный дуплексный голосовой диалог включён")
-77. 【нужно】         ui.info(f"   модель: {self._model}  ·  голос: {self._voice}")
+        ui.info("🎙️  实时双工语音对话已开启")
+        ui.info(f"   模型: {self._model}  ·  音色: {self._voice}")
         launch_dir = str(
             getattr(self._delegate_settings, "launch_workdir", "") or ""
         )
         if launch_dir and launch_dir != self._workdir:
-            ui.info(f"   рабочая область: {self._workdir}")
-            ui.info(f"   запусккаталог: {launch_dir}")
-【нужно】         ui.info(f"   Определение реплики: {self._turn_detection} · {mode} · ESC выход")
+            ui.info(f"   工作区: {self._workdir}")
+            ui.info(f"   启动目录: {launch_dir}")
+        ui.info(f"   轮次检测: {self._turn_detection} · {mode} · ESC 退出")
         if self._aec is not None:
-【нужно】             ui.info("   AEC эхоподавление включено")
+            ui.info("   AEC 回声消除已启用")
         else:
-【нужно】             ui.info("   （AEC не включён，рекомендуется pip install aec-audio-processing для устранения эха）")
+            ui.info("   （未启用 AEC，建议 pip install aec-audio-processing 以消除回声）")
         if self._tools_mode == "all":
-【нужно】             ui.info("   Режим инструментов: полный（реестр + MCP）—— запуск сессии немного медленнее")
+            ui.info("   工具模式: 全量（注册表 + MCP）—— 会话启动稍慢")
         else:
-【нужно】             ui.info("   Режим инструментов: встроенный（время/каталог/завершение диалога）—— приоритет низкой задержки")
+            ui.info("   工具模式: 内置（时间/目录/结束对话）—— 低延迟优先")
         if self._delegate_enabled:
-78. 【нужно】             ui.info("   делегированная связь: вкл（delegate_task → фоновый Джарвис）")
+            ui.info("   委派联动: 开（delegate_task → 后台贾维斯）")
         # 识别结果图例：服务端判为非有效轮次的语音走环境音转写通道（🔇 前缀）
-        ui.info("   результат: ✅ вошло в диалог | 🔇 не вошло (сервер счёл невалидным)")
+        ui.info("   识别结果：✅ 进入对话轮 ｜ 🔇 未入对话轮（服务端判为非有效语音）")
         log_hint = self._events.log_hint()
         if log_hint:
-【нужно】             ui.info(f"   Журнал временной шкалы событий: вкл → {log_hint}")
+            ui.info(f"   事件时间线日志: 开 → {log_hint}")
         ui.info("=" * 56)
 
         # 工具装配：星期五永远只带内置工具（时间/目录/结束对话）+ 委派入口。
@@ -393,10 +393,10 @@ class RealtimeTalk(RealtimeEngine):
                     self._collab_window = collab_window
                     self.set_collab_sink(collab_window.feed)
                 except Exception as e:  # noqa: BLE001 - 驾驶舱失败不阻断语音
-【нужно】                     ui.warn(f"Кокпит совместной работы недоступен: {e}")
+                    ui.warn(f"协作驾驶舱不可用: {e}")
         if self._delegate_enabled:
             if self._delegate_provider is None or self._delegate_registry is None:
-【нужно】                 ui.warn("Делегирование включено，но хост не предоставил provider/registry，в этот раз не включается")
+                ui.warn("委派已开启，但宿主未提供 provider/registry，本次不启用")
             else:
                 from agent.talk.delegate import DelegateConfig, DelegateRunner
 
@@ -448,14 +448,14 @@ class RealtimeTalk(RealtimeEngine):
             True = 听到唤醒词，可重连；False = 被停止/未注入/识别异常。
         """
         if self._wake_waiter is None:
-【нужно】             ui.warn("Хост не предоставил возможность пробуждения из режима ожидания，в этот раз сразу выход")
+            ui.warn("宿主未提供待机唤醒能力，本次直接退出")
             return False
         try:
             return bool(
                 await self._wake_waiter(ui, lambda: self._stop_requested)
             )
         except Exception as e:  # 等待器异常不能炸掉整个会话循环
-            ui.warn(f"ошибка пробуждения в режиме ожидания：{type(e).__name__}: {e}")
+            ui.warn(f"待机唤醒异常：{type(e).__name__}: {e}")
             return False
 
     def stop(self) -> None:
@@ -482,7 +482,7 @@ class RealtimeTalk(RealtimeEngine):
             import keyboard
             while self._running:
                 if keyboard.is_pressed("esc"):
-                    ui.info("\nESC выход...")
+                    ui.info("\nESC 退出...")
                     self._running = False
                     return
                 await asyncio.sleep(0.15)

@@ -21,7 +21,7 @@ class TaskGetTool(Tool):
         "properties": {
             "task_id": {
                 "type": "string",
-                "description": "ID задачи (цифровая строка), напр. '1'",
+                "description": "任务 ID（数字字符串），如 '1'",
             },
         },
         "required": ["task_id"],
@@ -42,11 +42,11 @@ class TaskGetTool(Tool):
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         task_id = args.get("task_id", "").strip()
         if not task_id:
-            return ToolResult.error("task_id не может быть пустым")
+            return ToolResult.error("task_id 不能为空")
 
         task = self._tl.read(task_id)
         if task is None:
-            return ToolResult.error(f"Задача #{task_id} не существует (возможно, удалена)")
+            return ToolResult.error(f"任务 #{task_id} 不存在（可能已删除）")
 
         info = json.dumps(task.to_dict(), ensure_ascii=False, indent=2)
         return ToolResult(data=info)

@@ -43,7 +43,7 @@ async def handle_set_workdir(
         start_new_session: True（默认）= 手动切项目的语义「切项目就开新会话」；
             False = 只换目录、保住当前对话。后者专供 ``_handle_load`` 恢复
             历史会话使用：那条对话是用户点名要打开的对象，不能因换目录被清掉。
-71. 【нужно】         announce: True（по умолчанию）= отправлять пользовательские пузыри（``info`` / ``warn`` / ``_ui.info``）；
+        announce: True（默认）= 推面向用户的气泡（``info`` / ``warn`` / ``_ui.info``）；
             False = 只推 ``project_switched`` 让宿主更新项目区，不弹任何提示。
             恢复会话时用户的意图是“打开会话”而非“切项目”，弹切换提示是噪音；
             失败文案也由调用方按自己的场景给（比“项目路径非法”贴切）。
@@ -131,7 +131,7 @@ async def handle_set_workdir(
     _persist(projects_registry, path, engine)
     engine._emitter.emit("project_switched", {"workdir": path, "name": name})
     if announce:
-【нужно】         engine._ui.info(f"Переключено на проект：{name}")
+        engine._ui.info(f"已切换到项目：{name}")
     return True
 
 

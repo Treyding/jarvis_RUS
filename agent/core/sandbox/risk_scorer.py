@@ -89,7 +89,7 @@ _MEDIUM_RE = [re.compile(p, re.IGNORECASE) for p in _MEDIUM_PATTERNS]
 # ---- 高风险命令（HIGH）—— 不可逆或影响范围大 ----
 _HIGH_PATTERNS = [
     r"\brm\b",                                 # 任何 rm
-    r"\bdel\b", r"\brmdir\b", r"\brd\b",      # Windows удалить
+    r"\bdel\b", r"\brmdir\b", r"\brd\b",      # Windows 删除
     r"\bgit\s+push\s+.*--force",              # 强推
     r"\bgit\s+reset\s+--hard",                # 硬重置
     r"\bgit\s+clean\b",                       # 清理未跟踪文件
@@ -207,7 +207,7 @@ def looks_network_outbound(command: str) -> bool:
 class RiskScorer:
     """操作风险评分器。
 
-    использование:::
+    用法::
 
         scorer = RiskScorer()
         level = scorer.score_command("rm -rf /tmp/build")

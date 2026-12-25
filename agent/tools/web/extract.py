@@ -241,7 +241,7 @@ class WebExtractTool(Tool):
         selector = str(args.get("selector") or "").strip() or None
         fields = [dict(item) for item in args["fields"] if isinstance(item, dict)]
         if ctx.ui:
-            ctx.ui.info(f"идёт извлечение:: {url}")
+            ctx.ui.info(f"抽取中: {url}")
 
         try:
             content, _content_type, status = await _fetch_url_async(url)

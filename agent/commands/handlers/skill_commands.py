@@ -18,15 +18,15 @@ def _list_skills(ui: Any, settings: Any) -> None:
     from agent.core.extensions.skills import load_skills, list_skill_files
 
     files = list_skill_files(settings.workdir)
-46.      ui.info("Каталоги пакетов навыков:")
+    ui.info("技能包目录:")
     for label, path in files.items():
         exists = "✓" if path and path.exists() else "✗"
         count = len(list(path.iterdir())) if path.exists() else 0
-47.          ui.info(f"  [{label}] {exists} {path} ({count} подкаталогов)")
+        ui.info(f"  [{label}] {exists} {path} ({count} 个子目录)")
 
     skills = load_skills(settings.workdir)
     if not skills:
-48.          ui.info("（Пакетов навыков пока нет。Для добавления создайте <name>/SKILL.md в указанном каталоге。）")
+        ui.info("（暂无技能包。在上述目录创建 <name>/SKILL.md 即可添加。）")
         return
 
     if ui._console:
@@ -80,7 +80,7 @@ async def _dispatch_skill(
     else:
         prompt = f"请运用以下技能来帮助我：\n\n{matched.content}"
 
-49.      ui.info(f"Вызов навыка: {matched.name}")
+    ui.info(f"调用技能: {matched.name}")
     try:
         stats = await loop.run(prompt, ctx)
         if settings.verbose:
@@ -91,7 +91,7 @@ async def _dispatch_skill(
                 f"tokens={stats.usage.input_tokens}+{stats.usage.output_tokens}{_cache_hint}]"
             )
     except Exception as e:
-50.          ui.error(f"Ошибка выполнения навыка: {type(e).__name__}: {e}")
+        ui.error(f"技能执行出错: {type(e).__name__}: {e}")
     return True
 
 

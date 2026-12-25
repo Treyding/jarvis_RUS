@@ -44,8 +44,8 @@ async def handle_models(ctx: "CommandContext", stripped: str) -> bool:
     builtin_map = fetch_builtin_models(settings)
     if not builtin_map:
         ui.info(
-            "Список встроенных моделей пуст: нужен ключ Bailian DashScope (env DASHSCOPE_API_KEY), "
-            "или выберите «+ Добавить другую модель» ниже и настройте вручную"
+            "内置模型列表为空：需要阿里云百炼 Key（环境变量 DASHSCOPE_API_KEY），"
+            "或在下面选「+ 添加其他模型」自己配"
         )
 
     while True:
@@ -59,7 +59,7 @@ async def handle_models(ctx: "CommandContext", stripped: str) -> bool:
             if k in settings.custom_models and isinstance(settings.custom_models[k], dict):
                 cfg = settings.custom_models[k]
                 prefix = f"[{vision_tag(cfg.get('model_type'))}]"
-                desc = f"{prefix} {v}  ✎ настроено вручную"
+                desc = f"{prefix} {v}  ✎ 已自定义配置"
                 custom_names.add(k)
             else:
                 cfg = None
@@ -79,7 +79,7 @@ async def handle_models(ctx: "CommandContext", stripped: str) -> bool:
             custom_names.add(cname)
 
         vendor_to_items["other"].append(
-            (_ADD_MARKER, "+ Добавить другую модель", "Добавление новой пользовательской модели")
+            (_ADD_MARKER, "+ 添加其他模型", "添加新的自定义模型")
         )
 
         grouped_items = [
@@ -91,7 +91,7 @@ async def handle_models(ctx: "CommandContext", stripped: str) -> bool:
         all_space_tags = builtin_names | custom_names
 
         picked = pick_from_grouped_list(
-            grouped_items, title="Выбор модели", current=ctx.model,
+            grouped_items, title="选择模型", current=ctx.model,
             space_tags=all_space_tags,
         )
 
@@ -170,8 +170,8 @@ async def handle_models(ctx: "CommandContext", stripped: str) -> bool:
                     ctx.provider, ctx.loop, ctx.model = result
             else:
                 ui.info(
-                    f"«{picked}» уже текущая модель. Изменить её конфигурацию: "
-                    "в списке нажмите【пробел】для меню управления → Изменить конфигурацию (сохранение применяется сразу)"
+                    f"「{picked}」已经是当前模型。想改它的配置："
+                    "在列表里按【空格】打开管理菜单 → 修改配置（保存后立即生效）"
                 )
         break
 
@@ -201,7 +201,7 @@ async def handle_model(ctx: "CommandContext", stripped: str) -> bool:
 
     matches = [m for m in all_models if m.lower().startswith(want)]
     if not matches:
-        ui.warn(f"Нет совпадений по модели: {want}（см. /models для списка）")
+        ui.warn(f"无匹配模型: {want}（用 /models 查看可用列表）")
     elif len(matches) == 1:
         result = _switch_model(
             ui, settings, ctx.provider, ctx.registry, ctx.orchestrator,
@@ -220,7 +220,7 @@ async def handle_model(ctx: "CommandContext", stripped: str) -> bool:
                 raw = cfg.get("model_type") if isinstance(cfg, dict) else None
                 prefix_label = f"[{vision_tag(raw)}]"
                 match_items.append((m, m, f"{prefix_label} {cfg.get('name', m)}"))
-        picked = pick_from_list(match_items, title=f"«{want}» — {len(matches)} совпадений", current=ctx.model)
+        picked = pick_from_list(match_items, title=f"「{want}」匹配 {len(matches)} 个模型", current=ctx.model)
         if picked:
             result = _switch_model(
                 ui, settings, ctx.provider, ctx.registry, ctx.orchestrator,

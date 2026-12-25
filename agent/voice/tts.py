@@ -259,7 +259,7 @@ class _PlaybackCallback:
 class CosyVoiceTTS:
     """语音合成器。封装阿里 CosyVoice，提供同步播放接口。
 
-    использование:::
+    用法::
 
         tts = CosyVoiceTTS(voice="longanlang_v3")
         tts.speak("你好，我是贾维斯。")  # 阻塞播放，播完返回
@@ -539,7 +539,7 @@ class CosyVoiceTTS:
         try:
             dashscope, AudioFormat, ResultCallback, SpeechSynthesizer = _import_tts_deps()
         except ImportError as e:
-            callback._error = f"dashscope не установлено: {e}"
+            callback._error = f"dashscope 未安装: {e}"
             return None
 
         if not self._api_key:
@@ -563,7 +563,7 @@ class CosyVoiceTTS:
             )
             return synth
         except Exception as e:
-            callback._error = f"создать SpeechSynthesizer сбой: {type(e).__name__}: {e}"
+            callback._error = f"创建 SpeechSynthesizer 失败: {type(e).__name__}: {e}"
             return None
 
     @staticmethod

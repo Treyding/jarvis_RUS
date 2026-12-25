@@ -98,7 +98,7 @@ def write_state(**updates: Any) -> None:
         )
         os.replace(tmp, path)
     except OSError as e:  # pragma: no cover - 磁盘满/权限，不该影响清理本身
-34. 【нужно】         logger.warning("Ошибка записи состояния автоочистки на диск: %s", e)
+        logger.warning("自动清理状态写盘失败: %s", e)
 
 
 def auto_rule_ids(book: RuleBook) -> list[str]:
@@ -232,7 +232,7 @@ def run_auto_clean(
     except Exception as e:  # noqa: BLE001 - 扫描失败不该把调度线程带下去
         result.reason = f"扫描失败：{type(e).__name__}: {e}"
         result.elapsed_s = time.time() - started
-【нужно】         logger.warning("Ошибка сканирования автоматической очистки: %s", e)
+        logger.warning("自动清理扫描失败: %s", e)
         return result
 
     size_mb = scan.reclaimable_bytes / 1024 / 1024
@@ -250,7 +250,7 @@ def run_auto_clean(
     except Exception as e:  # noqa: BLE001
         result.reason = f"清理失败：{type(e).__name__}: {e}"
         result.elapsed_s = time.time() - started
-【нужно】         logger.warning("Ошибка выполнения автоматической очистки: %s", e)
+        logger.warning("自动清理执行失败: %s", e)
         return result
 
     payload = cleaned.to_dict()
@@ -265,11 +265,11 @@ def run_auto_clean(
             keep_days, quarantine_root=quarantine_root
         )
     except OSError as e:  # pragma: no cover
-【нужно】         logger.warning("Ошибка очистки истёкших элементов карантина: %s", e)
+        logger.warning("隔离区过期清理失败: %s", e)
 
     result.elapsed_s = time.time() - started
     write_state(last_auto_clean_ts=time.time(), last_batch_id=result.batch_id)
-【нужно】     logger.info("Автоматическая очистка завершена: %s", result.summary())
+    logger.info("自动清理完成: %s", result.summary())
     return result
 
 

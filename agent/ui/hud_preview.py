@@ -134,7 +134,7 @@ def main() -> None:
         while True:
             time.sleep(0.5)
     except KeyboardInterrupt:
-【нужно】         print("\nВыход。")
+        print("\n退出。")
     finally:
         window.shutdown()
 

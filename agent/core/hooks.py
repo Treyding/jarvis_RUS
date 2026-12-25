@@ -89,14 +89,14 @@ class HookRegistry:
 
     全局单例（通过 get_hooks() 获取）。生命周期与进程一致。
 
-    использование:::
+    用法::
 
         from agent.core.hooks import get_hooks, HookEvent
 
         @get_hooks().on(HookEvent.TOOL_BEFORE, name="log-bash")
         async def log_bash(payload):
             if payload["tool_name"] == "Bash":
-                print(f"выполнениекоманда: {payload['tool_input'].get('command')}")
+                print(f"执行命令: {payload['tool_input'].get('command')}")
 
         # 主动触发
         result = await get_hooks().trigger(HookEvent.TOOL_BEFORE, {
@@ -254,7 +254,7 @@ class HookRegistry:
             if isinstance(ret, bool):
                 if not ret:
                     merged = HookResult.deny(f"钩子 {entry.name} 拒绝")
-                    break  # после deny последующие хуки не вызываются
+                    break  # deny 后不再调后续钩子
             elif isinstance(ret, str):
                 merged = HookResult.deny(ret)
                 break

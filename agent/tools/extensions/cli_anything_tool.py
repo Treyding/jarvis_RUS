@@ -144,10 +144,10 @@ def _encode_image_file(path: Path, max_size: int = _IMAGE_MAX_SIZE) -> ImageCont
             data = base64.b64encode(raw).decode("ascii")
             return ImageContent(data=data, media_type=media_type)
         except Exception as e:
-80. 【нужно】             logger.warning("Ошибка чтения изображения %s: %s", path, e)
+            logger.warning("读取图片失败 %s: %s", path, e)
             return None
     except Exception as e:
-81. 【нужно】         logger.warning("Ошибка кодирования изображения %s: %s", path, e)
+        logger.warning("编码图片失败 %s: %s", path, e)
         return None
 
 

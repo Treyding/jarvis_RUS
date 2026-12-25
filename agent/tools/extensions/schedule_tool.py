@@ -67,9 +67,9 @@ class ScheduleReminderTool(Tool):
             "trigger_at": {
                 "type": "string",
                 "description": (
-                    "время срабатывания, ISO 8601 'YYYY-MM-DDTHH:MM:SS'."
+                    "触发时间，ISO 8601 格式 'YYYY-MM-DDTHH:MM:SS'。"
                     "把用户的自然语言时间转成此格式。"
-                    "пример: 'завтра в 15:00'→'2026-06-20T15:00:00', "
+                    "例: '明天下午3点'→'2026-06-20T15:00:00', "
                     "'下周一早上9点'→'2026-06-22T09:00:00'"
                 ),
             },
@@ -137,7 +137,7 @@ class ScheduleReminderTool(Tool):
 
         # 校验 repeat
         if repeat not in ("once", "daily", "weekly"):
-            return ToolResult.error(f"repeat должно быть once/daily/weekly，получено: {repeat}")
+            return ToolResult.error(f"repeat 必须是 once/daily/weekly，收到: {repeat}")
 
         task = self._scheduler.add_task(
             content=content,
@@ -153,9 +153,9 @@ class ScheduleReminderTool(Tool):
             data=(
                 f"✓ 已安排提醒\n"
                 f"  内容: {content}\n"
-                f"  время: {trigger_at}\n"
-                f"  режим: {repeat_desc}\n"
-                f"  ID задачи: {task.id}"
+                f"  时间: {trigger_at}\n"
+                f"  模式: {repeat_desc}\n"
+                f"  任务ID: {task.id}"
             )
         )
 
@@ -249,7 +249,7 @@ class CancelScheduleTool(Tool):
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         task_id = args.get("task_id", "").strip()
         if not task_id:
-            return ToolResult.error("task_id не может быть пустым")
+            return ToolResult.error("task_id 不能为空")
 
         if self._scheduler.cancel_task(task_id):
             return ToolResult(data=f"✓ 已取消定时任务 {task_id}")
@@ -415,7 +415,7 @@ class ScheduleJobTool(Tool):
             policy = str(args.get("miss_policy") or default_miss_policy(action))
             if policy != "skip":
                 return PermissionResult.deny(
-                    "для отложенной почты всегда miss_policy=skip (позже лучше чем никогда)"
+                    "定时邮件固定使用 miss_policy=skip（晚发通常比不发更糟）"
                 )
             detail = describe_job(action, normalize_email_payload(args))
         elif action == ACTION_RUN_TOOL:
@@ -493,7 +493,7 @@ class ScheduleJobTool(Tool):
 
         if action not in known_actions():
             return ToolResult.error(
-                f"action должно быть {list(known_actions())}，получено: {action}"
+                f"action 必须是 {list(known_actions())}，收到: {action}"
             )
         if not trigger_at:
             return ToolResult.error("trigger_at 不能为空（ISO 时间格式）")
@@ -560,10 +560,10 @@ class ScheduleJobTool(Tool):
             data=(
                 f"✓ 已安排{label}\n"
                 f"  标题: {title}\n"
-                f"  время: {trigger_at}\n"
-                f"  режим: {repeat}\n"
+                f"  时间: {trigger_at}\n"
+                f"  模式: {repeat}\n"
                 f"  错过策略: {miss_policy}\n"
-                f"  ID задачи: {task.id}"
+                f"  任务ID: {task.id}"
             )
         )
 
@@ -670,7 +670,7 @@ def register_schedule_tools(registry, scheduler: Scheduler) -> int:
     """注册日程/定时任务相关工具。返回注册数。
 
     Args:
-        registry: ToolRegistry экземпляр。
+        registry: ToolRegistry 实例。
         scheduler: Scheduler 实例（daemon 启动时创建的全局单例）。
 
     Returns: 注册的工具数。

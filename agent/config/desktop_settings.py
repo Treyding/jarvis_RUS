@@ -46,14 +46,14 @@ class SettingSpec:
         source: 对应的真源项——校验/落盘直接拿它转发，避免二次转换失真。
     """
 
-    key: str  # ключ протокола (имя поля payload settings.get/set)
-    section: str  # имя секции settings.toml
-    field: str  # имя поля settings.toml
-    attr: str  # имя атрибута экземпляра Settings
+    key: str  # 协议键（settings.get/set payload 字段名）
+    section: str  # settings.toml 节名
+    field: str  # settings.toml 字段名
+    attr: str  # Settings 实例属性名
     kind: str  # bool / int / float / time
-    lo: float | None = None  # нижняя граница числа (включительно)
-    hi: float | None = None  # верхняя граница числа (включительно)
-    source: ConfigSpec | None = None  # исходный элемент (обязателен при выводе, в тестовой заглушке можно опустить)
+    lo: float | None = None  # 数值下限（含）
+    hi: float | None = None  # 数值上限（含）
+    source: ConfigSpec | None = None  # 真源项（派生时必填，测试替身可省）
 
 
 def _derive(spec: ConfigSpec) -> SettingSpec:
@@ -79,8 +79,8 @@ SCHEDULE_KEYS = frozenset(
 def validate_setting(key: str, value: Any) -> Any:
     """按真源表校验设置值并返回规范化值；未知键/类型不符/超范围抛 ValueError。
 
-    Ошибка неизвестного ключа использует формулировку этого модуля ("неподдерживаемый параметр") — панель по ней различает
-    "Опечатка в ключе" и "недопустимое значение" — при переадресации сохранять эту семантику.
+    未知键的报错用本模块的措辞（"不支持的设置项"）——面板那边靠它区分
+    "打错键"与"值不合法"，转发实现时保留这层语义。
     """
     spec = SPEC_BY_KEY.get(key)
     if spec is None or spec.source is None:
@@ -91,8 +91,8 @@ def validate_setting(key: str, value: Any) -> Any:
 def read_setting(settings: Any, spec: SettingSpec) -> Any:
     """读取设置项运行时值（属性缺失返回 None，桌面壳据此显离线态）。
 
-    Отличие от `config_specs.read_value` **намеренное**: там при отсутствии атрибута возвращается заводское значение по умолчанию
-    (для модели и терминала — "фактически действующее значение"), здесь возвращается None (для панели — "не получено/не подключено").
+    与 `config_specs.read_value` 的差别是**刻意**的：那边属性缺失回出厂缺省
+    （给模型与终端看"实际生效值"），这边回 None（给面板看"没拉到/未连接"）。
     """
     value = getattr(settings, spec.attr, None)
     if value is None:
@@ -121,7 +121,7 @@ def _toml_literal(spec: SettingSpec, value: Any) -> str:
 def save_setting(spec: SettingSpec, value: Any) -> bool:
     """外科式落盘单个设置项到 ~/.jarvis/settings.toml（实现委派 config_specs）。
 
-    True означает успех; при сбое IO возвращается False (вызывающий по этому признаку сообщает об ошибке, не меняя runtime).
+    返回 True 表示成功；IO 失败返回 False（调用方据此回执报错，不改运行时）。
 
     @author aceFelix
     """

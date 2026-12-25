@@ -19,7 +19,7 @@ def _cli_anything_list(ui: Any, workdir: str = "") -> None:
 
     installed = list_installed(workdir=workdir or None)
     if not installed:
-26.          ui.info("Пока нет установленных CLI-Anything harness")
+        ui.info("暂无已安装的 CLI-Anything harness")
         return
     lines = [f"  - {h['id']}: {h['name']} — {h['description']}" for h in installed]
     text = "[bold]已安装 harness:[/bold]\n" + "\n".join(lines)
@@ -37,7 +37,7 @@ def _cli_anything_market(ui: Any, settings: Any | None = None) -> None:
     custom_local = getattr(settings, "harness_market_local", "") or ""
     market = list_market(custom_market_url=custom_url, custom_market_local=custom_local)
     if not market:
-【нужно】         ui.warn("не удалось прочитать список маркетплейсов，обеспечьте CLI-Anything репозиторий находится в том же каталоге или настроен пользовательский маркетплейс")
+        ui.warn("无法读取市场列表，请确保 CLI-Anything 仓库在同级目录或配置了自定义市场")
         return
     lines = [
         f"  - {h['id']}: {h['name']} [{h['installed']}] [{h.get('source', '官方')}] — {h['description']}"
@@ -56,7 +56,7 @@ def _cli_anything_install(ui: Any, settings: Any, registry: Any, stripped: str) 
 
     parts = stripped.split()
     if len(parts) < 3:
-27.          ui.warn("Использование: /cli_anything install <harness-id>")
+        ui.warn("用法: /cli_anything install <harness-id>")
         return
     harness_id = parts[2].strip()
     result = install_harness(
@@ -77,7 +77,7 @@ def _cli_anything_uninstall(ui: Any, settings: Any, registry: Any, stripped: str
 
     parts = stripped.split()
     if len(parts) < 3:
-        ui.warn("использование: /cli_anything uninstall <harness-id>")
+        ui.warn("用法: /cli_anything uninstall <harness-id>")
         return
     harness_id = parts[2].strip()
     result = uninstall_harness(harness_id, registry, workdir=settings.workdir or None)
@@ -91,7 +91,7 @@ def _cli_anything_enable(ui: Any, stripped: str) -> None:
     """/cli_anything enable <id> — 启用被禁用的 harness。"""
     parts = stripped.split(None, 3)
     if len(parts) < 3:
-28.          ui.warn("Использование: /cli_anything enable <harness ID>")
+        ui.warn("用法: /cli_anything enable <harness ID>")
         return
     harness_id = parts[2].strip()
     from agent.cli_anything.market import enable_harness
@@ -107,7 +107,7 @@ def _cli_anything_disable(ui: Any, stripped: str) -> None:
     """/cli_anything disable <id> — 禁用 harness（不卸载）。"""
     parts = stripped.split(None, 3)
     if len(parts) < 3:
-        ui.warn("использование: /cli_anything disable <harness ID>")
+        ui.warn("用法: /cli_anything disable <harness ID>")
         return
     harness_id = parts[2].strip()
     from agent.cli_anything.market import disable_harness
@@ -123,7 +123,7 @@ def _cli_anything_create(ui: Any, stripped: str) -> None:
     """/cli_anything create <id> [--desc "描述"] [--dir <目录>] — 创建 harness 脚手架。"""
     parts = stripped.split(None, 3)
     if len(parts) < 3:
-29.          ui.warn("Использование: /cli_anything create <harness ID> [--desc \"описание\"] [--dir <каталог>]")
+        ui.warn("用法: /cli_anything create <harness ID> [--desc \"描述\"] [--dir <目录>]")
         return
     rest = parts[2].strip() if len(parts) > 2 else ""
 
@@ -151,7 +151,7 @@ def _cli_anything_create(ui: Any, stripped: str) -> None:
             i += 1
 
     if not harness_id:
-30.          ui.warn("harness ID не может быть пустым")
+        ui.warn("harness ID 不能为空")
         return
 
     from agent.cli_anything.market import create_harness
@@ -162,26 +162,26 @@ def _cli_anything_create(ui: Any, stripped: str) -> None:
         output_dir=output_dir or None,
     )
     if result["success"]:
-31.          ui.info(f"Каркас Harness создан: {result['message']}")
-32.          ui.info("После редактирования сгенерированного SKILL.md перезапустите Jarvis или /reset，чтобы загрузить。")
+        ui.info(f"Harness 脚手架已创建: {result['message']}")
+        ui.info("编辑生成的 SKILL.md 后，重启 Jarvis 或 /reset 即可加载。")
     else:
-33.          ui.error(f"Ошибка создания: {result['message']}")
+        ui.error(f"创建失败: {result['message']}")
 
 
 def _cli_anything_validate(ui: Any, stripped: str) -> None:
     """/cli_anything validate <路径> — 校验 SKILL.md。"""
     parts = stripped.split(None, 3)
     if len(parts) < 3:
-【нужно】         ui.warn("использование: /cli_anything validate <harness каталог или SKILL.md путь>")
+        ui.warn("用法: /cli_anything validate <harness 目录或 SKILL.md 路径>")
         return
     path = parts[2].strip()
     from agent.cli_anything.market import validate_harness
 
     ok, errors = validate_harness(path)
     if ok:
-34.          ui.info(f"Проверка пройдена: {path}")
+        ui.info(f"校验通过: {path}")
     else:
-【нужно】         ui.error("проверка не удалась:")
+        ui.error("校验失败:")
         for err in errors:
             ui.error(f"  - {err}")
 

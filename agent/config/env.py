@@ -46,16 +46,16 @@ def apply_env_overrides(s: "Settings") -> "Settings":
     if not s.api_key:
         for key_env in (
             # 厂商专属变量（优先级最高）
-            "DASHSCOPE_API_KEY",    # Alibaba Cloud Bailian DashScope
+            "DASHSCOPE_API_KEY",    # 阿里云百炼 DashScope
             "DEEPSEEK_API_KEY",     # DeepSeek
-            "ZAI_API_KEY",          # Zhipu AI (GLM)
+            "ZAI_API_KEY",          # 智谱 AI (GLM)
             "ANTHROPIC_API_KEY",    # Anthropic Claude
             "KIMI_API_KEY",         # Moonshot (Kimi)
             "MINIMAX_API_KEY",      # MiniMax
-            "MIMO_API_KEY",         # Xiaomi MiMo
-            "OPENAI_API_KEY",        # OpenAI официальный и совместимые сервисы (общий fallback)
-            "JARVIS_API_KEY",        # общий fallback (новое имя)
-            "MY_AGENT_API_KEY",      # общий fallback (совместимость со старым именем)
+            "MIMO_API_KEY",         # 小米 MiMo
+            "OPENAI_API_KEY",        # OpenAI 官方及兼容服务（通用兜底）
+            "JARVIS_API_KEY",        # 通用兜底（新名）
+            "MY_AGENT_API_KEY",      # 通用兜底（兼容旧名）
         ):
             kv = os.environ.get(key_env)
             if kv:

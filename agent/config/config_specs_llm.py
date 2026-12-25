@@ -42,7 +42,7 @@ def _provider_names() -> tuple[str, ...]:
                 names = [getattr(x, "name", None) for x in table]
                 if all(names):
                     return tuple(sorted(str(n) for n in names))
-    except Exception:  # noqa: BLE001 - см. docstring
+    except Exception:  # noqa: BLE001 - 见 docstring
         pass
     return ("anthropic", "dashscope", "deepseek", "mock", "openai_compatible", "zai", "zhipu")
 
@@ -56,39 +56,39 @@ LLM_SPECS: tuple[ConfigSpec, ...] = (
     # ---- 模型域（models.toml）----
     ConfigSpec(
         "vendor", "llm", "vendor", "vendor", "enum",
-        "Текущий провайдер модели", "Смена провайдера = смена набора моделей и тарификации; ошибка приведёт к сбою запроса",
+        "当前模型提供商", "换一家就等于换一套模型与计费口径；换错会导致请求失败",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_MODELS, choices=_PROVIDERS,
     ),
     ConfigSpec(
         "model", "llm", "model", "model", "str",
-        "Текущая модель", "Имя модели для следующего запроса; ошибка в имени будет отклонена эндпоинтом",
+        "当前模型", "下一轮请求使用的模型名；写错会被端点拒绝",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_MODELS,
     ),
     ConfigSpec(
         "max_tokens", "llm", "max_tokens", "max_tokens", "int",
-        "Лимит ответа за раз", "Максимальная длина ответа; меньше — обрежет длинные ответы, больше — дороже",
+        "单次回复上限", "一句话能写多长；调小会截断长回答，调大更贵",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_MODELS,
         lo=256, hi=384000, default=4096,
     ),
     ConfigSpec(
         "temperature", "llm", "temperature", "temperature", "float",
-        "Температура сэмплирования", "Ниже — стабильнее, выше — разнообразнее; около 0 — для правки кода, около 1 — для мозгового штурма",
+        "采样温度", "越低越稳、越高越发散；0 附近适合改代码，1 附近适合头脑风暴",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, store=STORE_MODELS, lo=0.0, hi=2.0,
     ),
     ConfigSpec(
         "enable_thinking", "llm", "enable_thinking", "enable_thinking", "bool",
-        "Включить размышление", "При отключении процесс размышления не выводится: сложные задачи заметно хуже, но быстрее и дешевле",
+        "是否启用思考", "关掉后不再输出思考过程，复杂任务会明显变差但更快更便宜",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_MODELS, default=True,
     ),
     ConfigSpec(
         "thinking_budget", "llm", "thinking_budget", "thinking_budget", "int",
-        "Бюджет токенов размышления", "Дольше думает — дороже; превышение бюджета обрезается, мысль резко обрывается",
+        "思考 token 预算", "想得越久越贵；超预算会被截断，表现为思路突然断掉",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_MODELS,
         lo=0, hi=64000, default=2000,
     ),
     ConfigSpec(
         "custom_models", "llm", "custom_models", "custom_models", "model_table",
-        "Пользовательская модель", "Подключить модель вне встроенного списка; добавляйте/удаляйте по одному, не заменяйте всю таблицу",
+        "自定义模型", "接一个不在内置清单里的模型；一次只增删一项，别整表换",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_MODELS,
     ),
     # ---- 设置域（settings.toml）----
@@ -97,13 +97,13 @@ LLM_SPECS: tuple[ConfigSpec, ...] = (
     # 属于"改完以为生效"的典型。要开得先给它们一个真源（映射 + 示例 + 读取点）。
     ConfigSpec(
         "profile_refine_model", "memory", "profile_refine_model", "profile_refine_model", "str",
-        "Модель для извлечения профиля", "Извлечение предпочтений обычно поручают дешёвой модели; пусто — следовать основной модели",
+        "画像提炼用的模型", "偏好提炼通常交给便宜模型；留空表示跟随主模型",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_SETTINGS,
     ),
     ConfigSpec(
         "profile_refine_provider_sdk", "memory", "profile_refine_provider_sdk",
         "profile_refine_provider_sdk", "enum",
-        "Провайдер для извлечения профиля", "В паре с предыдущим; пусто — следовать основной модели",
+        "画像提炼用的提供商", "与上一个成对；留空表示跟随主模型",
         tier=TIER_CONFIRM, apply_mode=APPLY_LLM, store=STORE_SETTINGS,
         choices=("",) + _PROVIDERS,
     ),

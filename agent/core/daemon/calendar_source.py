@@ -108,7 +108,7 @@ class CalendarSource:
 
     自动选择后端（Outlook COM 或 ICS），提供统一的事件查询接口。
 
-    использование:::
+    用法::
 
         source = CalendarSource(config=CalendarConfig(enabled=True))
         events = source.get_today_events()

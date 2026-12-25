@@ -324,13 +324,13 @@ def paste_clipboard_image(ctx: ToolContext, ui: RichCLI) -> int:
     """
     img = _load_image_from_clipboard()
     if img is None:
-        ui.warn("в буфере обмена нет изображения (или нет Pillow)")
+        ui.warn("剪贴板中没有图片（或缺少 Pillow）")
         return 0
     pending = _pending_images(ctx)
     h = _hash_image(img)
     if any(_hash_image(p) == h for p in pending):
-【нужно】         ui.info("изображение из буфера обмена уже в списке ожидающих отправки，не добавлено повторно")
+        ui.info("剪贴板图片已在待发送列表中，未重复添加")
         return 0
     pending.append(img)
-【нужно】     ui.info(f"✅ изображение из буфера обмена добавлено（ожидают отправки {len(pending)} шт.），будет отправлено со следующим сообщением")
+    ui.info(f"✅ 已添加剪贴板图片（待发送 {len(pending)} 张），随下一条消息发出")
     return 1

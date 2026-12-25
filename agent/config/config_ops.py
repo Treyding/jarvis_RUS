@@ -68,11 +68,11 @@ def render_spec_list(settings: Any, *, tiers: tuple[str, ...] = ()) -> str:
     """渲染"能改哪些、现在是多少、要不要确认"的清单。
 
     Args:
-        settings: Settings во время работы（для чтения текущих значений）.
-        tiers: какие уровни показывать; пустой кортеж = все auto + confirm（без forbidden）.
+        settings: 运行时 Settings（读当前值用）。
+        tiers: 只看哪几档；空元组 = auto + confirm 全列（不含 forbidden）。
 
     Returns:
-        Многострочный текст; если элементов нет, возвращает строку "нет настраиваемых параметров".
+        多行文本；无项时返回一句"没有可调整的配置项"。
     """
     specs = list_specs(tiers=tiers or (TIER_AUTO, TIER_CONFIRM))
     if not specs:
@@ -103,14 +103,14 @@ def apply_config_patch(
     """按协议键改一项或多项配置；失败时如实说明**哪一步**没成。
 
     Args:
-        settings: экземпляр Settings во время работы（None — в текущем контексте менять нельзя）.
-        patch: ``{ключ протокола: новое значение}``; значение должно быть уже разобранным нативным типом.
-        workdir / permission_mode: контекст журнала（используется для поиска при отмене）.
-        reason: зачем менять（пишется в журнал, чтобы потом восстановить контекст）.
-        entry: ``ENTRY_MODEL`` / ``ENTRY_TERMINAL``, в журнале различает источник.
+        settings: 运行时 Settings 实例（None 表示当前上下文改不了）。
+        patch: ``{协议键: 新值}``；值必须是已解析好的原生类型。
+        workdir / permission_mode: 账本上下文（撤销时用来定位）。
+        reason: 为什么要改（写进账本，日后回溯）。
+        entry: ``ENTRY_MODEL`` / ``ENTRY_TERMINAL``，进账本区分来源。
 
     Returns:
-        ApplyOutcome：если ``ok`` ложно, ``text`` — причина для пользователя, а не исключение.
+        ApplyOutcome：``ok`` 为假时 ``text`` 是给用户看的原因，不是异常。
     """
     if settings is None:
         return ApplyOutcome(False, "当前上下文没有配置实例，改不了配置")
@@ -186,11 +186,11 @@ def apply_config_patch(
 def parse_cli_value(spec: ConfigSpec, raw: str) -> Any:
     """把终端输入的一串字转成该配置项要的类型（随后仍走 ``validate_value``）。
 
-    Только **преобразование типов**, без проверки диапазона/формата — для этого достаточно одного места（таблица истины）.
-    Если преобразовать нельзя, вернуть как есть, чтобы ``validate_value`` выдал единый текст ошибки.
+    只做**类型转换**，不做范围/格式判定——那件事一处就够了（真源表）。
+    转不动就原样返回，让 ``validate_value`` 给出统一的错误文案。
 
-    Булево принимает ``true/false``、``on/off``、``вкл/выкл``、``да/нет``、``1/0``：
-    В терминале вводить китайские слова естественнее, чем true, а модель работает с JSON-булевыми — они не связаны.
+    布尔接受 ``true/false``、``on/off``、``开/关``、``是/否``、``1/0``：
+    终端里敲中文比敲 true 更自然，而模型走的是 JSON 布尔，两不相干。
     """
     text = raw.strip()
     if spec.kind == "bool":
@@ -223,9 +223,9 @@ def parse_cli_value(spec: ConfigSpec, raw: str) -> Any:
 def render_cli_value(spec: ConfigSpec, value: Any) -> str:
     """把值渲染成**可以再敲回去**的终端写法（`parse_cli_value` 的逆）。
 
-    Почему предпросмотр не использует исходную строку ввода: пользователь ввёл `A, B ,A`, эхо “подтвердите, выполните ещё раз：
-    `/config set k A, B ,A --yes`” заставит подумать, что грязное значение сохранится. Эхо нормализованного
-    значения даёт два плюса: копируется обратно чисто и сразу видно, что реально будет записано в файл.
+    为什么预览不用原始输入串：用户敲的是 `A, B ,A`，回显“确认请再执行：
+    `/config set k A, B ,A --yes`”会让人以为脏值会被存进去。回显规范化后的
+    值有两个好处：复制粘贴回去干净，且能当场看到实际会写进文件的内容。
     """
     if spec.kind == "bool":
         return "true" if value else "false"
@@ -245,9 +245,9 @@ def render_cli_value(spec: ConfigSpec, value: Any) -> str:
 def _snapshot_context() -> dict[str, Any]:
     """拍一张"改配置那一刻的上下文"（app + hour）给提炼用。
 
-    Намеренно делаем тяжёлое: не вызываем ничего, кроме определения активного окна в `current_context()`, а если не получилось —
-    оставляем пустым — запись с пустым контекстом не превратится в предпочтение（`_common_when` возвращает None）, это безопаснее, чем
-    "угадать условие" намного безопаснее.
+    故意做重事：不调 `current_context()` 里的前台窗口探测以外的东西，且拿不到就
+    留空——空上下文的记录不会被提炼成偏好（`_common_when` 返回 None），这比
+    "猜一个条件"安全得多。
 
     @author aceFelix
     """
@@ -263,8 +263,8 @@ def _snapshot_context() -> dict[str, Any]:
 def _forbidden_text(key: str, why: str, entry: str, fix: str = "") -> str:
     """禁改项的拒绝文案：对模型与人说两句不同的话。
 
-    Всегда должен быть **правильный способ исправления**（2026-11）: просто запретить — модель начнёт угадывать обходной путь — на практике она придумала
-    несуществующее сочетание Shift+Tab и вернулась только через 6 шагов. Способ исправления и причина из одного источника, см. FORBIDDEN_SPECS.
+    都必须带**正确改法**（2026-11）：只说不让，模型会去猜替代路径——实测它猜出过
+    不存在的 Shift+Tab 快捷键，绕了 6 步才回来。改法与理由同源，见 FORBIDDEN_SPECS。
     """
     tail = f"正确改法：{fix}" if fix else "请直接编辑 ~/.jarvis/settings.toml"
     if entry == ENTRY_MODEL:
@@ -274,7 +274,7 @@ def _forbidden_text(key: str, why: str, entry: str, fix: str = "") -> str:
 
 def _list_hint(entry: str) -> str:
     """"去哪儿看可用键"的指引（两个入口命令名不同）。"""
-    return "/config list — посмотреть доступные ключи" if entry == ENTRY_TERMINAL else "сначала посмотрите доступные ключи через ConfigList"
+    return "/config list 可查可用键" if entry == ENTRY_TERMINAL else "先用 ConfigList 查可用键"
 
 
 def _save_batch(pairs: list[tuple[ConfigSpec, Any, Any]]) -> str | None:
@@ -320,14 +320,14 @@ def _apply_modes(pairs: list[tuple[ConfigSpec, Any, Any]], settings: Any = None)
             continue
         ok, lines = run_apply_hooks(spec.apply_mode)
         if ok:
-            notes.extend(lines or ["применено сразу"])
+            notes.extend(lines or ["已当场生效"])
         elif lines:
             # 钩子在但没成功：它自己的说明就是最准的原因（比如总开关关着、
             # 根本没有总线可重装配）。此时**不能**再拼一句“宿主未接线”——
             # 那是另一回事，两句放一起会让人去查本来就没坏的接线。
-            notes.extend(f"сохранено；{line}" for line in lines)
+            notes.extend(f"已保存；{line}" for line in lines)
         else:
-            notes.append("сохранено；текущий хост не подключил обработчик применения（терминальный сценарий）, вступит в силу после перезапуска бэкенда")
+            notes.append("已保存；当前宿主没有接生效回调（终端场景），重启后端后生效")
     return notes
 
 
@@ -349,5 +349,5 @@ def _render_changes(pairs: list[tuple[ConfigSpec, Any, Any]]) -> str:
         for sp, new, old in pairs
     ]
     if len(rows) > _MAX_ROWS:
-        rows = rows[:_MAX_ROWS] + [f"- …ещё {len(pairs) - _MAX_ROWS} элементов"]
+        rows = rows[:_MAX_ROWS] + [f"- …另 {len(pairs) - _MAX_ROWS} 项"]
     return "\n".join(rows)

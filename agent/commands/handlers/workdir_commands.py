@@ -26,7 +26,7 @@ def _show(ctx: CommandContext) -> None:
     """显示当前会话、本次启动和桌面默认工作区。"""
     settings = getattr(ctx, "settings", None)
     if settings is None:
-88.          ctx.ui.warn("В текущем контексте нет экземпляра конфигурации，невозможно прочитать рабочую область")
+        ctx.ui.warn("当前上下文没有配置实例，无法读取工作区")
         return
     current = str(getattr(settings, "workdir", "") or "")
     launch = str(getattr(settings, "launch_workdir", "") or "")
@@ -71,7 +71,7 @@ def _persist(ctx: CommandContext, path: Path | None) -> bool:
     """把桌面默认工作区写入 ``[resident] default_workdir``；None 表示清空。"""
     settings = getattr(ctx, "settings", None)
     if settings is None:
-【нужно】         ctx.ui.warn("в текущем контексте нет экземпляра конфигурации，невозможно сохранить рабочую область")
+        ctx.ui.warn("当前上下文没有配置实例，无法保存工作区")
         return False
     outcome = apply_config_patch(
         settings,
@@ -98,20 +98,20 @@ async def handle_workdir(ctx: CommandContext, stripped: str) -> bool:
     arg = parts[1].strip()
     if arg.lower() in {"reset", "clear"}:
         if _persist(ctx, None):
-89.              ctx.ui.info("Рабочая область рабочего стола по умолчанию очищена；при следующем запуске рабочего стола восстановится автоматическое определение")
+            ctx.ui.info("已清除桌面默认工作区；下次桌面启动恢复自动解析")
         return True
 
     recommended = arg.lower() in {"default", "recommended"}
     path = _prepare_path(arg, recommended=recommended)
     if path is None:
-90.          ctx.ui.warn(f"Каталог недоступен：{arg}（невозможно создать или это не каталог）")
+        ctx.ui.warn(f"目录不可用：{arg}（无法创建或不是目录）")
         return True
     reason = unsafe_reason(path)
     if reason:
-1. 【нужно】         ctx.ui.warn(f"Каталог не подходит в качестве рабочей области：{reason}")
+        ctx.ui.warn(f"目录不适合作为工作区：{reason}")
         return True
     if _persist(ctx, path):
-2. 【нужно】         ctx.ui.info(f"Рабочая область по умолчанию на рабочем столе установлена：{path}（вступит в силу при следующем запуске из ярлыка）")
+        ctx.ui.info(f"桌面默认工作区已设为：{path}（下次从快捷方式启动生效）")
     return True
 
 

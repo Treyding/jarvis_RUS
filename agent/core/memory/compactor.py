@@ -77,7 +77,7 @@ _COMPACT_USER_TEMPLATE = """请将以下对话历史压缩成一段结构化摘�
 
 ### 3. 文件与代码变更
 每个涉及的文件单独列出，格式：
-- `файлпуть`
+- `文件路径`
   - 操作类型（读取/创建/修改）
   - 关键代码片段（含函数签名、类定义）
   - 变更原因
@@ -217,7 +217,7 @@ def _strip_images(messages: list[Message]) -> list[Message]:
                 new_blocks.append(
                     ToolResultContent(
                         tool_use_id=block.tool_use_id,
-                        content=block.content + "\n[рисунок пропущен]",
+                        content=block.content + "\n[附图已省略]",
                         is_error=block.is_error,
                         images=[],
                     )
@@ -294,7 +294,7 @@ async def compact_messages(
         messages: 当前完整消息列表
         keep_recent: 保留最近 N 条原消息
         max_output_tokens: 摘要输出的 token 上限
-35. 【нужно】         on_progress: обратный вызов прогресса（например ui.info）
+        on_progress: 进度回调（如 ui.info）
 
     Returns:
         CompactResult，包含压缩后的消息列表和统计
@@ -367,7 +367,7 @@ async def compact_messages(
     summary_text = (
         "[以下是对话历史的摘要，供你了解之前聊了什么]\n"
         f"{summary}\n"
-        "[конец сводки]"
+        "[摘要结束]"
     )
     # Phase 2: 注入任务预算提示
     if task_budget_remaining is not None and task_budget_remaining > 0:

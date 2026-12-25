@@ -308,13 +308,13 @@ def clean(
                     break
                 src = os.path.join(base, name)
                 if rule.protect and match_any(name, rule.protect):
-                    result.skipped.append(SkipEntry(src, f"сработало защитное правило"))
+                    result.skipped.append(SkipEntry(src, f"命中保护规则 {match_any(name, rule.protect)}"))
                     continue
                 if rule.include and os.path.isfile(src) and not match_any(name, rule.include):
                     continue
                 # 隔离区自己绝不能进清理范围，否则撤不回来
                 if _is_inside(src, str(root)):
-                    result.skipped.append(SkipEntry(src, "в изолированной зоне — обработка отклонена"))
+                    result.skipped.append(SkipEntry(src, "位于隔离区内，拒绝处理"))
                     continue
                 if not _same_drive(src, str(batch_dir)):
                     result.cross_drive = True

@@ -67,15 +67,15 @@ from agent.ui.cockpit import VisualOptions
 def _install_quiet_loop_exception_handler() -> None:
     """过滤 asyncio 关闭 async generator 时对 MCP stdio 的报错刷屏。
 
-    ``asyncio.run`` при выходе ``loop.shutdown_asyncgens()`` поочерёдно ``aclose()``
-    все async generator. MCP ``stdio_client`` anyio task group между task
-    закрытие вызовет ``BaseExceptionGroup`` (внутри ``RuntimeError: Attempted to exit
-    cancel scope in a different task``), это исключение через ``loop.call_exception_handler``
-    Выводит как "an error occurred during closing of asynchronous generator ...".
+    ``asyncio.run`` 退出时 ``loop.shutdown_asyncgens()`` 会逐个 ``aclose()``
+    所有 async generator。MCP ``stdio_client`` 的 anyio task group 跨 task
+    关闭会抛 ``BaseExceptionGroup``（内含 ``RuntimeError: Attempted to exit
+    cancel scope in a different task``），该异常经 ``loop.call_exception_handler``
+    打印成 "an error occurred during closing of asynchronous generator ..."。
 
-    Внимание: этот путь идёт через ``call_exception_handler``, **не** GC asyncgen
-    finalizer, поэтому замена finalizer в main.py / mcp_client.py не перехватывает его,
-    Нужно фильтровать в обработчике исключений loop. Ошибка возникает при завершении процесса — это просто шум.
+    注意：这条路径走的是 ``call_exception_handler``，**不是** asyncgen 的 GC
+    finalizer，所以 main.py / mcp_client.py 里替换 finalizer 的做法拦不住它，
+    必须在 loop 的异常处理器上过滤。报错发生在进程即将退出时，纯属噪音。
     """
     try:
         loop = asyncio.get_running_loop()

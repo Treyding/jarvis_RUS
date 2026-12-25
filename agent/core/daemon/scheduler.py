@@ -189,9 +189,9 @@ class Scheduler:
 
     后台 daemon 线程每秒检查到期任务，触发回调。
 
-    использование:::
+    用法::
 
-        scheduler = Scheduler(on_fire=lambda task: print(f"напомнить: {task.content}"))
+        scheduler = Scheduler(on_fire=lambda task: print(f"提醒: {task.content}"))
         scheduler.start()
         scheduler.add_task(content="开会", trigger_at="2026-06-20T15:00:00")
         # ... daemon 运行中 ...
@@ -464,7 +464,7 @@ class Scheduler:
                 self._check_and_fire()
             except Exception:
                 # 调度器不能因单次异常挂掉
-29. 【нужно】                 logger.exception("Ошибка опроса планировщика")
+                logger.exception("调度器轮询异常")
             self._stop_event.wait(timeout=1.0)
 
     def _check_and_fire(self) -> None:
@@ -515,10 +515,10 @@ class Scheduler:
                     self._tasks = merged
                     return claimed
         except TimeoutError:
-【нужно】             logger.warning("Тайм-аут файловой блокировки задачи по расписанию，этот раунд пропущен（чтобы избежать повторного выполнения）")
+            logger.warning("定时任务文件锁超时，本轮跳过（避免重复执行）")
             return []
         except Exception:
-【нужно】             logger.exception("Не удалось захватить задачу по расписанию，этот раунд пропущен")
+            logger.exception("领取定时任务失败，本轮跳过")
             return []
 
     def _fire_task(self, task: ScheduleTask) -> None:
@@ -533,7 +533,7 @@ class Scheduler:
         try:
             self._on_fire(task)
         except Exception as exc:  # noqa: BLE001 - 单任务失败不能拖垮调度器
-【нужно】             logger.exception("Ошибка обратного вызова задачи по расписанию task=%s", task.id)
+            logger.exception("定时任务回调失败 task=%s", task.id)
             self.note_result(task.id, ok=False, message=f"回调执行失败: {exc}")
 
     @classmethod
@@ -587,7 +587,7 @@ class Scheduler:
             with file_lock(_lock_file(), stale_after=60.0):
                 self._write_tasks(self._tasks)
         except Exception as exc:  # noqa: BLE001 - 保存失败不能打断工具线程
-30. 【нужно】             logger.warning("Ошибка сохранения запланированной задачи: %s", exc)
+            logger.warning("定时任务保存失败: %s", exc)
 
     def _write_tasks(self, tasks: list[ScheduleTask]) -> None:
         """原子写入任务列表：临时文件 + fsync + os.replace。"""
@@ -618,10 +618,10 @@ class Scheduler:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001 - 坏文件不该让调度器起不来
-31. 【нужно】             logger.warning("Файл запланированных задач повреждён，запуск с пустым реестром: %s", exc)
+            logger.warning("定时任务文件损坏，按空台账启动: %s", exc)
             return []
         if not isinstance(data, list):
-32. 【нужно】             logger.warning("Формат файла запланированных задач не является списком，запуск с пустым реестром")
+            logger.warning("定时任务文件格式不是列表，按空台账启动")
             return []
 
         tasks: list[ScheduleTask] = []
@@ -631,7 +631,7 @@ class Scheduler:
             try:
                 tasks.append(ScheduleTask.from_dict(item))
             except Exception:
-33. 【нужно】                 logger.exception("Пропуск повреждённой запланированной задачи: %s", item)
+                logger.exception("跳过损坏的定时任务: %s", item)
         return tasks
 
     def _load(self) -> None:
@@ -643,9 +643,9 @@ class Scheduler:
                 with file_lock(_lock_file(), stale_after=60.0):
                     self._write_tasks(self._tasks)
             except TimeoutError:
-【нужно】                 logger.warning("Тайм-аут файловой блокировки при загрузке задач по расписанию，сначала использовать реестр в памяти")
+                logger.warning("加载定时任务时文件锁超时，先使用内存台账")
             except Exception as exc:  # noqa: BLE001
-【нужно】                 logger.warning("Ошибка записи обратно после загрузки задач по расписанию: %s", exc)
+                logger.warning("加载定时任务后写回失败: %s", exc)
 
     def _apply_startup_policy(self) -> None:
         """启动时的状态修复：过期 running → failed，一次性错过按策略处理。"""

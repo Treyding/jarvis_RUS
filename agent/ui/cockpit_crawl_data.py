@@ -1,7 +1,7 @@
 """爬虫驾驶舱的纯逻辑层：URL 截断、滚动窗口、汇总与统计文案。
 
 不依赖 Tk，可单独单测；``cockpit_crawl`` 只负责绘制与事件，把这些函数
-7.  Реэкспортировать для сохранения существующего пути импорта（``from agent.ui.cockpit_crawl import summarize``）。
+再导出以保持既有导入路径（``from agent.ui.cockpit_crawl import summarize``）。
 
 2026-11-10 拆出：``cockpit_crawl.py`` 涨到 1070 行触发 900 行门禁
 （``tests/test_engine_split_guards.py``），按"纯逻辑 / Tk 视图"分层拆包。

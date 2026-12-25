@@ -35,40 +35,40 @@ def _show_mcp(ui: Any, mcp_client: Any) -> None:
     from agent.core.extensions.mcp_client import mcp_config_path, load_mcp_config
 
     config_path = mcp_config_path()
-54.      ui.info(f"Конфигурационный файл MCP: {config_path}")
+    ui.info(f"MCP 配置文件: {config_path}")
     exists = "✓" if config_path.exists() else "✗"
-55.      ui.info(f"  Конфигурационный файл существует: {exists}")
+    ui.info(f"  配置文件存在: {exists}")
 
     if mcp_client is None:
-56.          ui.info("MCP не включён（settings.enable_mcp=false или ошибка запуска）")
+        ui.info("MCP 未启用（settings.enable_mcp=false 或启动异常）")
         return
 
     if not mcp_client.available:
-57.          ui.info("MCP SDK не установлен（pip install mcp для включения）")
+        ui.info("MCP SDK 未安装（pip install mcp 启用）")
         return
 
     config = load_mcp_config()
     if not config:
-58.          ui.info("（Нет конфигурации MCP server。Отредактируйте указанный файл для добавления конфигурации mcpServers。）")
+        ui.info("（无 MCP server 配置。编辑上述文件添加 mcpServers 配置。）")
         return
 
-59.      ui.info(f"\nНастроенные server（{len(config)} шт.）:")
+    ui.info(f"\n配置的 server（{len(config)} 个）:")
     connections = {c.name: c for c in mcp_client.list_connections()}
     errors = getattr(mcp_client, "last_errors", {}) or {}
     for name in config:
         conn = connections.get(name)
         if conn and conn.connected:
             # 不用 [name]：rich 会把方括号当 markup，导致 server 名被吞掉。
-60.              ui.info(f"  {name} ✓ подключён（{len(conn.tools)} инструментов）")
+            ui.info(f"  {name} ✓ 已连接（{len(conn.tools)} 个工具）")
             for t in conn.tools:
                 ui.info(f"      - {t.name}: {t.description[:60]}")
         else:
-61.              ui.info(f"  {name} ✗ не подключён")
+            ui.info(f"  {name} ✗ 未连接")
             if errors.get(name):
-62.                  ui.info(f"      Причина：{errors[name]}")
+                ui.info(f"      原因：{errors[name]}")
 
     total_tools = sum(len(c.tools) for c in connections.values())
-63.      ui.info(f"\nВсего {len(connections)} подключено，{total_tools} инструментов")
+    ui.info(f"\n共 {len(connections)} 个已连接，{total_tools} 个工具")
 
 
 async def handle_mcp(ctx: "CommandContext", stripped: str) -> bool:
@@ -123,14 +123,14 @@ def _parse_server_args(ui: Any, tokens: list[str], action: str) -> dict[str, Any
             try:
                 port = int(tokens[i + 1])
             except ValueError:
-【нужно】                 ui.warn(f"неверный номер порта: {tokens[i + 1]}")
+                ui.warn(f"端口号无效: {tokens[i + 1]}")
                 return None
             i += 2
         elif tok == "--pid" and i + 1 < len(tokens):
             try:
                 pid = int(tokens[i + 1])
             except ValueError:
-【нужно】                 ui.warn(f"PID неверен: {tokens[i + 1]}")
+                ui.warn(f"PID 无效: {tokens[i + 1]}")
                 return None
             i += 2
         elif tok == "--command" and i + 1 < len(tokens):
@@ -140,14 +140,14 @@ def _parse_server_args(ui: Any, tokens: list[str], action: str) -> dict[str, Any
             try:
                 wait_seconds = int(tokens[i + 1])
             except ValueError:
-【нужно】                 ui.warn(f"неверное число секунд ожидания: {tokens[i + 1]}")
+                ui.warn(f"等待秒数无效: {tokens[i + 1]}")
                 return None
             i += 2
         elif not tok.startswith("-") and not project_dir:
             project_dir = tok
             i += 1
         else:
-            ui.warn(f"неизвестнопараметр: {tok}")
+            ui.warn(f"未知参数: {tok}")
             return None
 
     args: dict[str, Any] = {
@@ -190,23 +190,23 @@ async def _run_dev_server(
 
     perm = tool.check_permissions(args, tctx)
     if perm.behavior.value == "ask":
-        ui.info(perm.message or f"запрос{action_label}")
+        ui.info(perm.message or f"请求{action_label}")
         try:
-            ans = input(f"подтвердить{action_label}? (y/n): ").strip().lower()
+            ans = input(f"确认{action_label}? (y/n): ").strip().lower()
         except EOFError:
             ans = "y"
         if ans not in ("y", "yes", "是"):
-【нужно】             ui.info("отменено")
+            ui.info("已取消")
             return
 
     try:
         result = await tool.call(args, tctx)
     except Exception as e:
-        ui.error(f"{action_label}сбой: {e}")
+        ui.error(f"{action_label}失败: {e}")
         return
 
     if result.is_error:
-        ui.error(f"{action_label}сбой:\n{result.data}")
+        ui.error(f"{action_label}失败:\n{result.data}")
         return
 
     ui.info(result.data)

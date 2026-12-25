@@ -216,7 +216,7 @@ def match_skills_for_message(text: str, workdir: str) -> str:
     for s in matched:
         parts.append(f"## 技能: {s.name}")
         if s.description:
-            parts.append(f"**описание**: {s.description}")
+            parts.append(f"**描述**: {s.description}")
         parts.append("")
         parts.append(s.content)
         parts.append("")

@@ -201,7 +201,7 @@ def register_vision_tools(registry, watcher_factory=None) -> int:
     """注册视觉监控工具。返回注册数。
 
     Args:
-        registry: ToolRegistry экземпляр。
+        registry: ToolRegistry 实例。
         watcher_factory: 返回 VisionWatcher 实例的可调用对象（daemon 注入）。
             None 时工具可注册但调用会报错（仅 daemon 模式可用）。
     """

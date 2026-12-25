@@ -109,7 +109,7 @@ def pick_session(
         # 消息数
         count = s.get("message_count", 0)
         tk.Label(
-            row, text=f"{count} записей",
+            row, text=f"{count}条",
             fg=SEL_FG if is_selected else DIM,
             bg=bg, font=("Microsoft YaHei", 9), width=4, anchor="e",
         ).pack(side=tk.LEFT)
@@ -189,7 +189,7 @@ def pick_session(
     btn_frame.pack(fill=tk.X, padx=12, pady=(4, 8))
 
     tk.Button(
-        btn_frame, text="отмена (Esc)", command=_cancel,
+        btn_frame, text="取消 (Esc)", command=_cancel,
         bg="#21262d", fg=DIM,
         activebackground="#30363d", activeforeground=FG,
         relief=tk.FLAT, bd=0, padx=16, pady=4,
@@ -197,7 +197,7 @@ def pick_session(
     ).pack(side=tk.RIGHT, padx=(6, 0))
 
     tk.Button(
-        btn_frame, text="подтвердить (Enter)", command=_confirm,
+        btn_frame, text="确认 (Enter)", command=_confirm,
         bg=ACCENT, fg="#0d1117",
         activebackground="#7dd8ff", activeforeground="#0d1117",
         relief=tk.FLAT, bd=0, padx=16, pady=4,

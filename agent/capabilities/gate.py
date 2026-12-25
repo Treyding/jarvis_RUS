@@ -70,8 +70,8 @@ def _module_state(name: str) -> str:
 def _browser_kernels() -> dict[str, str]:
     """检查 playwright 双内核目录（无头壳 + 完整 chromium）。
 
-    Соглашение о путях как в probe: приоритет ``PLAYWRIGHT_BROWSERS_PATH``, иначе платформенное значение по умолчанию.
-    serve_entry в frozen-состоянии указывает эту переменную на поставляемый с пакетом ``ms-playwright``.
+    路径口径与 probe 一致：优先 ``PLAYWRIGHT_BROWSERS_PATH``，否则按平台默认。
+    serve_entry 在冻结态会把该变量指向随包的 ``ms-playwright``。
     """
     env = os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "").strip()
     if env:
@@ -99,7 +99,7 @@ def evaluate(reports: dict[str, Any]) -> dict[str, Any]:
     """根据能力报告与模块直查，产出打包门禁结论。
 
     Args:
-        reports: возвращаемое значение ``probe.check_all()``（имя возможности → CapabilityReport）。
+        reports: ``probe.check_all()`` 的返回值（能力名 → CapabilityReport）。
 
     Returns:
         ``{"ok": bool, "failures": [...], "modules": {...}, "browsers": {...},

@@ -31,14 +31,14 @@ async def _connect_phone(
     try:
         from agent.bridge import start_bridge_in_thread, stop_bridge
     except ImportError as e:
-【нужно】         ui.error(f"модуль совместной работы между устройствами недоступен: {e}")
+        ui.error(f"跨设备协同模块不可用: {e}")
         return
 
     try:
         import qrcode  # type: ignore[import-not-found]
     except ImportError:
-【нужно】         ui.error("не хватает qrcode библиотеки，запустите: pip install qrcode")
-【нужно】         ui.info("после установки можно использовать /connect-phone для генерации QR-кода и подключения сканированием")
+        ui.error("缺少 qrcode 库，请运行: pip install qrcode")
+        ui.info("安装后即可用 /connect-phone 生成二维码扫码连接")
         return
 
     stop_bridge()
@@ -54,9 +54,9 @@ async def _connect_phone(
 
     url = server.url
 
-【нужно】     ui.info("🌐 совместная работа между устройствами запущена")
-69.      ui.info(f"   Доступ с телефона: {url}")
-    ui.info("   телефон и ПК должны быть в одной локальной сети (Wi-Fi)")
+    ui.info("🌐 跨设备协同已启动")
+    ui.info(f"   手机访问: {url}")
+    ui.info("   手机和电脑需在同一局域网（Wi-Fi）")
 
     try:
         qr = qrcode.QRCode(
@@ -89,10 +89,10 @@ async def _connect_phone(
             lines.append(line)
         ui.info("\n" + "\n".join(lines))
     except Exception as e:
-【нужно】         ui.warn(f"не удалось сгенерировать QR-код: {e}")
+        ui.warn(f"二维码生成失败: {e}")
 
-【нужно】     ui.info("подсказка: отсканируйте телефоном или вручную откройте указанный выше URL чтобы начать диалог")
-    ui.info("      введите /connect-phone — QR-код будет сгенерирован заново")
+    ui.info("提示: 手机扫码或手动访问上方 URL 即可开始对话")
+    ui.info("      输入 /connect-phone 可重新生成二维码")
 
 
 async def handle_connect_phone(ctx: "CommandContext", stripped: str) -> bool:

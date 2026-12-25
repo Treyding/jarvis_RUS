@@ -59,7 +59,7 @@ def save_tool_result(task_id: str, text: str) -> Path | None:
         path.write_text(str(text or ""), encoding="utf-8")
         return path
     except Exception as exc:  # noqa: BLE001 - 落盘失败只是少一份全文
-        logger.warning("запись результата запланированного инструмента не удалась task=%s: %s", task_id, exc)
+        logger.warning("定时工具结果落盘失败 task=%s: %s", task_id, exc)
         return None
 
 
@@ -135,18 +135,18 @@ class ScheduledJobWorker:
         except Exception as exc:  # noqa: BLE001 - 单任务失败不能打断调度器
             message = str(exc)
             self._scheduler.note_result(task.id, ok=False, message=message)
-            logger.warning("сбой запланированной задачи task=%s action=%s: %s",
+            logger.warning("定时任务失败 task=%s action=%s: %s",
                            task.id, task.action, message)
             self._emit(
                 kind=SCHEDULED_JOB_KIND,
                 title=SCHEDULED_JOB_TITLE,
-                text=f"⏰ {task.content} выполнениесбой：{message}",
+                text=f"⏰ {task.content} 执行失败：{message}",
                 task_id=task.id,
             )
             return
 
         self._scheduler.note_result(task.id, ok=True)
-        logger.info("запланированная задача выполнена task=%s action=%s", task.id, task.action)
+        logger.info("定时任务已执行 task=%s action=%s", task.id, task.action)
         result_path = None
         if task.action == ACTION_RUN_TOOL:
             result_path = save_tool_result(task.id, summary)

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from agent.commands.router import CommandContext
 
 _USAGE = (
-    "использование:\n"
+    "用法：\n"
     "  /me                         查看当前用户资料\n"
     "  /me init                    交互式重跑姓名/性别/称呼三问\n"
     "  /me set name <值>           修改姓名\n"
@@ -89,7 +89,7 @@ def _rebuild_prompt(ctx: CommandContext) -> bool:
             loop._system = prompt
         return True
     except Exception as exc:  # noqa: BLE001 - 写盘已成功，刷新失败只影响本轮
-【нужно】         ctx.ui.warn(f"профиль сохранён，но обновление подсказки текущей сессии не удалось（вступит в силу после перезапуска）：{type(exc).__name__}")
+        ctx.ui.warn(f"身份已保存，但当前会话提示词刷新失败（重启后生效）：{type(exc).__name__}")
         return False
 
 
@@ -110,23 +110,23 @@ def _save_and_report(
 
 def _handle_set(ctx: CommandContext, parts: list[str]) -> bool:
     if len(parts) < 4:
-【нужно】         ctx.ui.warn("использование：/me set <name|gender|address> <значение>")
+        ctx.ui.warn("用法：/me set <name|gender|address> <值>")
         return True
     field = parts[2].lower()
     if field not in _FIELDS:
-        ctx.ui.warn("поддерживаются только поля name / gender / address")
+        ctx.ui.warn("字段只支持 name / gender / address")
         return True
     value = parts[3].strip()
     patch, error = identity.validate_identity_patch({field: value})
     if error:
-        ctx.ui.warn(f"{field} не изменено:{error}")
+        ctx.ui.warn(f"{field} 未修改：{error}")
         return True
     current = identity.load_identity()
     before = getattr(current, field)
     setattr(current, field, patch[field])
     if not current.onboarding_status:
         current.onboarding_status = identity.STATUS_COMPLETED
-    if not _save_and_report(ctx, current, action="обновлено"):
+    if not _save_and_report(ctx, current, action="更新"):
         return True
     ctx.ui.info(
         f"  {_esc(field)}：{_esc(_display_value(field, before))} → "
@@ -137,13 +137,13 @@ def _handle_set(ctx: CommandContext, parts: list[str]) -> bool:
 
 def _handle_clear(ctx: CommandContext, parts: list[str]) -> bool:
     if len(parts) < 3 or parts[2].lower() not in _FIELDS:
-        ctx.ui.warn("использование: /me clear <name|gender|address>")
+        ctx.ui.warn("用法：/me clear <name|gender|address>")
         return True
     field = parts[2].lower()
     current = identity.load_identity()
     before = getattr(current, field)
     setattr(current, field, "")
-    if not _save_and_report(ctx, current, action="очистить"):
+    if not _save_and_report(ctx, current, action="清空"):
         return True
     ctx.ui.info(
         f"  {_esc(field)}：{_esc(_display_value(field, before))} → （未设置）"
@@ -153,8 +153,8 @@ def _handle_clear(ctx: CommandContext, parts: list[str]) -> bool:
 
 def _handle_reset(ctx: CommandContext, parts: list[str]) -> bool:
     if len(parts) < 3 or parts[2].lower() != "yes":
-【нужно】         ctx.ui.info("будут очищены имя、пол、обращение，и будет разрешён повторный запрос при следующем запуске。")
-        ctx.ui.info("подтвердитьвыполнение：/me reset yes")
+        ctx.ui.info("将清空姓名、性别、称呼，并允许下次启动重新询问。")
+        ctx.ui.info("确认执行：/me reset yes")
         return True
     current = identity.load_identity()
     current.name = ""
@@ -163,18 +163,18 @@ def _handle_reset(ctx: CommandContext, parts: list[str]) -> bool:
     current.onboarding_status = ""
     if not _save_and_report(ctx, current, action="重置"):
         return True
-【нужно】     ctx.ui.info("  при следующем интерактивном запуске будут повторно запрошены данные пользователя")
+    ctx.ui.info("  下次交互式启动会重新询问用户资料")
     return True
 
 
 def _handle_init(ctx: CommandContext) -> bool:
     if not identity.can_prompt():
-【нужно】         ctx.ui.warn("текущий хост не поддерживает интерактивный ввод，используйте /me set name|gender|address")
+        ctx.ui.warn("当前宿主不支持交互式输入，请使用 /me set name|gender|address")
         return True
     try:
         identity.run_identity_onboarding(ctx.ui)
     except Exception as exc:  # noqa: BLE001 - 桌面桥接层会用专用异常禁止交互
-【нужно】         ctx.ui.warn(f"текущий хост не может завершить интерактивное сопровождение：{type(exc).__name__}")
+        ctx.ui.warn(f"当前宿主无法完成交互式引导：{type(exc).__name__}")
         return True
     _rebuild_prompt(ctx)
     return True

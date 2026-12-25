@@ -41,14 +41,14 @@ def render_builtin_model_list(ui, models: Mapping[str, str], current: str) -> No
 
         table = Table(title="可选模型", show_header=True)
         table.add_column("模型", style="cyan", no_wrap=True)
-        table.add_column("описание", style="dim")
+        table.add_column("说明", style="dim")
         for name, desc in models.items():
-            marker = " ★ текущий" if name == current else ""
+            marker = " ★ 当前" if name == current else ""
             table.add_row(name + marker, str(desc))
         ui._console.print(table)
         return
 
-    print("[доступные модели]")
+    print("[可选模型]")
     for name, desc in models.items():
-        mark = " ★ текущий" if name == current else ""
+        mark = " ★ 当前" if name == current else ""
         print(f"  {name}{mark}  — {desc}")

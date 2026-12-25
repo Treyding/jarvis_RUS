@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         print(status_text())
         return 0
     else:
-60. 【нужно】         print("Использование：python -m agent.resident.autostart install|uninstall|status")
+        print("用法：python -m agent.resident.autostart install|uninstall|status")
         return 2
     print(("✓ " if ok else "✗ ") + msg)
     return 0 if ok else 1

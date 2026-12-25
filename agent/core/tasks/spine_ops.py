@@ -340,7 +340,7 @@ def control_goal(goal_id: str, action: str, *, store: Any | None = None) -> OpRe
     saved = store.update(goal.id, _mutate)
     if saved is None:
         return OpResult(ok=False, message=f"操作未落盘：〔{goal.id}〕（台账读写失败）")
-    woke = _wake(f"цель {goal.id} {action}")
+    woke = _wake(f"目标 {goal.id} {action}")
     note = {
         "pause": "已暂停（驱动器不再推进）",
         "resume": "已恢复",
@@ -351,7 +351,7 @@ def control_goal(goal_id: str, action: str, *, store: Any | None = None) -> OpRe
     # 永远不会来的结果（驱动器未装配时只能写入台账，不能谎称“已在推”）。
     if action in ("advance", "resume") and not woke:
         note += "（当前没有驱动线程，需先开 [tasks] enabled 才会真的执行）"
-    return OpResult(ok=True, message=f"цель〔{goal.id}〕{note}", goal=saved)
+    return OpResult(ok=True, message=f"目标〔{goal.id}〕{note}", goal=saved)
 
 
 # ---- 只读视图：给 /tasks show、工具与 RPC 共用 ----

@@ -196,7 +196,7 @@ class PluginManager:
                     results.append(manifest)
                     seen.add(name)
                 except Exception as e:
-【нужно】                     logger.warning("Чтение локального плагина %s не удалось: %s", manifest_path, e)
+                    logger.warning("读取本地插件 %s 失败: %s", manifest_path, e)
 
         # 2) 读取本地 marketplace.json（补充）
         market_file = root / "marketplace.json"
@@ -222,7 +222,7 @@ class PluginManager:
                     results.append(entry)
                     seen.add(name)
             except Exception as e:
-【нужно】                 logger.warning("Чтение локального marketplace.json %s не удалось: %s", market_file, e)
+                logger.warning("读取本地 marketplace.json %s 失败: %s", market_file, e)
 
         return results
 
@@ -285,8 +285,8 @@ class PluginManager:
                 env={**__import__("os").environ, "GIT_SSL_NO_VERIFY": "1"},
             )
             if result.returncode != 0:
-                err = result.stderr.strip() or "git clone сбой"
-                return False, f"git clone сбой: {err}"
+                err = result.stderr.strip() or "git clone 失败"
+                return False, f"git clone 失败: {err}"
         except FileNotFoundError:
             return False, "未找到 git 命令，请安装 Git 后再试。"
         except subprocess.TimeoutExpired:

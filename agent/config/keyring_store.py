@@ -52,11 +52,11 @@ def store_api_key(vendor: str, api_key: str) -> bool:
     """将 API Key 存储到系统凭据管理器。
 
     Args:
-        vendor: имя провайдера (например, dashscope / deepseek)
-        api_key: API Key в открытом виде
+        vendor: 厂商名（如 dashscope / deepseek）
+        api_key: API Key 明文
 
     Returns:
-        True означает успешное сохранение
+        True 表示存储成功
 
     @author aceFelix
     """
@@ -65,16 +65,16 @@ def store_api_key(vendor: str, api_key: str) -> bool:
 
     kr = _get_keyring()
     if kr is None:
-3. 【нужно】         logger.debug("keyring недоступен，API Key будет записан в TOML открытым текстом")
+        logger.debug("keyring 不可用，API Key 将写入 TOML 明文")
         return False
 
     username = _VENDOR_USER_MAP.get(vendor, f"api_key_{vendor}")
     try:
         kr.set_password(_SERVICE_NAME, username, api_key)
-4. 【нужно】         logger.debug("keyring: сохранён %s API Key", vendor)
+        logger.debug("keyring: 已存储 %s 的 API Key", vendor)
         return True
     except Exception as e:
-5. 【нужно】         logger.warning("Ошибка сохранения keyring (%s): %s", vendor, e)
+        logger.warning("keyring 存储失败 (%s): %s", vendor, e)
         return False
 
 
@@ -82,10 +82,10 @@ def load_api_key(vendor: str) -> str | None:
     """从系统凭据管理器读取 API Key。
 
     Args:
-        vendor: имя провайдера
+        vendor: 厂商名
 
     Returns:
-        API Key в открытом виде; если отсутствует или недоступен — вернуть None
+        API Key 明文，不存在或不可用时返回 None
 
     @author aceFelix
     """
@@ -97,10 +97,10 @@ def load_api_key(vendor: str) -> str | None:
     try:
         key = kr.get_password(_SERVICE_NAME, username)
         if key:
-6. 【нужно】             logger.debug("keyring: прочитан %s API Key", vendor)
+            logger.debug("keyring: 已读取 %s 的 API Key", vendor)
         return key
     except Exception as e:
-7. 【нужно】         logger.debug("Ошибка чтения keyring (%s): %s", vendor, e)
+        logger.debug("keyring 读取失败 (%s): %s", vendor, e)
         return None
 
 

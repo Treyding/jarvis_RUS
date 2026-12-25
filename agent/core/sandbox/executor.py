@@ -97,7 +97,7 @@ class SandboxExecutor:
     - Linux: resource.setrlimit（RLIMIT_AS/CPU/NPROC）
     - macOS: sandbox-exec + resource.setrlimit
 
-    использование:::
+    用法::
 
         executor = SandboxExecutor(config)
         result = await executor.run("npm install", cwd="/home/user/project")
@@ -147,11 +147,11 @@ class SandboxExecutor:
             return await self._run_normal(command, cwd, env, timeout)
 
         if self.is_excluded(command):
-45. 【нужно】             logger.debug(f"[Sandbox] Команда исключена，обычное выполнение: {command[:60]}")
+            logger.debug(f"[Sandbox] 命令被排除，普通执行: {command[:60]}")
             return await self._run_normal(command, cwd, env, timeout)
 
         if not self.available:
-46. 【нужно】             logger.debug("[Sandbox] Платформа не поддерживает песочницу，откат к обычному выполнению")
+            logger.debug("[Sandbox] 平台不支持沙箱，回退普通执行")
             return await self._run_normal(command, cwd, env, timeout)
 
         # 分平台执行
@@ -193,7 +193,7 @@ class SandboxExecutor:
             job_handle = self._create_job_object()
             if job_handle is None:
                 # Job Object 创建失败，回退普通执行
-【нужно】                 logger.warning("[Sandbox] Не удалось создать Job Object，откат к обычному выполнению")
+                logger.warning("[Sandbox] Job Object 创建失败，回退普通执行")
                 return await self._run_normal(command, cwd, env, timeout)
 
             # 启动进程（挂起状态）；stdin 显式 DEVNULL 不继承宿主管道 stdin
@@ -254,7 +254,7 @@ class SandboxExecutor:
         except FileNotFoundError as e:
             return SandboxResult(error=f"找不到 shell: {e}", sandboxed=True)
         except Exception as e:
-【нужно】             logger.error(f"[Sandbox] Исключение при выполнении: {e}")
+            logger.error(f"[Sandbox] 执行异常: {e}")
             return SandboxResult(error=str(e), sandboxed=True)
         finally:
             if job_handle:
@@ -397,7 +397,7 @@ class SandboxExecutor:
         except FileNotFoundError as e:
             return SandboxResult(error=f"找不到 shell: {e}", sandboxed=True)
         except Exception as e:
-【нужно】             logger.error(f"[Sandbox] Исключение при выполнении в песочнице Unix: {e}")
+            logger.error(f"[Sandbox] Unix 沙箱执行异常: {e}")
             return SandboxResult(error=str(e), sandboxed=True)
 
         try:
@@ -427,7 +427,7 @@ class SandboxExecutor:
 
         # 检测资源超限（Unix 下超过 rlimit 会收到 SIGKILL/SIGXCPU）
         resource_exceeded = False
-        if code == -9 or code == 137:  # SIGKILL (OOM killer или rlimit)
+        if code == -9 or code == 137:  # SIGKILL (OOM killer 或 rlimit)
             resource_exceeded = True
         elif code == -24 or code == 152:  # SIGXCPU
             resource_exceeded = True

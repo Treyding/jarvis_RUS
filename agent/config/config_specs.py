@@ -142,81 +142,81 @@ _BASE_SPECS: tuple[ConfigSpec, ...] = (
     # ---- 声音表达层（auto，live）----
     ConfigSpec(
         "tts_volume", "tts", "volume", "tts_volume", "int",
-        "Громкость озвучивания", "Насколько громко системное чтение вслух（0 — без звука / 100 — максимум）",
+        "播报音量", "系统朗读时有多大声音（0 静音 / 100 最大）",
         panels=_DESKTOP, lo=0, hi=100, default=50,
     ),
     ConfigSpec(
         "tts_speech_rate", "tts", "speech_rate", "tts_speech_rate", "float",
-        "Множитель скорости речи", "Скорость чтения: 1.0 — обычная, больше — быстрее",
+        "语速倍率", "朗读速度，1.0 是常速，越大越快",
         panels=_DESKTOP, lo=0.5, hi=2.0, default=1.0,
     ),
     ConfigSpec(
         "proactive_tts_enabled", "daemon", "proactive_tts_enabled",
         "proactive_tts_enabled", "bool",
-        "Озвучивать активные уведомления", "Если выключить, активные напоминания только на экране, без чтения（тихо, но сообщения не теряются）",
+        "主动播报是否出声", "关掉后主动提醒只上屏、不朗读（静默但不丢消息）",
         panels=_DESKTOP, default=True,
     ),
     # ---- 简报 / 截止日期（auto，reschedule）----
     ConfigSpec(
         "briefing_enabled", "daemon", "briefing_enabled", "briefing_enabled", "bool",
-        "Включить ежедневную сводку", "Каждый день в фиксированное время озвучивать обзор дня（напоминания/праздники/сроки/расписание）",
+        "每日简报开关", "每天固定时间播一次今日概览（提醒/节假日/截止/日程）",
         apply_mode=APPLY_RESCHEDULE, panels=_DESKTOP, default=False,
     ),
     ConfigSpec(
         "briefing_time", "daemon", "briefing_time", "briefing_time", "time",
-        "Время сводки", "Во сколько озвучивать ежедневную сводку（HH:MM, 24-часовой формат）",
+        "简报时间", "每日简报在几点播（HH:MM，24 小时制）",
         apply_mode=APPLY_RESCHEDULE, panels=_DESKTOP, default="08:30",
     ),
     ConfigSpec(
         "deadline_enabled", "deadline", "enabled", "deadline_enabled", "bool",
-        "Включить напоминания о сроках", "Ежедневно проверять сроки и напоминать（градация 7/3/1/0 дней）",
+        "截止日期提醒开关", "是否每天检查截止日期并提醒（7/3/1/0 天分级）",
         apply_mode=APPLY_RESCHEDULE, panels=_DESKTOP, default=False,
     ),
     ConfigSpec(
         "deadline_check_time", "deadline", "check_time", "deadline_check_time", "time",
-        "Время проверки сроков", "Во сколько ежедневно проверять активные сроки（HH:MM）",
+        "截止日期检查时间", "每天几点检查一遍活跃截止日期（HH:MM）",
         apply_mode=APPLY_RESCHEDULE, panels=_DESKTOP, default="09:00",
     ),
     # ---- 感知层逐源（auto，percept）----
     ConfigSpec(
         "window_enabled", "percept", "window_enabled", "percept_window_enabled", "bool",
-        "Мониторинг активного окна", "Записывать「в какое приложение переключились」; заголовки обезличиваются, для приложений-паролей ноль событий",
+        "前台窗口感知", "记「切到哪个应用」；标题脱敏、密码类应用零事件",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT,
     ),
     ConfigSpec(
         "file_enabled", "percept", "file_enabled", "percept_file_enabled", "bool",
-        "Мониторинг накопления каталогов", "Следить за новыми файлами в белом списке каталогов（сначала настроить отслеживаемые каталоги）",
+        "目录堆积感知", "盯白名单目录的新增文件（需先配守望目录）",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT,
     ),
     ConfigSpec(
         "vcs_enabled", "percept", "vcs_enabled", "percept_vcs_enabled", "bool",
-        "Мониторинг состояния репозиториев", "Запускать только две read-only команды git status / stash list",
+        "仓库状况感知", "只跑 git status / stash list 两条只读命令",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT,
     ),
     ConfigSpec(
         "mail_enabled", "percept", "mail_enabled", "percept_mail_enabled", "bool",
-        "Мониторинг важных писем", "IMAP читает только заголовки конвертов（сначала настроить почту）",
+        "重要来信感知", "IMAP 只读取信封头（需先配邮箱）",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT,
     ),
     ConfigSpec(
         "vision_enabled", "percept", "vision_enabled", "percept_vision_enabled", "bool",
-        "Мониторинг присутствия через камеру", "Единственный источник, который обращается к камере; изображение не покидает устройство",
+        "摄像头在场感知", "唯一会碰摄像头的源，画面不出本机",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=False,
     ),
     ConfigSpec(
         "calendar_enabled", "percept", "calendar_enabled", "percept_calendar_enabled",
-        "bool", "Мониторинг событий календаря", "Когда событие входит в окно раннего оповещения, сообщить один раз（бэкенд берёт раздел [calendar]）",
+        "bool", "日历事件感知", "日程进入提前窗口时报一次（后端取 [calendar] 段）",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=False,
     ),
     ConfigSpec(
         "system_enabled", "percept", "system_enabled", "percept_system_enabled", "bool",
-        "Мониторинг системных ресурсов", "Предупреждения по порогам CPU/память/диск（пороги берутся из группы [monitor]）",
+        "系统资源感知", "CPU/内存/磁盘阈值告警（阈值取 [monitor] 那一组）",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=False,
     ),
     ConfigSpec(
         "window_linger_minutes", "percept", "window_linger_minutes",
         "percept_window_linger_minutes", "int",
-        "Порог напоминания о пребывании（минуты）", "Напоминать, только если в одном приложении задержались дольше; 0 = не напоминать",
+        "停留提醒阈值（分钟）", "同一应用停留超过这么久才提一句，0 = 不提",
         apply_mode=APPLY_PERCEPT, panels=_PERCEPT, lo=0, hi=1440, default=0,
     ),
     # ---- 感知层：面板早就能改、但 P1 真源表里没登记的那 6 项（P2 补齐）----
@@ -225,85 +225,85 @@ _BASE_SPECS: tuple[ConfigSpec, ...] = (
     # 名单类与摄像头时长改的是“看什么/看多久”，归 confirm；留痕开关归 forbidden。
     ConfigSpec(
         "file_watch_dirs", "percept", "file_watch_dirs", "percept_file_watch_dirs", "list",
-        "Отслеживаемые каталоги", "Мониторинг накопления следит только за этими абсолютными путями; пусто = ни за одним каталогом",
+        "守望目录", "目录堆积只盯这几个绝对路径；空 = 一个目录也不盯",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=(),
     ),
     ConfigSpec(
         "vcs_repos", "percept", "vcs_repos", "percept_vcs_repos", "list",
-        "Зарегистрированные репозитории", "Мониторинг состояния проверяет только эти репозитории（абсолютные пути）; пусто = не проверять ни один",
+        "登记仓库", "仓库状况只查这几个仓（绝对路径）；空 = 一个也不查",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=(),
     ),
     ConfigSpec(
         "mail_watch_senders", "percept", "mail_watch_senders",
         "percept_mail_watch_senders", "list",
-        "Белый список отправителей", "Важные письма сообщаются только от этих отправителей; пусто = не фильтровать отправителей",
+        "发件人白名单", "重要来信只报这几个发件人；空 = 不筛发件人",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=(),
     ),
     ConfigSpec(
         "window_exclude_apps", "percept", "window_exclude_apps",
         "percept_window_exclude_apps", "list",
-        "Исключённые приложения", "Перечисленные здесь приложения не записываются вообще（менеджеры паролей и т.п.）",
+        "排除应用", "列在这里的应用全程不记（密码管理器等）",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=(),
     ),
     ConfigSpec(
         "vision_auto_stop_minutes", "percept", "vision_auto_stop_minutes",
         "percept_vision_auto_stop_minutes", "int",
-        "Автозакрытие камеры при простое（минуты）", "Если никого и ничего нет столько времени — освободить камеру; 0 = не закрывать автоматически",
+        "摄像头空闲自动关闭（分钟）", "没人也没动静这么久就松开摄像头，0 = 不自动关闭",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, panels=_PERCEPT,
         lo=0, hi=1440, default=0,
     ),
     ConfigSpec(
         "log_events", "percept", "log_events", "percept_log_events", "bool",
-        "Локальный журнал событий мониторинга", "Записывать собранные события в локальный jsonl（страница событий панели читает его）",
+        "感知事件本地留痕", "把采到的事件写进本地 jsonl（面板的事件页读它）",
         tier=TIER_FORBIDDEN, apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=True,
     ),
     # ---- 需要确认的（confirm）：涉及"何时能打断用户"或"干什么活" ----
     ConfigSpec(
         "quiet_hours", "policy.notify_budget", "quiet_hours", "notify_quiet_hours", "quiet",
-        "Тихие часы", "В этот интервал не беспокоить（HH:MM-HH:MM, может пересекать полночь）",
+        "静默时段", "这个时段内不主动吵你（HH:MM-HH:MM，可跨零点）",
         tier=TIER_CONFIRM, apply_mode=APPLY_POLICY, default="",
     ),
     ConfigSpec(
         "daily_max", "policy.notify_budget", "daily_max", "notify_daily_max", "int",
-        "Дневной лимит озвучиваний", "Сколько раз в день максимум говорить по своей инициативе; лишние попадают в очередь отложенного озвучивания",
+        "每日播报上限", "一天最多主动说几次；超额的进补播队列",
         tier=TIER_CONFIRM, apply_mode=APPLY_POLICY, lo=1, hi=100, default=10,
     ),
     ConfigSpec(
         "min_salience", "policy.notify_budget", "min_salience", "notify_min_salience",
-        "float", "Порог важности для озвучивания", "Ниже этого балла — тихо записать, не озвучивать（0~1）",
+        "float", "播报重要度门槛", "低于这个分数的悄悄留痕、不出声（0~1）",
         tier=TIER_CONFIRM, apply_mode=APPLY_POLICY, lo=0.0, hi=1.0, default=0.3,
     ),
     ConfigSpec(
         "aggregate_window_s", "policy.notify_budget", "aggregate_window_s",
         "notify_aggregate_window_s", "int",
-        "Окно агрегации одного источника（секунды）", "Несколько сообщений из одного источника за это время объединяются в одно; 0 = не агрегировать",
+        "同源聚合窗口（秒）", "这段时间内同源的多条合并成一次说，0 = 不聚合",
         tier=TIER_CONFIRM, apply_mode=APPLY_POLICY, lo=0, hi=3600, default=0,
     ),
     ConfigSpec(
         "percept_enabled", "percept", "enabled", "percept_enabled", "bool",
-        "Общий выключатель мониторинга", "Если общий выключатель выключен, все источники мониторинга останавливаются（индивидуальные выключатели не действуют）",
+        "感知层总开关", "总开关关掉则所有感知源一起停（逐源开关全部失效）",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, panels=_PERCEPT, default=False,
     ),
     ConfigSpec(
         "tasks_enabled", "tasks", "enabled", "tasks_enabled", "bool",
-        "Выключатель драйвера фоновых задач", "После выключения межсессионные цели больше не продвигаются автоматически（созданные цели сохраняются）",
+        "后台任务驱动器开关", "关掉后跨会话目标不再自动推进（已建目标保留）",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=False,
     ),
     ConfigSpec(
         "undo_window_s", "actions", "undo_window_s", "actions_undo_window_s", "int",
-        "Окно задержки необратимых действий（секунды）", "Для действий, которые нельзя отменить, вроде отправки письма, сначала подождать столько времени, потом реально выполнять",
+        "不可逆动作延时窗口（秒）", "发邮件这类收不回的动作先等这么久再真发",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, lo=0, hi=300, default=30,
     ),
     ConfigSpec(
         "file_snapshots", "actions", "file_snapshots", "actions_file_snapshots", "int",
-        "Число хранимых резервных копий файлов",
-        "Перед изменением файла сохранять копию для /undo; при превышении числа вытеснять старейшие, 0 = отключить резервное копирование",
+        "文件留底保留条数",
+        "改文件前把原内容留一份底供 /undo 恢复；超出条数滚最旧的，0 = 关闭留底",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, lo=0, hi=500, default=50,
     ),
     ConfigSpec(
         "file_snapshot_mb", "actions", "file_snapshot_mb", "actions_file_snapshot_mb", "int",
-        "Лимит объёма резервных копий (MB)",
-        "Копирование, а не жёсткая ссылка; каталоги, превышающие этот объём за один раз, не резервируются (чтобы не заполнить диск)",
+        "文件留底体积上限（MB）",
+        "留底是复制不是硬链接，单次超过这个体积的目录就不留底（避免写满磁盘）",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, lo=1, hi=1024, default=64,
     ),
     # ---- 系统维护层（阶段 12 维护切片）：清理能清多少、什么时候清 ----
@@ -314,63 +314,63 @@ _BASE_SPECS: tuple[ConfigSpec, ...] = (
     # 所以能现读的标 live，注册期快照标 restart，各自把话说准。
     ConfigSpec(
         "maintenance_enabled", "maintenance", "enabled", "maintenance_enabled", "bool",
-        "Общий переключатель обслуживания системы",
-        "Главный выключатель единственной подсистемы, активно удаляющей файлы; при выключенном /disk и /health работают, только /clean сообщает «не включено»",
+        "系统维护总开关",
+        "唯一会主动删文件的子系统的总闸；关着时 /disk 与 /health 仍可用，只有 /clean 报未启用",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, default=False,
     ),
     ConfigSpec(
         "auto_clean_enabled", "maintenance", "auto_clean_enabled",
         "maintenance_auto_clean_enabled", "bool",
-        "Автоочистка без участия пользователя",
-        "Ежедневно очищать незаметный мусор (дампы сбоев/очередь отчётов об ошибках); это разрешение «удалять файлы за тебя», не включается самостоятельно",
+        "无人值守自动清理",
+        "每天自动清一次零感垃圾（崩溃转储/错误上报队列）；这是“允许替你删文件”的许可，不能自己开",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "auto_clean_time", "maintenance", "auto_clean_time",
         "maintenance_auto_clean_time", "time",
-        "Время автоочистки", "во сколько ежедневно запускать автоочистку (HH:MM); смещено от обслуживания профиля в 03:30 для удобства диагностики",
+        "自动清理时间", "每天几点跑自动清理（HH:MM）；错开画像维护的 03:30 便于定位问题",
         tier=TIER_AUTO, apply_mode=APPLY_RESTART, default="04:30",
     ),
     ConfigSpec(
         "auto_clean_min_mb", "maintenance", "auto_clean_min_mb",
         "maintenance_auto_clean_min_mb", "float",
-        "Минимальный объём освобождения при автоочистке (MB)",
-        "ниже этого объёма партия карантина не создаётся: незаметного мусора часто всего несколько MB, ежедневное создание каталогов дороже выгоды",
+        "自动清理最小回收量（MB）",
+        "低于这个量就不建隔离区批次：零感垃圾常只有几 MB，天天建目录的成本高于收益",
         tier=TIER_AUTO, apply_mode=APPLY_LIVE, lo=1.0, hi=10_000.0, default=20.0,
     ),
     ConfigSpec(
         "auto_clean_notify_mb", "maintenance", "auto_clean_notify_mb",
         "maintenance_auto_clean_notify_mb", "float",
-        "Порог тихого режима автоочистки (MB)",
-        "если освобождено меньше этого числа — молчать (рутина не должна отвлекать); уведомлять только при превышении",
+        "自动清理静默阈值（MB）",
+        "清出的量不到这个数就一句话也不说（例行的事不该消耗注意力）；超过才提示一句",
         tier=TIER_AUTO, apply_mode=APPLY_LIVE, lo=1.0, hi=10_000.0, default=200.0,
     ),
     ConfigSpec(
         "quarantine_days", "maintenance", "quarantine_days", "maintenance_quarantine_days",
-        "int", "Дней хранения в карантине",
-        "очистка не удаляет, а сначала переносит в карантин, реальное удаление через столько дней — уменьшение сокращает окно отмены",
+        "int", "隔离区保留天数",
+        "清理不是删而是先移到隔离区，这么多天后才真删——调小等于缩短可后悔的窗口",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, lo=1, hi=90, default=7,
     ),
     ConfigSpec(
         "scan_max_dir_gb", "maintenance", "scan_max_dir_gb", "maintenance_scan_max_dir_gb",
-        "float", "Лимит объёма сканирования одного правила (GB)",
-        "если одно правило накопило больше этого объёма, сканирование прекращается (чтобы каталоги кэша не подвесили машину)",
+        "float", "单条规则扫描体积上限（GB）",
+        "一条规则累加超过这个体积就不再往下扫（防止扫缓存的目录把整机卡住）",
         tier=TIER_AUTO, apply_mode=APPLY_LIVE, lo=1.0, hi=1000.0, default=50.0,
     ),
     ConfigSpec(
         "scan_timeout", "maintenance", "scan_timeout", "maintenance_scan_timeout", "int",
-        "Общий таймаут сканирования (с)", "жёсткий таймаут всего сканирования очистки; по истечении возвращать уже полученный результат, даже если не завершено",
+        "扫描总超时（秒）", "整次清理扫描的硬超时；到时即使没扫完也返回已得结果",
         tier=TIER_AUTO, apply_mode=APPLY_LIVE, lo=10, hi=3600, default=120,
     ),
     ConfigSpec(
         "report_min_mb", "maintenance", "report_min_mb", "maintenance_report_min_mb", "float",
-        "Порог отображения в отчёте (MB)", "если доступный к освобождению объём ниже этого числа, не включать в вывод /disk (чтобы не забивать экран мелкими пунктами в сотни байт)",
+        "报告展示阈值（MB）", "可回收量低于这个数就不列进 /disk 输出（避免满屏几百字节的小项）",
         tier=TIER_AUTO, apply_mode=APPLY_LIVE, lo=0.0, hi=10_000.0, default=100.0,
     ),
     ConfigSpec(
         "allow_full_scan", "maintenance", "allow_full_scan", "maintenance_allow_full_scan",
-        "bool", "Разрешить полную проверку Defender",
-        "полная проверка идёт десятки минут и сильно грузит CPU; по умолчанию только быстрая, включение разрешает длительную задачу",
+        "bool", "允许 Defender 全盘扫描",
+        "全盘扫描要跑几十分钟且严重占 CPU；默认只给快速扫描，开它等于允许一次长任务",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, default=False,
     ),
     # ---- 能力自我修复（[repair]）：维护层头一次会改环境 ----
@@ -382,30 +382,30 @@ _BASE_SPECS: tuple[ConfigSpec, ...] = (
     # @author aceFelix
     ConfigSpec(
         "repair_enabled", "repair", "enabled", "repair_enabled",
-        "bool", "Разрешить самовосстановление (загрузка ядра / установка extras / изменение конфига)",
-        "при включении jarvis сам доустановит зависимости; три шлюза остаются: при превышении бюджета сначала спросить, при превышении жёсткого лимита только выдать команду,"
-        "без участия пользователя всегда поднимать обратно в ожидание подтверждения. Чтобы сузить права, сначала отключите этот пункт, а не очистку",
+        "bool", "允许自我修复（下内核 / 装 extras / 改配置）",
+        "开了它 jarvis 会自己补依赖；三道门仍在：超预算先问、超硬上限只给命令、"
+        "无人值守一律升回待批。想收权限先关这一项，而不是去关清理",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, default=True,
     ),
     ConfigSpec(
         "repair_ask_threshold_mb", "repair", "ask_threshold_mb", "repair_ask_threshold_mb",
-        "float", "Порог объёма для обязательного запроса перед ремонтом (MB)",
-        "Обоснование 200: headless-оболочка playwright 112.4MB в пределах порога (для обычной самопроверки достаточно, делать автоматически),"
-        "headless-оболочка + полное ядро около 296MB за порогом (сначала посмотреть, потом спросить). Уменьшение означает подтверждение каждый раз",
+        "float", "修复前必询问的体积线（MB）",
+        "200 的实据：playwright 无头壳 112.4MB 在线内（平时自查够用，自动做），"
+        "无头壳 + 完整内核约 296MB 在线外（先看后问）。调小它等于每次都要确认",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, lo=0.0, hi=2000.0, default=200.0,
     ),
     ConfigSpec(
         "repair_disabled_actions", "repair", "disabled_actions", "repair_disabled_actions",
-        "list", "Какие виды ремонтных действий отключить по отдельности",
-        "принимаются только четыре ID белого списка: fetch-browser / fetch-model / pip-extras / config-fix."
-        "неверное написание не вызывает ошибки и не действует; после изменения проверьте /repair status, что оно действительно отключено",
+        "list", "单独关掉哪几类修复动作",
+        "只认四个白名单 ID：fetch-browser / fetch-model / pip-extras / config-fix。"
+        "写错不报错也不生效，改完用 /repair status 确认它真的被关上了",
         tier=TIER_FORBIDDEN, apply_mode=APPLY_LIVE, default=[],
     ),
     ConfigSpec(
         "repair_announce_voice", "repair", "announce_voice", "repair_announce_voice",
-        "bool", "Озвучивать ли результат ремонта",
-        "по умолчанию включено: большие права дал пользователь; что изменено, сколько потрачено и как откатить, должно само доноситься до слуха."
-        "при отключении текстовый отчёт всё равно приходит; озвучка — лишь дополнительный голосовой слой",
+        "bool", "修完是否出声播报",
+        "默认开：权限大是用户给的，动了什么、花了多少、怎么退得主动送到耳边。"
+        "关掉后仍会发文字回执，播报只是多加一道语音",
         tier=TIER_AUTO, apply_mode=APPLY_LIVE, default=True,
     ),
     # 这一项是收尾时补登记的：[repair] 五个字段先前只进了四个，而本文件对「不收哪些项」
@@ -416,9 +416,9 @@ _BASE_SPECS: tuple[ConfigSpec, ...] = (
     # @author aceFelix
     ConfigSpec(
         "repair_background_over_s", "repair", "background_over_s", "repair_background_over_s",
-        "float", "Ожидаемое превышение этого времени — перевод в фоновую задачу (с)",
-        "Обоснование 30: `playwright install chromium` идёт больше минуты; в переднем плане его сочтут зависшим и прервут;"
-        "увеличение заставляет длинные задачи блокировать диалог, уменьшение отправляет в фон всё подряд",
+        "float", "预计超此时长转后台任务（秒）",
+        "30 的实据：`playwright install chromium` 一分多钟，卡在前台会被当成死掉而被打断；"
+        "调大它等于让长任务堵着对话，调小它等于什么都进后台",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, lo=0.0, hi=600.0, default=30.0,
     ),
     # ---- 系统资源监控（阶段 12 补齐）：阈值存于 [monitor]，但由感知源装配时读取 ----
@@ -432,118 +432,118 @@ _BASE_SPECS: tuple[ConfigSpec, ...] = (
     # 收进来只会得到一条指向空处的代改入口。
     ConfigSpec(
         "cpu_threshold", "monitor", "cpu_threshold", "monitor_cpu_threshold", "float",
-        "Порог предупреждения CPU (%)",
-        "предупреждать, если загрузка CPU выше него в течение некоторого времени; уменьшение заметно повышает шумность, относится к классу «когда можно прервать»",
+        "CPU 告警阈值（%）",
+        "CPU 使用率高于它且持续一段时间就告警；调低会明显变吵，属于“何时能打断你”那一档",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, lo=1.0, hi=100.0, default=85.0,
     ),
     ConfigSpec(
         "memory_threshold", "monitor", "memory_threshold", "monitor_memory_threshold", "float",
-        "Порог предупреждения памяти (%)", "предупреждать при использовании памяти выше него; также относится к «когда можно прервать»",
+        "内存告警阈值（%）", "内存使用率高于它就告警；同样归入“何时能打断你”",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, lo=1.0, hi=100.0, default=90.0,
     ),
     ConfigSpec(
         "disk_threshold", "monitor", "disk_threshold", "monitor_disk_threshold", "float",
-        "Порог предупреждения о свободном месте на диске (%)", "предупреждать, если свободного места ниже него; увеличение раньше сообщает «почти заполнен»",
+        "磁盘剩余告警阈值（%）", "剩余空间低于它就告警；调高会提前收到“快满了”",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, lo=1.0, hi=100.0, default=10.0,
     ),
     ConfigSpec(
         "alert_cooldown", "monitor", "alert_cooldown", "monitor_alert_cooldown", "int",
-        "Кулдаун однотипных предупреждений (с)", "не повторять однотипное предупреждение в течение этого времени; уменьшение только повышает шумность, не меняя момент начала",
+        "同类告警冷却（秒）", "同一种告警在这段时间内不重复说；调小只会变吵，不改变何时开始告警",
         tier=TIER_AUTO, apply_mode=APPLY_PERCEPT, lo=60, hi=86_400, default=600,
     ),
     ConfigSpec(
         "disk_trend_days", "monitor", "disk_trend_days", "monitor_disk_trend_days", "int",
-        "Окно прогноза тренда диска (дни)", "по недавнему тренду рассчитать, через сколько дней заполнится; при прогнозе заранее предупредить",
+        "磁盘趋势预测窗口（天）", "按最近趋势推算几天后会满，预测到就将提前告警",
         tier=TIER_AUTO, apply_mode=APPLY_PERCEPT, lo=1, hi=90, default=7,
     ),
     ConfigSpec(
         "check_interval", "monitor", "check_interval", "monitor_check_interval", "int",
-        "Интервал сэмплирования (с)",
-        "как часто сенсор снимает системный снимок; чаще — отзывчивее и дороже по CPU, по умолчанию 60 совпадает с константой кода",
+        "采样间隔（秒）",
+        "感知源多久拉一次系统快照；调密更跟手也更费 CPU，默认 60 与代码常量同口径",
         tier=TIER_AUTO, apply_mode=APPLY_PERCEPT, lo=10, hi=3600, default=60,
     ),
     ConfigSpec(
         "work_break_interval", "monitor", "work_break_interval",
         "monitor_work_break_interval", "int",
-        "Интервал напоминания о долгом сидении (с)",
-        "через сколько непрерывной работы напомнить встать и размяться; напоминание о сидении рассчитывается по активности клавиатуры/мыши, таймер сбрасывается только после отсутствия более 5 минут."
-        "уменьшение заметно повышает шумность, относится к классу «когда можно прервать»",
+        "久坐提醒间隔（秒）",
+        "连续工作多久提醒起来活动一下；久坐提醒靠键鼠活动推算，离开超过 5 分钟才清零计时。"
+        "调小会明显变吵，属于“何时能打断你”那一档",
         tier=TIER_CONFIRM, apply_mode=APPLY_PERCEPT, lo=600, hi=28_800, default=7200,
     ),
     # ---- 上下文压缩：在启动（以及重建 engine）时构造，改完需重启 ----
     ConfigSpec(
         "context_compaction", "context", "compaction", "context_compaction", "bool",
-        "Автосжатие контекста",
-        "автоматически сжимать при заполнении длинной сессии; при отключении будет ошибка окна модели, что меняет «сколько можно сделать за один заход»",
+        "上下文自动压缩",
+        "长会话快装满时自动压缩；关掉后会直接撞模型窗口报错，等于改变“一口气能干多少活”",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "context_window", "context", "context_window", "context_window", "int",
-        "Размер окна контекста (token)",
-        "сколько token вмещает окно контекста; при смене модели нужно синхронно менять; слишком большое превысит реальный лимит модели и запрос не пройдёт",
+        "上下文窗口大小（token）",
+        "上下文窗口能装多少 token；换模型时要同步改，填大了会超出模型真实上限而过不了请求",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, lo=8_000, hi=2_000_000, default=128_000,
     ),
     ConfigSpec(
         "compact_ratio", "context", "compact_ratio", "compact_ratio", "float",
-        "Доля для запуска сжатия", "сжимать при достижении этой доли окна; увеличение откладывает сжатие, уменьшение делает его чаще",
+        "触发压缩的比例", "上下文用到窗口的这个比例才压缩；调大拖得更久才压，调小压得更频繁",
         tier=TIER_AUTO, apply_mode=APPLY_RESTART, lo=0.1, hi=1.0, default=0.5,
     ),
     ConfigSpec(
         "compact_max_output_tokens", "context", "compact_max_output_tokens",
         "compact_max_output_tokens", "int",
-        "Лимит вывода сжатого резюме (token)",
-        "квота для запроса сжатого резюме; слишком малая теряет детали, для кода не рекомендуется уменьшать",
+        "压缩摘要输出上限（token）",
+        "给压缩摘要请求的额度；太小会丢细节，代码场景不建议调低",
         tier=TIER_AUTO, apply_mode=APPLY_RESTART, lo=256, hi=32_768, default=2048,
     ),
     # ---- 能力总开关：都在启动时装配，改完需重启 ----
     ConfigSpec(
         "enable_mcp", "mcp", "enable", "enable_mcp", "bool",
-        "Подключение внешних инструментов MCP",
-        "при отключении серверы из mcp.json не подключаются; изменение меняет «какие задачи можно делать»",
+        "MCP 外部工具接入",
+        "关掉后 mcp.json 里的服务器全部不连；改它等于改变“能干什么活”",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "enable_lsp", "lsp", "enable", "enable_lsp", "bool",
-        "Интеллект кода (LSP)",
-        "при отключении нет перехода к определению/поиска ссылок/диагностики; зависит от установки внешнего language server",
+        "代码智能（LSP）",
+        "关掉后没有跳转定义/找引用/诊断；依赖外部 language server 装没装",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "deferred_loading", "tools", "deferred_loading", "tools_deferred_loading", "bool",
-        "Ленивая загрузка инструментов",
-        "опциональные инструменты передаются только именами и подгружаются по требованию; при отключении каждый раунд отправляется полный schema, token заметно вырастет",
+        "工具延迟加载",
+        "可选工具只发名字、按需取回；关掉后每轮全量下发 schema，token 会涨得很明显",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "chat_detection", "tools", "chat_detection", "tools_chat_detection", "bool",
-        "Чистый чат без инструментов",
-        "при коротком сообщении без намерения действия не отправлять ни одного инструмента; отключение лишь тратит больше token, не меняя возможности",
+        "纯聊天零工具",
+        "短消息且无动作意图时一个工具都不发；关掉只是多花 token，不改变能力",
         tier=TIER_AUTO, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "enable_skills", "skills", "enable", "enable_skills", "bool",
-        "Загрузка пакетов навыков",
-        "при отключении не загружается ни один пакет навыков; плагины в итоге работают как навыки, поэтому установленные плагины также отключатся",
+        "技能包加载",
+        "关掉后技能包一个都不加载；插件最后也是落成技能才生效，所以会连带关掉已装插件",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "enable_plugins", "plugins", "enable", "enable_plugins", "bool",
-        "Система плагинов",
-        "отвечает только за установку/удаление/включение-выключение; загружается ли установленный плагин, смотрите enable_skills",
+        "插件系统",
+        "只管安装/卸载/启停这几个动作；已装插件是否被加载看 enable_skills",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=True,
     ),
     ConfigSpec(
         "briefing_calendar", "calendar", "enabled", "calendar_enabled", "bool",
-        "Брифинг с расписанием на сегодня",
-        "при включении ежедневный брифинг получает раздел «Расписание на сегодня» (читает Outlook или ICS); у источника восприятия свой переключатель",
+        "简报带今日日程",
+        "开了后每日简报多一段「今日日程」（读 Outlook 或 ICS）；感知源那份开关另有其人",
         tier=TIER_AUTO, apply_mode=APPLY_RESTART, default=False,
     ),
     # 实时语音的打断开关：默认全双工（能随时插话）；外放回声大时改回半双工。
     # 值在每次 /talk 启动时读取，下一次会话生效，故 apply=live。
     ConfigSpec(
         "realtime_half_duplex", "realtime_talk", "half_duplex", "realtime_half_duplex", "bool",
-        "Полудуплексная очередь",
-        "при включении AI не слушает, пока говорит (сначала дослушай); при отключении полный дуплекс, можно перебивать в любой момент",
+        "半双工轮替",
+        "开着时 AI 说话期间不拾音（说完你再说）；关掉后全双工，可随时插话打断",
         tier=TIER_CONFIRM, apply_mode=APPLY_LIVE, default=False,
     ),
     # 注意：``enable_tool_self_healing`` 不在此表——它不在 ``settings_domains`` 的
@@ -610,7 +610,7 @@ def clear_apply_hooks() -> None:
 def run_apply_hooks(mode: str) -> tuple[bool, list[str]]:
     """跑某个 apply_mode 的生效回调，返回 ``(是否全部成功, 逐条说明)``。
 
-    Если колбэк не зарегистрирован, возвращается ``(False, [])`` — вызывающий код по этому достоверно сообщает «требуется перезапуск».
+    没有登记回调时返回 ``(False, [])`` —— 调用方据此如实回执"需重启生效"。
     """
     hooks = list(_APPLY_HOOKS.get(mode) or ())
     notes: list[str] = []
@@ -649,8 +649,8 @@ def clear_change_listeners() -> None:
 def notify_changed(changes: Mapping[str, Any]) -> None:
     """广播一次配置变更（已落盘且已改运行时之后调）。
 
-    Исключения слушателя всегда проглатывать: сбой обновления интерфейса не должен превращать «конфигурация успешно изменена» в отчёт об ошибке.
-    Значение всегда брать **новое значение** (передаёт вызывающий), слушателю не нужно перечитывать файл.
+    监听器抛异常一律吞掉：界面刷新失败不该让“配置已改成功”变成失败回执。
+    取值一律取**新值**（调用方传入），监听器不需要再回头读文件。
     """
     if not changes:
         return
@@ -689,7 +689,7 @@ LIST_MAX_ITEMS = 50
 LIST_MAX_ITEM_CHARS = 500
 
 
-def clean_list(value: Any, *, name: str = "элемент списка") -> list[str]:
+def clean_list(value: Any, *, name: str = "列表项") -> list[str]:
     """列表规范化：非列表拒绝，逐项转字符串 + strip + 丢空 + 按序去重 + 上限校验。
 
     模型侧（``validate_value``）与感知面板侧（``validate_percept_config``）
@@ -701,19 +701,19 @@ def clean_list(value: Any, *, name: str = "элемент списка") -> list
     if value is None:
         return []
     if not isinstance(value, (list, tuple)):
-        raise ValueError(f"{name} должен быть массивом строк")
+        raise ValueError(f"{name} 必须为字符串数组")
     out: list[str] = []
     for raw in value:
         if not isinstance(raw, str):
-        raise ValueError(f"{name} может содержать только строки")
+            raise ValueError(f"{name} 只能包含字符串")
         item = raw.strip()
         if not item or item in out:
             continue
         if len(item) > LIST_MAX_ITEM_CHARS:
-        raise ValueError(f"{name} отдельный элемент слишком длинный (лимит {LIST_MAX_ITEM_CHARS} символов)")
+            raise ValueError(f"{name} 单项过长（上限 {LIST_MAX_ITEM_CHARS} 字符）")
         out.append(item)
     if len(out) > LIST_MAX_ITEMS:
-        raise ValueError(f"{name} не более {LIST_MAX_ITEMS} элементов")
+        raise ValueError(f"{name} 最多 {LIST_MAX_ITEMS} 项")
     return out
 
 
@@ -757,29 +757,29 @@ def validate_value(spec: ConfigSpec, value: Any) -> Any:
     """
     if spec.kind == "bool":
         if not isinstance(value, bool):
-        raise ValueError(f"{spec.key} должен быть логическим значением (true/false)")
+            raise ValueError(f"{spec.key} 必须是布尔值（true/false）")
         return value
     if spec.kind == "int":
         if isinstance(value, bool) or not isinstance(value, int):
-        raise ValueError(f"{spec.key} должен быть целым числом")
+            raise ValueError(f"{spec.key} 必须是整数")
         return int(_check_range(spec, float(value)))
     if spec.kind == "float":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{spec.key} должен быть числом")
+            raise ValueError(f"{spec.key} 必须是数值")
         return float(_check_range(spec, float(value)))
     if spec.kind == "time":
         if not isinstance(value, str) or not TIME_RE.match(value):
-        raise ValueError(f"{spec.key} должен быть HH:MM (24-часовой формат)")
+            raise ValueError(f"{spec.key} 必须是 HH:MM（24 小时制）")
         return value
     if spec.kind == "quiet":
         if not isinstance(value, str) or not QUIET_HOURS_RE.match(value):
-        raise ValueError(f"{spec.key} должен быть HH:MM-HH:MM (например 23:00-07:00; пусто = без тихого режима)")
+            raise ValueError(f"{spec.key} 必须是 HH:MM-HH:MM（如 23:00-07:00；留空=不设静默）")
         return value
     if spec.kind == "list":
         return clean_list(value, name=spec.key)
     if spec.kind == "str":
         if not isinstance(value, str):
-        raise ValueError(f"{spec.key} должен быть строкой")
+            raise ValueError(f"{spec.key} 必须是字符串")
         return value.strip()
     if spec.kind == "enum":
         return validate_enum(spec, value)
@@ -787,7 +787,7 @@ def validate_value(spec: ConfigSpec, value: Any) -> Any:
         return validate_alias_map(spec, value)
     if spec.kind == "model_table":
         return validate_model_table(spec, value)
-        raise ValueError(f"тип {spec.kind} для {spec.key} ещё не поддерживается")
+    raise ValueError(f"{spec.key} 的类型 {spec.kind} 尚未支持")
 
 
 
@@ -815,7 +815,7 @@ def toml_literal(spec: ConfigSpec, value: Any) -> str:
         # 这两种不是"一行标量"，要写成表块，由 store 分派的写入器处理
         # （models.toml 走 upsert_table_block / upsert_custom_model）。
         # 走到这里说明调用方漏了分派——直接报错，绝不能 str(dict) 写进 TOML。
-        raise ValueError(f"{spec.key} — табличная структура; запись выполняет writer, назначенный store")
+        raise ValueError(f"{spec.key} 是表结构，必须由 store 分派的写入器落盘")
     return str_literal(str(value))
 
 
@@ -837,30 +837,30 @@ def human_value(spec: ConfigSpec, value: Any) -> str:
     用户看到的是一条"程序内部的字符串"而不是"守望哪几个目录"。
     """
     if spec.kind == "bool":
-        return "вкл" if value else "выкл"
+        return "开" if value else "关"
     if spec.kind == "quiet":
-        return str(value) or "не задано"
+        return str(value) or "未设"
     if spec.kind == "time":
-        return str(value) or "не задано"
+        return str(value) or "未设"
     if spec.kind == "float":
         return f"{float(value):g}"
     if spec.kind == "list":
         items = [str(v) for v in (value or ())]
-        return ", ".join(items) if items else "(пусто)"
+        return "、".join(items) if items else "（空）"
     if spec.kind == "enum":
-        return str(value) or "（не задано）"
+        return str(value) or "（未设）"
     if spec.kind == "alias_map":
         if not isinstance(value, dict):
-            return str(value) or "（пусто）"
+            return str(value) or "（空）"
         items = value
         if not items:
-            return "（пусто）"
-        return f"{len(items)} алиасов：" + "、".join(str(k) for k in items)
+            return "（空）"
+        return f"{len(items)} 个别名：" + "、".join(str(k) for k in items)
     if spec.kind == "model_table":
         # 渲染层不该假设类型：读侧可能拿到历史字符串、None 或整表快照。
         if not isinstance(value, dict):
-            return str(value) or "（пусто）"
-        return f"{value.get('op', '')} {value.get('name', '')}".strip() or "（пусто）"
+            return str(value) or "（空）"
+        return f"{value.get('op', '')} {value.get('name', '')}".strip() or "（空）"
     return str(value)
 
 
@@ -872,7 +872,7 @@ def list_specs(*, tiers: tuple[str, ...] = (TIER_AUTO, TIER_CONFIRM)) -> tuple[C
 def panel_specs(panel: str) -> tuple[ConfigSpec, ...]:
     """某个面板能改的全部 spec（顺序即表内顺序）。
 
-    Панель и протокольный whitelist выводятся отсюда: для нового пункта меняйте только одно место в исходной таблице — панель обновится сама,
-    Не нужно дополнительно править другой список имён ключей.
+    面板与协议白名单都从这里派生：新增一项只改真源表一处，面板自动跟上，
+    不必再去另一份键名列表里补一遍。
     """
     return tuple(s for s in CONFIG_SPECS if panel in s.panels)

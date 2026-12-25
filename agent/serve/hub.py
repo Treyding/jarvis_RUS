@@ -153,7 +153,7 @@ TASK_NOTIFY_TITLE = "任务脊柱"
 class ProactiveHub:
     """主动播报中枢：Scheduler + ProactiveEngine 的 serve 宿主装配体。
 
-    использование:::
+    用法::
 
         hub = ProactiveHub(settings, event_queue)
         hub.start()
@@ -352,7 +352,7 @@ class ProactiveHub:
             self._emit(
                 kind=SCHEDULED_JOB_KIND,
                 title=SCHEDULED_JOB_TITLE,
-                text=f"⏰ {task.content} выполнениесбой：{message}",
+                text=f"⏰ {task.content} 执行失败：{message}",
                 task_id=task.id,
             )
             return
@@ -502,7 +502,7 @@ class ProactiveHub:
             # 时候（开着他就已经做过选择了）
             self._arm_percept_ask()
             if not getattr(self._settings, "percept_enabled", False):
-【нужно】                 logger.info("Общий переключатель уровня восприятия выключен，в этот раз шина не собирается（только внедряется снимок конфигурации）")
+                logger.info("感知层总开关关闭，本次不装配总线（仅注入配置快照）")
                 return
             self._percept_status = register_sources(bus, self._settings)
             self._bus_unsub = bus.subscribe(self._on_percept_event)
@@ -510,11 +510,11 @@ class ProactiveHub:
             started = bus.start()
             logger.info(
                 "感知总线已装配：启用源 %s，轮询线程%s",
-                ",".join(sorted(k for k, v in self._percept_status.items() if v)) or "（нет）",
+                ",".join(sorted(k for k, v in self._percept_status.items() if v)) or "（无）",
                 "已起" if started else "未起（无需轮询的源）",
             )
         except Exception as e:
-【нужно】             logger.warning("Ошибка сборки шины восприятия，в этот раз восприятие не включается: %s", e)
+            logger.warning("感知总线装配失败，本次不启用感知: %s", e)
             self._bus = None
             self._bus_unsub = None
             self._percept_status = {}
@@ -536,7 +536,7 @@ class ProactiveHub:
             try:
                 unsub()
             except Exception as e:  # 退订失败不影响后面的释放
-61. 【нужно】                 logger.warning("Ошибка отписки от восприятия: %s", e)
+                logger.warning("感知订阅退订异常: %s", e)
         bus = self._bus
         self._bus = None
         if bus is None:
@@ -545,7 +545,7 @@ class ProactiveHub:
             bus.stop()
             bus.shutdown_sources()
         except Exception as e:
-            logger.warning("ошибка остановки шины восприятия: %s", e)
+            logger.warning("感知总线停机异常: %s", e)
 
     # ---- W3 任务脊柱接线（阶段 10：后台目标 → 同一个 W1 闸门 → 事件流） ----
 
@@ -585,7 +585,7 @@ class ProactiveHub:
                 reset,
             )
         except Exception as e:  # noqa: BLE001 - 脊柱是增强能力，失败不影响 serve 启动
-【нужно】             logger.warning("Ошибка сборки каркаса задач，в этот раз цели не продвигаются автоматически: %s", e)
+            logger.warning("任务脊柱装配失败，本次不自动推进目标: %s", e)
             self._task_driver = None
 
     def _stop_tasks(self) -> None:
@@ -602,7 +602,7 @@ class ProactiveHub:
         try:
             driver.stop()
         except Exception as e:  # noqa: BLE001 - 停机失败不影响后面的引擎回收
-            logger.warning("ошибка остановки task spine: %s", e)
+            logger.warning("任务脊柱停机异常: %s", e)
         try:
             from agent.core.tasks.driver import set_driver
 
@@ -631,7 +631,7 @@ class ProactiveHub:
                     "text": PERCEPT_ASK_TEXT,
                 }
         except Exception as e:  # noqa: BLE001 - 引导能力异常不影响主流程
-【нужно】             logger.warning("Ошибка определения первичной инициализации восприятия，в этот раз не спрашивать: %s", e)
+            logger.warning("感知首次引导判定失败，本次不问: %s", e)
 
     def drain_percept_ask(self) -> bool:
         """取出待投递的首次引导、投递并记账（serve 在客户端连上后调）。
@@ -662,7 +662,7 @@ class ProactiveHub:
 
             mark_asked(master_enabled=bool(getattr(self._settings, "percept_enabled", False)))
         except Exception as e:  # noqa: BLE001 - 落盘失败最差下次多问一次
-【нужно】             logger.warning("Ошибка сохранения записи опроса восприятия，в этот раз всё равно считать уже опрошенным: %s", e)
+            logger.warning("感知询问记录写入失败，本次仍按已询问处理: %s", e)
         return True
 
     def _on_percept_event(self, event: Any) -> None:
@@ -706,7 +706,7 @@ class ProactiveHub:
                 return
             self._emit(kind=PERCEPT_NOTIFY_KIND, title=PERCEPT_NOTIFY_TITLE, text=emitted)
         except Exception as e:
-【нужно】             logger.warning("Ошибка обработки события восприятия(%s.%s): %s",
+            logger.warning("感知事件处理失败(%s.%s): %s",
                           getattr(event, "source", "?"), getattr(event, "kind", "?"), e)
 
     def _apply_presence(self, event: Any) -> None:
@@ -732,9 +732,9 @@ class ProactiveHub:
             from agent.core.policy import get_policy_state
 
             if get_policy_state().set_presence_away(active):
-【нужно】                 logger.info("Состояние присутствия по выводу восприятия: %s", "ушёл" if active else "вернулся на рабочее место")
+                logger.info("感知推断在场状态: %s", "离开" if active else "回到工位")
         except Exception as e:
-【нужно】             logger.warning("Ошибка записи вывода о присутствии: %s", e)
+            logger.warning("在场推断写入失败: %s", e)
 
     # ---- TTS 待机朗读通道（二期：复活老 daemon「待机 TTS」，开关 proactive_tts_enabled） ----
 
@@ -752,17 +752,17 @@ class ProactiveHub:
     def _spawn_tts(self, kind: str, text: str) -> None:
         """开关/忙时判定通过后，起独立守护线程朗读（不阻塞 Scheduler 线程）。"""
         if not getattr(self._settings, "proactive_tts_enabled", False):
-62. 【нужно】             logger.info("Активное оповещение пропускает TTS：proactive_tts_enabled=false kind=%s", kind)
+            logger.info("主动播报跳过 TTS：proactive_tts_enabled=false kind=%s", kind)
             return
         if self._busy_probe is not None:
             try:
                 if self._busy_probe():
-63. 【нужно】                     logger.info("Активное оповещение пропускает TTS：голосовая сессия занята kind=%s", kind)
+                    logger.info("主动播报跳过 TTS：语音会话忙 kind=%s", kind)
                     return
             except Exception:
-64. 【нужно】                 logger.exception("Ошибка зонда занятости TTS активного оповещения，обрабатываем как занято kind=%s", kind)
+                logger.exception("主动播报 TTS 忙探针异常，按忙处理 kind=%s", kind)
                 return
-65. 【нужно】         logger.info("Активное оповещение TTS начато kind=%s chars=%d", kind, len(text or ""))
+        logger.info("主动播报 TTS 开始 kind=%s chars=%d", kind, len(text or ""))
         thread = threading.Thread(
             target=self._speak_worker,
             args=(kind, text),
@@ -786,7 +786,7 @@ class ProactiveHub:
             from agent.voice.tts_text import clean_for_tts
             from agent.voice.voice_config import _voice_api_key
         except ImportError as exc:
-66. 【нужно】             logger.warning("Активное оповещение TTS пропущено：отсутствуют голосовые зависимости kind=%s error=%s", kind, exc)
+            logger.warning("主动播报 TTS 跳过：语音依赖缺失 kind=%s error=%s", kind, exc)
             return
         try:
             cleaned = clean_for_tts(text or "").strip()
@@ -805,7 +805,7 @@ class ProactiveHub:
             rate, rate_reason = _pref_effective("tts_speech_rate", s.tts_speech_rate)
             for reason in (volume_reason, rate_reason):
                 if reason:
-67. 【нужно】                     logger.info("Предпочтение применено[%s]", reason)
+                    logger.info("偏好生效[%s]", reason)
             tts = CosyVoiceTTS(
                 api_key=_voice_api_key(s),
                 model=s.tts_model,
@@ -823,7 +823,7 @@ class ProactiveHub:
                     self._current_tts = None
             error = result.get("error") if isinstance(result, dict) else None
             if error:
-68. 【нужно】                 logger.warning("Ошибка активного оповещения TTS kind=%s error=%s", kind, error)
+                logger.warning("主动播报 TTS 失败 kind=%s error=%s", kind, error)
             else:
                 logger.info(
                     "主动播报 TTS 完成 kind=%s chunks=%s seconds=%s",
@@ -832,7 +832,7 @@ class ProactiveHub:
                     result.get("total_seconds", 0) if isinstance(result, dict) else 0,
                 )
         except Exception:
-69. 【нужно】             logger.exception("Исключение активного оповещения TTS kind=%s", kind)
+            logger.exception("主动播报 TTS 异常 kind=%s", kind)
 
     # ---- 简报补播 ----
 

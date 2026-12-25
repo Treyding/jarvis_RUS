@@ -152,7 +152,7 @@ class MCPHost:
             return
         client = (self._client_factory or MCPClient)()
         if not bool(getattr(client, "available", False)):
-            self._log.info("MCP SDK не установлено，пропустить（pip install mcp включено）")
+            self._log.info("MCP SDK 未安装，跳过（pip install mcp 启用）")
             return
         config = load_mcp_config()
         if not config:

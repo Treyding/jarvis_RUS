@@ -224,7 +224,7 @@ class ApprovalOpsMixin:
 
         goal = self._store.load(goal_id)
         if goal is None:
-            return False, f"нет цели：{goal_id}"
+            return False, f"没有目标：{goal_id}"
         step = next((s for s in goal.steps if s.id == step_id), None)
         if step is None:
             return False, f"目标「{goal.goal[:24]}」里没有这个步骤，可能已被删掉或定局"

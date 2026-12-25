@@ -132,7 +132,7 @@ class TasksRpcMixin:
             raise ValueError("tasks.exec show 必须给 goal_id")
         goal = find_goal(get_spine_store(), goal_id)
         if goal is None:
-            return {"ok": False, "action": "show", "message": f"нет цели：{goal_id}", **base}
+            return {"ok": False, "action": "show", "message": f"没有目标：{goal_id}", **base}
         return {"ok": True, "action": "show", "goal": goal_detail(goal), **base}
 
     def _tasks_control(self, payload: dict[str, Any], action: str, base: dict[str, Any]) -> dict:

@@ -35,46 +35,46 @@ from rich.text import Text
 # 等 OpenAI 兼容接口共用 openai；dashscope 包只用于语音 TTS/STT。
 _PKG_CHECKS: list[tuple[str, str, str]] = [
     # 核心运行时依赖
-    ("Основной runtime", "pydantic", "Базовая зависимость"),
-    ("Основной runtime", "pydantic_settings", "Базовая зависимость"),
-    ("Основной runtime", "rich", "Базовая зависимость"),
-    ("Основной runtime", "prompt_toolkit", "Базовая зависимость"),
-    ("Основной runtime", "yaml", "Базовая зависимость"),
-    ("Основной runtime", "websockets", "Базовая зависимость"),
-    ("Основной runtime", "bs4", "Базовая зависимость"),
+    ("核心运行时", "pydantic", "核心依赖"),
+    ("核心运行时", "pydantic_settings", "核心依赖"),
+    ("核心运行时", "rich", "核心依赖"),
+    ("核心运行时", "prompt_toolkit", "核心依赖"),
+    ("核心运行时", "yaml", "核心依赖"),
+    ("核心运行时", "websockets", "核心依赖"),
+    ("核心运行时", "bs4", "核心依赖"),
     # LLM SDK（不是厂商清单）
-    ("LLM SDK", "anthropic", "Базовая зависимость"),
-    ("LLM SDK", "openai", "Базовая зависимость"),
-    ("LLM SDK", "zai", "Базовая зависимость"),
+    ("LLM SDK", "anthropic", "核心依赖"),
+    ("LLM SDK", "openai", "核心依赖"),
+    ("LLM SDK", "zai", "核心依赖"),
     # 语音 TTS/STT 与语音打断
-    ("Голос TTS/STT", "dashscope", "voice"),
-    ("Голос TTS/STT", "pyaudio", "voice"),
-    ("Голос TTS/STT", "aec_audio_processing", "voice"),
-    ("Голос TTS/STT", "numpy", "voice"),
-    ("Пробуждение/перебивание голосом", "pypinyin", "voice"),
-    ("Пробуждение/перебивание голосом", "keyboard", "daemon"),
+    ("语音 TTS/STT", "dashscope", "voice"),
+    ("语音 TTS/STT", "pyaudio", "voice"),
+    ("语音 TTS/STT", "aec_audio_processing", "voice"),
+    ("语音 TTS/STT", "numpy", "voice"),
+    ("语音唤醒/打断", "pypinyin", "voice"),
+    ("语音唤醒/打断", "keyboard", "daemon"),
     # GUI 操作与图像处理
-    ("GUI-операции", "pyautogui", "gui"),
-    ("Обработка изображений", "PIL", "gui"),
-    ("GUI-операции", "pywinauto", "gui"),
-    ("GUI-операции", "pygetwindow", "gui"),
+    ("GUI 操作", "pyautogui", "gui"),
+    ("图像处理", "PIL", "gui"),
+    ("GUI 操作", "pywinauto", "gui"),
+    ("GUI 操作", "pygetwindow", "gui"),
     # 浏览器
-    ("Браузер", "playwright", "browser"),
+    ("浏览器", "playwright", "browser"),
     # MCP
     ("MCP", "mcp", "mcp"),
     # 摄像头与视觉监控
-    ("Камера/зрение", "cv2", "camera"),
-    ("Визуальный мониторинг", "mediapipe", "vision"),
-    ("Визуальный мониторинг", "paddleocr", "vision"),
-    ("Визуальный мониторинг", "paddle", "vision"),
+    ("摄像头/视觉", "cv2", "camera"),
+    ("视觉监控", "mediapipe", "vision"),
+    ("视觉监控", "paddleocr", "vision"),
+    ("视觉监控", "paddle", "vision"),
     # 常驻托盘（当前桌面入口；旧的 pywebview 窗口已退役）
-    ("Постоянный трей", "PySide6", "resident"),
+    ("常驻托盘", "PySide6", "resident"),
     # 主动感知与系统集成
-    ("Системный мониторинг", "psutil", "daemon"),
-    ("Интеграция Windows", "win32com", "daemon"),
+    ("系统监控", "psutil", "daemon"),
+    ("Windows 系统集成", "win32com", "daemon"),
     # 微信
-    ("WeChat", "aiohttp", "wechat"),
-    ("WeChat", "qrcode", "wechat"),
+    ("微信", "aiohttp", "wechat"),
+    ("微信", "qrcode", "wechat"),
 ]
 
 # 只在对应平台安装的包，避免 Linux/macOS 上把 Windows 专属依赖误报为缺失。
@@ -107,11 +107,11 @@ _EXTRAS_INSTALL_TEMPLATE = 'pip install "jarvis-agent[{extras}]"'
 def _is_pkg_available(import_name: str) -> bool:
     """用 importlib.util.find_spec 探测包是否可导入。
 
-    Не выполнять import, чтобы избежать побочных логов от неустановленных пакетов
-    (например, при отсутствии библиотеки portaudio прямой import pyaudio печатает предупреждение ALSA).
+    不实际执行 import，避免触发未安装包的副作用日志
+    （例如 pyaudio 缺 portaudio 库时直接 import 会打印 ALSA 警告）。
 
-    @param import_name: имя модуля верхнего уровня (например "cv2", "PIL", "zai_sdk")
-    @return True: установлен и найден find_spec; False: не установлен
+    @param import_name: 顶层模块名（如 "cv2"、"PIL"、"zai_sdk"）
+    @return True 表示已安装且 find_spec 找到，False 表示未安装
     """
     try:
         # find_spec 返回 ModuleSpec 或 None；None 即未找到该包
@@ -125,7 +125,7 @@ def _is_pkg_available(import_name: str) -> bool:
 def _build_pkg_rows() -> list[tuple[str, str, str, str]]:
     """构造 Python 包检查表格的行数据。
 
-    @return список строк, каждая из 4 элементов: (функция, пакет, текст статуса, команда установки)
+    @return 行列表，每行四元素：(功能, 包名, 状态文本, 安装命令)
     """
     rows: list[tuple[str, str, str, str]] = []
     for feature, pkg, extras in _PKG_CHECKS:
@@ -150,7 +150,7 @@ def _build_pkg_rows() -> list[tuple[str, str, str, str]]:
 def _check_python_version() -> tuple[bool, str]:
     """检查 Python 版本是否 >= 3.11（pyproject.toml requires-python）。
 
-    @return (успех, описание)
+    @return (是否通过, 说明文本)
     """
     major, minor = sys.version_info[:2]
     py_ver_str = f"Python {major}.{minor}.{sys.version_info[2]}"
@@ -162,8 +162,8 @@ def _check_python_version() -> tuple[bool, str]:
 def _check_cli_tool(name: str) -> bool:
     """检查某个命令行工具（pip/uv 等）是否在 PATH 中可用。
 
-    @param name: имя инструмента (например "pip", "uv")
-    @return True: найден в PATH
+    @param name: 工具名（如 "pip"、"uv"）
+    @return True 表示 PATH 中能找到
     """
     return shutil.which(name) is not None
 
@@ -186,19 +186,19 @@ def _check_playwright_browsers() -> tuple[bool, str]:
         cache_dir = Path.home() / ".cache" / "ms-playwright"
 
     if not cache_dir.exists():
-        return False, f"Не найдено {cache_dir}, выполните: playwright install"
+        return False, f"未找到 {cache_dir}，运行: playwright install"
 
     # 目录里有子目录才算真正装了浏览器（chromium-*/firefox-*/webkit-*）
     try:
         subdirs = [p for p in cache_dir.iterdir() if p.is_dir()]
     except OSError:
-        return False, f"Не удалось прочитать {cache_dir}"
+        return False, f"无法读取 {cache_dir}"
 
     if not subdirs:
-        return False, f"{cache_dir} пуст, выполните: playwright install"
+        return False, f"{cache_dir} 为空，运行: playwright install"
 
     browser_names = ", ".join(sorted(p.name for p in subdirs))
-    return True, f"Установлено: {browser_names}"
+    return True, f"已安装: {browser_names}"
 
 
 def _build_system_rows() -> list[tuple[str, str, str]]:
@@ -217,22 +217,22 @@ def _build_system_rows() -> list[tuple[str, str, str]]:
     # pip
     pip_ok = _check_cli_tool("pip")
     pip_status = "[green]✓[/green]" if pip_ok else "[red]✗[/red]"
-    pip_msg = "Доступен" if pip_ok else "pip не найден, проверьте установку Python"
+    pip_msg = "可用" if pip_ok else "未找到 pip，请检查 Python 安装"
     rows.append(("pip", pip_status, pip_msg))
 
     # uv（推荐）
     uv_ok = _check_cli_tool("uv")
     uv_status = "[green]✓[/green]" if uv_ok else "[yellow]✗[/yellow]"
-    uv_msg = "Доступен (рекомендуется)" if uv_ok else "Рекомендуется установить: pip install uv"
+    uv_msg = "可用（推荐）" if uv_ok else "推荐安装: pip install uv"
     rows.append(("uv", uv_status, uv_msg))
 
     # Playwright 浏览器
     pw_ok, pw_msg = _check_playwright_browsers()
     pw_status = "[green]✓[/green]" if pw_ok else "[red]✗[/red]"
-    rows.append(("Браузер Playwright", pw_status, pw_msg))
+    rows.append(("Playwright 浏览器", pw_status, pw_msg))
 
     # 麦克风权限（仅提示，不实际检测）
-    rows.append(("Доступ к микрофону", "[blue]ℹ[/blue]", "Убедитесь, что системе разрешён доступ Python к микрофону (только подсказка, без фактической проверки)"))
+    rows.append(("麦克风权限", "[blue]ℹ[/blue]", "请确认系统已授予 Python 麦克风访问权限（仅提示，不实际检测）"))
 
     return rows
 
@@ -247,16 +247,16 @@ def _check_settings_toml() -> tuple[bool, str, Path | None]:
     """
     user_cfg = Path.home() / ".jarvis" / "settings.toml"
     if user_cfg.exists():
-        return True, f"Уже существует: {user_cfg}", user_cfg
+        return True, f"已存在: {user_cfg}", user_cfg
     # 兼容旧路径
     legacy_cfg = Path.home() / ".my-agent" / "settings.toml"
     if legacy_cfg.exists():
-        return True, f"Уже существует (старый путь): {legacy_cfg}", legacy_cfg
+        return True, f"已存在（旧路径）: {legacy_cfg}", legacy_cfg
     # 只有 models.toml（模型配置已拆分，其余走默认值）也算已初始化
     for models_cfg in (Path.home() / ".jarvis" / "models.toml", Path.home() / ".my-agent" / "models.toml"):
         if models_cfg.exists():
-            return True, f"settings.toml не найден, конфигурация модели в: {models_cfg}", None
-    return False, "Не найдено, выполните: jarvis --init", None
+            return True, f"未见 settings.toml，模型配置在: {models_cfg}", None
+    return False, "未找到，运行: jarvis --init", None
 
 
 def _check_api_key(settings_path: Path | None) -> tuple[bool, str]:
@@ -283,7 +283,7 @@ def _check_api_key(settings_path: Path | None) -> tuple[bool, str]:
     for env_name in env_keys:
         val = os.environ.get(env_name, "").strip()
         if val:
-            return True, f"Настроено (переменная окружения {env_name})"
+            return True, f"已配置（环境变量 {env_name}）"
 
     # 2. 查配置文件中的 api_key（模型域 models.toml 优先，兼容 settings.toml）
     home = Path.home()
@@ -298,7 +298,7 @@ def _check_api_key(settings_path: Path | None) -> tuple[bool, str]:
         if msg:
             return True, msg
 
-    return False, "Не настроено, выполните: jarvis --init или задайте переменную окружения"
+    return False, "未配置，运行: jarvis --init 或设置环境变量"
 
 
 def _api_key_in_file(path: Path) -> str | None:
@@ -314,14 +314,14 @@ def _api_key_in_file(path: Path) -> str | None:
             data = tomllib.load(f)
     except (OSError, ValueError):
         # 解析失败视为未配置（避免把异常栈当 key 泄露）
-        return f"Не удалось разобрать {path.name}, проверьте формат"
+        return f"{path.name} 解析失败，请检查格式"
 
     if str(data.get("api_key", "")).strip():
-        return f"Настроено ({path.name} [api_key])"
+        return f"已配置（{path.name} [api_key]）"
 
     realtime = data.get("realtime_talk", {})
     if isinstance(realtime, dict) and str(realtime.get("api_key", "")).strip():
-        return f"Настроено ({path.name} [realtime_talk.api_key])"
+        return f"已配置（{path.name} [realtime_talk.api_key]）"
 
     return None
 
@@ -338,7 +338,7 @@ def _check_permissions_yaml() -> tuple[bool, str]:
     # 用户级
     user_perm = Path.home() / ".jarvis" / "configs" / "permissions.yaml"
     if user_perm.exists():
-        return True, f"Уже существует: {user_perm}"
+        return True, f"已存在: {user_perm}"
 
     # 项目级：尝试在 agent 包的同级目录找 configs/permissions.yaml
     # agent 包路径：agent/__init__.py 的父目录是 agent/，再上一层是项目根
@@ -347,12 +347,12 @@ def _check_permissions_yaml() -> tuple[bool, str]:
         project_root = agent_pkg_dir.parent
         project_perm = project_root / "configs" / "permissions.yaml"
         if project_perm.exists():
-            return True, f"Используются проектные правила по умолчанию: {project_perm}"
+            return True, f"使用项目级默认规则: {project_perm}"
     except OSError:
         pass
 
     # 没有自定义权限文件也没关系：PermissionChecker 内置了硬编码的"危险目录拒绝"规则
-    return True, "Файл пользовательских разрешений не найден, используются встроенные правила по умолчанию (запрет опасных каталогов)"
+    return True, "未找到自定义权限文件，使用内置默认规则（危险目录拒绝）"
 
 
 def _read_toml(path: Path) -> dict:
@@ -381,7 +381,7 @@ def _model_summary() -> tuple[bool, str]:
                 f"{path.name}: vendor={vendor or '-'} / provider_sdk={sdk or '-'} / "
                 f"model={model or '-'}"
             )
-    return False, "Не настроено, выполните: jarvis --init"
+    return False, "未配置，运行: jarvis --init"
 
 
 def _resident_status() -> tuple[bool, str]:
@@ -398,7 +398,7 @@ def _resident_status() -> tuple[bool, str]:
 def _optional_file_status(path: Path, missing: str) -> tuple[str, str]:
     """可选配置文件状态：存在显示路径，缺失只给提示，不计为失败。"""
     if path.is_file():
-        return "[green]✓[/green]", f"Уже существует: {path}"
+        return "[green]✓[/green]", f"已存在: {path}"
     return "[blue]ℹ[/blue]", missing
 
 
@@ -419,13 +419,13 @@ def _build_config_rows() -> list[tuple[str, str, str]]:
     if not models_path.exists():
         models_path = Path.home() / ".my-agent" / "models.toml"
     if models_path.exists():
-        rows.append(("models.toml", "[green]✓[/green]", f"Уже существует: {models_path}"))
+        rows.append(("models.toml", "[green]✓[/green]", f"已存在: {models_path}"))
     else:
-        rows.append(("models.toml", "[yellow]ℹ[/yellow]", "Не используется (конфигурация модели может оставаться в settings.toml, создаётся автоматически при первом переключении модели)"))
+        rows.append(("models.toml", "[yellow]ℹ[/yellow]", "未使用（模型配置可留在 settings.toml，首次切换模型时自动生成）"))
 
     # 当前模型摘要（厂商/协议/模型，不显示 key）
     model_ok, model_msg = _model_summary()
-    rows.append(("Конфигурация модели", "[green]✓[/green]" if model_ok else "[blue]ℹ[/blue]", model_msg))
+    rows.append(("模型配置", "[green]✓[/green]" if model_ok else "[blue]ℹ[/blue]", model_msg))
 
     # API Key
     key_ok, key_msg = _check_api_key(cfg_path)
@@ -439,19 +439,19 @@ def _build_config_rows() -> list[tuple[str, str, str]]:
 
     # 用户身份档案（2.8+ 首启引导写入）
     user_status, user_msg = _optional_file_status(
-        Path.home() / ".jarvis" / "user.json", "Не задано (будет запрошено при первом интерактивном запуске)"
+        Path.home() / ".jarvis" / "user.json", "未设置（首次交互启动会询问）"
     )
-    rows.append(("Профиль пользователя", user_status, user_msg))
+    rows.append(("用户身份", user_status, user_msg))
 
     # MCP 配置文件；连接状态由 /mcp 与 /health caps 检查，不在 doctor 里联网
     mcp_status, mcp_msg = _optional_file_status(
-        Path.home() / ".jarvis" / "mcp.json", "Не настроено (можно управлять через /mcp)"
+        Path.home() / ".jarvis" / "mcp.json", "未配置（可运行 /mcp 管理）"
     )
-    rows.append(("Конфигурация MCP", mcp_status, mcp_msg))
+    rows.append(("MCP 配置", mcp_status, mcp_msg))
 
     # 常驻托盘开关
     resident_ok, resident_msg = _resident_status()
-    rows.append(("Постоянный трей", "[green]✓[/green]" if resident_ok else "[blue]ℹ[/blue]", resident_msg))
+    rows.append(("常驻托盘", "[green]✓[/green]" if resident_ok else "[blue]ℹ[/blue]", resident_msg))
 
     return rows
 
@@ -463,11 +463,11 @@ def _render_pkg_table(console: Console, rows: list[tuple[str, str, str, str]]) -
     @param rows: 包检查行数据
     @return (通过数, 总数)
     """
-    table = Table(title="📦 Статус Python-пакетов", show_lines=False, expand=True)
-    table.add_column("Функция", style="cyan", no_wrap=True)
-    table.add_column("Пакет", style="white")
-    table.add_column("Статус", no_wrap=True)
-    table.add_column("Команда установки", style="yellow")
+    table = Table(title="📦 Python 包状态", show_lines=False, expand=True)
+    table.add_column("功能", style="cyan", no_wrap=True)
+    table.add_column("包名", style="white")
+    table.add_column("状态", no_wrap=True)
+    table.add_column("安装命令", style="yellow")
 
     passed = 0
     for feature, pkg, status, install_cmd in rows:
@@ -475,7 +475,7 @@ def _render_pkg_table(console: Console, rows: list[tuple[str, str, str, str]]) -
         # 但安装命令含 extras 方括号（如 "jarvis-agent[voice]"），若按 markup 解析
         # 方括号会被当成样式标签剥掉，显示成 "jarvis-agent"。故用 Text 强制字面渲染。
         table.add_row(feature, pkg, status, Text(install_cmd))
-        if "Установлено" in status:
+        if "已安装" in status:
             passed += 1
 
     console.print(table)
@@ -495,9 +495,9 @@ def _render_table_three_col(
     @return (通过数, 总数)
     """
     table = Table(title=title, show_lines=False, expand=True)
-    table.add_column("Проверка", style="cyan", no_wrap=True)
-    table.add_column("Статус", no_wrap=True)
-    table.add_column("Описание", style="white")
+    table.add_column("检查项", style="cyan", no_wrap=True)
+    table.add_column("状态", no_wrap=True)
+    table.add_column("说明", style="white")
 
     passed = 0
     for item, status, desc in rows:
@@ -531,7 +531,7 @@ def run_doctor() -> int:
 
     # 顶部标题
     console.print()
-    console.print("[bold blue]J.A.R.V.I.S Проверка зависимостей[/bold blue]")
+    console.print("[bold blue]J.A.R.V.I.S 依赖健康检查[/bold blue]")
     console.print("[blue]═" * 60 + "[/blue]")
     console.print(f"[dim]{LLM_SDK_NOTE}[/dim]")
     console.print()
@@ -543,12 +543,12 @@ def run_doctor() -> int:
     # 2. 系统级依赖
     console.print()
     sys_rows = _build_system_rows()
-    sys_passed, sys_total = _render_table_three_col(console, "🔧 Системные зависимости", sys_rows)
+    sys_passed, sys_total = _render_table_three_col(console, "🔧 系统级依赖", sys_rows)
 
     # 3. 配置状态
     console.print()
     cfg_rows = _build_config_rows()
-    cfg_passed, cfg_total = _render_table_three_col(console, "⚙️ Статус конфигурации", cfg_rows)
+    cfg_passed, cfg_total = _render_table_three_col(console, "⚙️ 配置状态", cfg_rows)
 
     # 汇总
     total = pkg_total + sys_total + cfg_total
@@ -557,11 +557,11 @@ def run_doctor() -> int:
 
     console.print()
     if missing == 0:
-        console.print(f"[bold green]✓ Итог: {passed}/{total} — все пройдены[/bold green]")
+        console.print(f"[bold green]✓ 总结: {passed}/{total} 项全部通过[/bold green]")
         return 0
     else:
         console.print(
-            f"[bold yellow]⚠ Итог: {passed}/{total} пройдено, {missing} отсутствует или с ошибкой[/bold yellow]"
+            f"[bold yellow]⚠ 总结: {passed}/{total} 项通过，{missing} 项缺失或异常[/bold yellow]"
         )
         return 1
 

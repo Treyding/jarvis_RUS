@@ -54,7 +54,7 @@ def _env_section(workdir: str, launch_workdir: str = "") -> str:
     launch = str(launch_workdir or "").strip()
     if launch and Path(launch).resolve() != Path(workdir).resolve():
         lines.append(f"- 用户本次启动目录: {Path(launch).resolve()}（只读位置；文件操作仍以工作目录为准）")
-    lines.append(f"- текущийдата: {datetime.now().strftime('%Y-%m-%d')}")
+    lines.append(f"- 当前日期: {datetime.now().strftime('%Y-%m-%d')}")
     return "\n".join(lines) + "\n"
 
 
@@ -88,7 +88,7 @@ def _tools_section(registry: ToolRegistry) -> str:
         desc_first = tool.description.split("\n", 1)[0]
         lines.append(f"- **{tool.name}**: {desc_first}")
 
-    section = "# доступноинструмент\n\n" + "\n".join(lines) + "\n"
+    section = "# 可用工具\n\n" + "\n".join(lines) + "\n"
 
     # 延迟工具：仅名字摘要，提示用 ToolSearch 加载
     if deferred_tools:
@@ -307,7 +307,7 @@ def build_system_prompt(
                 "以下内容为过往对话的摘要，其中提到的文件/项目/任务状态均未重新核实："
                 "1. 不要为了验证记忆里的断言而反复检索文件系统；"
                 "2. 用户当前指令与记忆冲突时，一律以当前指令为准；"
-                "3. при необходимости проверить — не более одной-двух попыток, иначе с начала по-новому.\n\n"
+                "3. 确实需要核实最多尝试一两次，找不到就直接按新任务从头做。\n\n"
                 f"{session_mem}"
             ) if session_mem else "",
             skills_section(workdir),

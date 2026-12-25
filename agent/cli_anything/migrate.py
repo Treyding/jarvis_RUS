@@ -76,14 +76,14 @@ def _generate_skill_md(
                 "name": "subcommand",
                 "type": "string",
                 "required": True,
-                "description": 'Подкоманда для выполнения, например ``scene new -o scene.json``, ``project info``, ``--help``. Используйте правильный синтаксис подкоманд по официальной документации CLI-Anything.',
+                "description": '要执行的子命令，如 ``scene new -o scene.json``、``project info``、``--help``。参考 CLI-Anything 官方文档使用正确的子命令语法。',
             },
             {
                 "name": "json",
                 "type": "boolean",
                 "required": False,
                 "default": True,
-                "description": "Добавлять ли флаг ``--json`` для вывода структурированного JSON (рекомендуется включить).",
+                "description": "是否添加 ``--json`` 标志输出结构化 JSON（推荐开启）。",
             },
         ],
     }
@@ -97,13 +97,13 @@ def _generate_skill_md(
 
 # {display_name} Harness
 
-Этот harness управляет {display_name} через команду ``cli-anything-{harness_id}``.
+本 harness 通过 ``cli-anything-{harness_id}`` 命令控制 {display_name}。
 
 ## 使用方式
 
-Jarvis добавляет параметр ``subcommand`` в конец ``cli-anything-{harness_id}`` и выполняет.
+Jarvis 会把 ``subcommand`` 参数拼接在 ``cli-anything-{harness_id}`` 后面执行。
 
-Например:
+例如：
 
 ```bash
 cli-anything-{harness_id} --json <subcommand>
@@ -111,17 +111,17 @@ cli-anything-{harness_id} --json <subcommand>
 
 ## 命令参考
 
-Полную справку по командам см. в официальном CLI-Anything ``skills/cli-anything-{harness_id}/SKILL.md``.
+完整命令参考请查看 CLI-Anything 官方 ``skills/cli-anything-{harness_id}/SKILL.md``。
 
 ## 安装
 
-Перед использованием установите соответствующий пакет harness:
+使用前需要先安装对应 harness 包：
 
 ```bash
 pip install cli-anything-{harness_id}
 ```
 
-> Примечание: некоторые harness могут ещё не быть опубликованы в PyPI, требуется установка из исходников.
+> 注：某些 harness 可能尚未发布到 PyPI，需要从源码安装。
 """
 
 
@@ -133,11 +133,11 @@ def migrate_one(
     """迁移单个 harness。返回 (harness_id, success)。
 
     Args:
-        source_skill_md: Путь к официальному SKILL.md.
-        target_dir: Целевой корневой каталог (например, ``~/.jarvis/cli_anything/``).
-        harness_id: Необязательно, принудительно задать сгенерированный harness id.
-            Если не указан, выводится из ``source_skill_md.parent.name``.
-            Для временных файлов, загруженных удалённо, передавайте этот параметр явно, чтобы имя каталога не использовалось как id.
+        source_skill_md: 官方 SKILL.md 路径。
+        target_dir: 目标根目录（如 ``~/.jarvis/cli_anything/``）。
+        harness_id: 可选，强制指定生成的 harness id。
+            未指定时从 ``source_skill_md.parent.name`` 推断。
+            远程下载的临时文件应显式传入此参数，避免目录名被当作 id。
     """
     if harness_id is None:
         harness_id = source_skill_md.parent.name.replace("cli-anything-", "")

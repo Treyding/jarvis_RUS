@@ -34,7 +34,7 @@ def _journal_or_none(ctx: "CommandContext"):
 
     journal = get_journal()
     if not journal.enabled:
-64.          ctx.ui.warn("Журнал побочных эффектов не включён（[actions].journal_enabled=false），отменить невозможно")
+        ctx.ui.warn("副作用账本未启用（[actions].journal_enabled=false），无从撤销")
         return None
     return journal
 
@@ -58,7 +58,7 @@ def _undo_kind_label(rec: Any) -> str:
 def _state_mark(rec: Any) -> str:
     """状态的中文读法。
 
-    прим.: при сборке для ui.info всегда 〈〉 вместо скобок — Rich иначе
+    注：拼接给 ``ui.info`` 时一律用 〈〉 而不是方括号——Rich 会把
     `[xxx]` 当样式标签，warn/error 那边已经 escape()，但 info 没有，
     带方括号的控制标签会让整行文本少字（见 cli-ask-user-bracket-eaten-fix.md）。
     @author aceFelix
@@ -87,7 +87,7 @@ async def handle_undo(ctx: "CommandContext", stripped: str) -> bool:
         await _cancel_hold(ctx, journal, parts[1:])
     elif head == "--task":
         if len(parts) < 2:
-            ctx.ui.warn("использование: /undo --task <ID задачи>")
+            ctx.ui.warn("用法: /undo --task <任务id>")
             return True
         await _undo_by_task(ctx, journal, parts[1])
     else:
@@ -99,7 +99,7 @@ def _show_list(ctx: "CommandContext", journal) -> None:
     """/undo list：列最近记录，含"撤不动"的项与其原因。"""
     records = journal.recent(20)
     if not records:
-65.          ctx.ui.info("Журнал побочных эффектов пуст（ещё не записано ни одного выполненного или ожидающего действия）")
+        ctx.ui.info("副作用账本为空（尚未记录任何已执行或待发的动作）")
         return
     lines = [f"最近副作用 {len(records)} 条（新→旧）："]
     for rec in records:
@@ -129,7 +129,7 @@ def _pick(ctx: "CommandContext", journal, arg: str, states: tuple[str, ...]) -> 
     if arg:
         rec = journal.get(arg)
         if rec is None:
-【нужно】             ctx.ui.warn(f"в журнале нет id начинающихся с {arg} записей（/undo list покажет все）")
+            ctx.ui.warn(f"账本里没有 id 以 {arg} 开头的记录（/undo list 可查全部）")
         return rec
     return journal.last(*states)
 
@@ -140,11 +140,11 @@ async def _undo_one(ctx: "CommandContext", journal, arg: str) -> None:
 
     rec = _pick(ctx, journal, arg, (STATE_APPLIED,))
     if rec is None:
-66.          ctx.ui.info("Нет выполненных побочных эффектов для отмены（для ожидающих используйте /undo cancel）")
+        ctx.ui.info("没有可撤销的已执行副作用（待发项请用 /undo cancel）")
         return
     if not rec.undoable:
         # 如实报告：这一条撤不回来，用户有权知道"我到底留下了什么"
-67.          ctx.ui.warn(f"{rec.label} невозможно отменить — {describe_undo(rec)}")
+        ctx.ui.warn(f"{rec.label} 无法撤销 — {describe_undo(rec)}")
         return
 
     # 文件级撤销走另一条路：它不需要 git 检查点，也不该展示“整轮影响面”
@@ -159,32 +159,32 @@ async def _undo_one(ctx: "CommandContext", journal, arg: str) -> None:
     cid = str(rec.undo_spec.get("cid", ""))
     desc = mgr.describe(cid) if mgr.available() else None
     if desc is None:
-68.          ctx.ui.warn(f"Контрольная точка этого раунда для {rec.label} недоступна（отсутствует git или обрезана квотой）")
+        ctx.ui.warn(f"{rec.label} 的本轮检查点已不可用（缺 git 或已被配额修剪）")
         return
     files = desc.get("files") or []
     untracked = desc.get("untracked") or []
     if not files and not untracked:
-69.          ctx.ui.info(f"{rec.label} не отличается от текущего состояния рабочей области，откат не нужен")
+        ctx.ui.info(f"{rec.label} 与工作区当前状态无差异，无需回滚")
         return
-70.      ctx.ui.info(f"Отмена {rec.label} откатит рабочую область к состоянию до начала этого раунда，затронет:")
+    ctx.ui.info(f"撤销 {rec.label} 会把工作区回滚到本轮开始前，影响：")
     marks = {"M": "修改", "A": "新增", "D": "删除"}
     for f in files[:20]:
         mark = marks.get(str(f.get("status", "")), str(f.get("status", "")))
         ctx.ui.info(f"  〈{mark}〉{f.get('path', '')}")
     if len(files) > 20:
-71.          ctx.ui.info(f"  …… всего {len(files)} изменений")
+        ctx.ui.info(f"  …… 共 {len(files)} 项改动")
     if untracked:
-72.          ctx.ui.info(f"  Ещё {len(untracked)} новых неотслеживаемых файлов будет удалено")
+        ctx.ui.info(f"  另有 {len(untracked)} 个新增未跟踪文件将被删除")
     try:
-73.          answer = await ctx.ui.read_user_input_async("Подтвердить откат рабочей области？〈y/N〉 ")
+        answer = await ctx.ui.read_user_input_async("确认回滚工作区？〈y/N〉 ")
     except Exception:
         answer = ""
     if answer.strip().lower() not in ("y", "yes"):
-74.          ctx.ui.info("Отмена оставлена，рабочая область не изменена")
+        ctx.ui.info("已放弃撤销，工作区未改动")
         return
 
     ok, note = undo_record(rec, settings=ctx.settings, session_name=ctx.session_name)
-75.      (ctx.ui.info if ok else ctx.ui.warn)(f"Результат отмены：{note}")
+    (ctx.ui.info if ok else ctx.ui.warn)(f"撤销结果：{note}")
 
 
 async def _undo_files_ui(ctx: "CommandContext", rec: Any) -> None:
@@ -201,24 +201,24 @@ async def _undo_files_ui(ctx: "CommandContext", rec: Any) -> None:
 
     entries = list_entries(str((rec.undo_spec or {}).get("snap_id") or ""), ctx.settings)
     if not entries:
-76.          ctx.ui.warn(f"Резервная копия для {rec.label} больше не существует（возможно，удалена квотой），восстановить файлы невозможно")
+        ctx.ui.warn(f"{rec.label} 的留底已不在了（可能被配额清理），无法恢复文件")
         return
-77.      ctx.ui.info(f"Отмена {rec.label} восстановит только следующие файлы，другие изменения того же раунда не затрагиваются：")
+    ctx.ui.info(f"撤销 {rec.label} 只恢复下列文件，同轮其它改动不受影响：")
     for e in entries[:20]:
         mark = "恢复原内容" if e.get("existed") else "删除（原本不存在）"
         ctx.ui.info(f"  〈{mark}〉{e.get('path', '')}")
     if len(entries) > 20:
-78.          ctx.ui.info(f"  …… всего {len(entries)} элементов")
+        ctx.ui.info(f"  …… 共 {len(entries)} 项")
     try:
-79.          answer = await ctx.ui.read_user_input_async("Подтвердить восстановление этих файлов？〈y/N〉 ")
+        answer = await ctx.ui.read_user_input_async("确认恢复这些文件？〈y/N〉 ")
     except Exception:
         answer = ""
     if answer.strip().lower() not in ("y", "yes"):
-80.          ctx.ui.info("Отмена оставлена，файлы не изменены")
+        ctx.ui.info("已放弃撤销，文件未改动")
         return
 
     ok, note = undo_record(rec, settings=ctx.settings, session_name=ctx.session_name)
-81.      (ctx.ui.info if ok else ctx.ui.warn)(f"Результат восстановления：{note}")
+    (ctx.ui.info if ok else ctx.ui.warn)(f"恢复结果：{note}")
 
 
 async def _cancel_hold(ctx: "CommandContext", journal, rest: list[str]) -> None:
@@ -228,16 +228,16 @@ async def _cancel_hold(ctx: "CommandContext", journal, rest: list[str]) -> None:
     arg = rest[0] if rest else ""
     rec = _pick(ctx, journal, arg, (STATE_HELD,))
     if rec is None:
-【нужно】         ctx.ui.info("сейчас нет действий ожидающих отправки в окне задержки")
+        ctx.ui.info("当前没有还在延时窗口里待发的动作")
         return
     if not rec.held:
-【нужно】         ctx.ui.warn(f"{rec.label} состояние「{_state_mark(rec)}」，не ожидающее отправки действие")
+        ctx.ui.warn(f"{rec.label} 状态是「{_state_mark(rec)}」，不是待发动作")
         return
     # 先摘定时器再改状态：顺序反了也不出错（到点回调会重读账本状态并放弃执行），
     # 但这个顺序能避免"已改状态却仍被触发"的窗口出现在日志里
     get_window().cancel(rec.id)
     journal.set_state(rec.id, STATE_CANCELLED, error="用户以 /undo cancel 撤回")
-【нужно】     ctx.ui.info(f"отозвано，не выполнено：{rec.label}")
+    ctx.ui.info(f"已撤回，未执行：{rec.label}")
 
 
 async def _undo_by_task(ctx: "CommandContext", journal, task_id: str) -> None:
@@ -246,7 +246,7 @@ async def _undo_by_task(ctx: "CommandContext", journal, task_id: str) -> None:
 
     results = undo_task(task_id, settings=ctx.settings, session_name=ctx.session_name)
     if not results:
-82.          ctx.ui.warn(f"Для задачи {task_id} нет записей о выполненных побочных эффектах")
+        ctx.ui.warn(f"任务 {task_id} 名下没有已执行的副作用记录")
         return
     ok = sum(1 for _r, o, _n in results if o)
     lines = [f"任务 {task_id} 的副作用 {len(results)} 项，撤销成功 {ok} 项："]

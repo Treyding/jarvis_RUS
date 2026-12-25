@@ -54,8 +54,8 @@ def _load_raw() -> dict:
 def list_projects() -> list[dict]:
     """最近项目列表 ``[{path, name, last_opened}]``，按 last_opened 倒序。
 
-    Каталоги, уже отсутствующие на диске, всё равно возвращаются (фронтенд по этому показывает метку "недействителен", пользователь может вручную forget);
-    Признак недействительности вызывающий код проверяет через Path(path).is_dir(); этот модуль не выполняет лишних проверок.
+    磁盘上已不存在的目录仍返回（前端据此显示"失效"标记，用户可手动 forget）；
+    是否失效由调用方用 Path(path).is_dir() 现判，本模块不越权探测。
 
     @author aceFelix
     """
@@ -88,8 +88,8 @@ def get_last_active() -> str:
 def get_last_active_existing() -> str:
     """last_active 且目录仍存在时返回其路径，否则空串（serve 启动恢复默认 workdir）。
 
-    Десктоп ``python -m agent.serve`` не имеет понятия --workdir; при запуске сразу по нему "переоткрыть и продолжить
-    прошлый проект"; если каталог удалён/перемещён — откат (возвращается пустая строка, вызывающий сохраняет workdir процесса по умолчанию).
+    桌面 ``python -m agent.serve`` 无 --workdir 概念，启动直接据此"重开续用
+    上次项目"；目录被删/移动则回退（返回空串，调用方保留进程默认 workdir）。
 
     @author aceFelix
     """
@@ -101,10 +101,10 @@ def touch_project(path: str) -> dict:
     """登记/置顶一个项目：更新其 last_opened、移到最近列表首位、设为 last_active。
 
     Args:
-        path: абсолютный путь проекта (вызывающий уже проверил, что он существует и является каталогом).
+        path: 项目绝对路径（调用方已校验存在且为目录）。
 
     Returns:
-        ``{path, name, last_opened}`` запись проекта после сохранения в БД.
+        ``{path, name, last_opened}`` 落库后的项目记录。
 
     @author aceFelix
     """
@@ -122,7 +122,7 @@ def forget(path: str) -> bool:
     """从最近列表移除某项目（不删磁盘目录）；若它正是 last_active 则一并清除。
 
     Returns:
-        True означает, что запись действительно удалена; False — что её изначально не было.
+        True 表示确有该记录被移除，False 表示原本就不存在。
 
     @author aceFelix
     """
@@ -142,7 +142,7 @@ def _write(recent: list[dict], *, last_active: str) -> None:
     """整份重写 projects.toml（结构小而稳定，重排比外科式 upsert 更可靠）。"""
     path = _toml_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    lines: list[str] = ["# Реестр недавних проектов desktop jarvis (генерируется автоматически, недействительные можно удалять вручную)", ""]
+    lines: list[str] = ["# 桌面 jarvis 最近项目登记（自动生成，可手动清理失效项）", ""]
     if last_active:
         lines.append(f'last_active = "{_escape(last_active)}"')
         lines.append("")

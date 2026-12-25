@@ -234,15 +234,15 @@ class SubagentTool(Tool):
         )
 
         if not result.success:
-            return ToolResult.error(f"Ошибка выполнения субагента: {result.error}")
+            return ToolResult.error(f"子代理执行失败: {result.error}")
 
         report = result.report
         if result.iterations > 0 or result.tool_calls > 0:
             report = (
                 f"{report}\n\n"
                 f"---\n"
-                f"[Субагент {agent_type}: {result.iterations} итераций, "
-                f"{result.tool_calls} вызовов инструментов]"
+                f"[子代理 {agent_type}: {result.iterations} 轮迭代, "
+                f"{result.tool_calls} 次工具调用]"
             )
 
         return ToolResult(data=report)
@@ -319,7 +319,7 @@ class SubagentTool(Tool):
         # 校验必需参数
         name = args.get("name", "").strip()
         if not name:
-            return ToolResult.error("В режиме run_in_background необходимо указать name (имя товарища по команде)")
+            return ToolResult.error("run_in_background 模式需要指定 name（队友名）")
 
         # 获取团队
         from agent.collaboration.team import (
@@ -339,12 +339,12 @@ class SubagentTool(Tool):
 
         team = mgr.load(team_name)
         if team is None:
-            return ToolResult.error(f"Команда '{team_name}' не существует. Сначала создайте её с помощью TeamCreate.")
+            return ToolResult.error(f"团队 '{team_name}' 不存在。请先用 TeamCreate 创建。")
 
         # 检查是否已有同名成员
         existing = team.get_member(name)
         if existing is not None and existing.is_active is not False:
-            return ToolResult.error(f"Товарищ по команде '{name}' уже работает в команде '{team_name}'")
+            return ToolResult.error(f"队友 '{name}' 已在团队 '{team_name}' 中运行")
 
         # 构建队友身份
         import time
@@ -400,7 +400,7 @@ class SubagentTool(Tool):
                             from_name=name,
                             task_id=task.id,
                             status=task.status,
-                            summary=f"{name} завершил задачу #{task.id}: {task.subject}",
+                            summary=f"{name} 完成任务 #{task.id}: {task.subject}",
                         ),
                         team_name,
                     )
@@ -417,11 +417,11 @@ class SubagentTool(Tool):
         bg_task = await runner.start(prompt, parent_ui=ctx.ui)
 
         return ToolResult(data=(
-            f"Товарищ по команде '{name}' уже запущен в команде '{team_name}' (работа в фоне).\n"
+            f"队友 '{name}' 已在团队 '{team_name}' 中启动（后台运行）。\n"
             f"- agent_id: {agent_id}\n"
-            f"- Статус: выполняется начальная задача...\n"
-            f"- Используйте SendMessage для отправки последующих инструкций {name}\n"
-            f"- Используйте TaskList для просмотра задач команды\n"
-            f"- Используйте TaskStop, чтобы остановить этого товарища по команде\n"
-            f"- Используйте SendMessage shutdown_request, чтобы товарищ по команде завершил работу"
+            f"- 状态: 正在执行初始任务...\n"
+            f"- 用 SendMessage 向 {name} 发送后续指令\n"
+            f"- 用 TaskList 查看团队任务\n"
+            f"- 用 TaskStop 终止该队友\n"
+            f"- 用 SendMessage shutdown_request 让队友退出"
         ))

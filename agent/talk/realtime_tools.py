@@ -49,7 +49,7 @@ BUILTIN_TOOLS: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "url": {"type": "string", "description": "http/https адрес для открытия"}
+                    "url": {"type": "string", "description": "要打开的 http/https 网址"}
                 },
                 "required": ["url"],
             },
@@ -153,7 +153,7 @@ def execute_builtin_tool(
     if name == "list_directory":
         return _list_directory(args, workdir=workdir, launch_workdir=launch_workdir)
 
-    return json.dumps({"error": f"неизвестноинструмент: {name}"}, ensure_ascii=False)
+    return json.dumps({"error": f"未知工具: {name}"}, ensure_ascii=False)
 
 
 def _open_url(args: dict[str, Any]) -> str:
@@ -358,7 +358,7 @@ async def execute_tool(
 
     Args:
         name: 工具名。
-        args: инструментпараметр。
+        args: 工具参数。
         registry_tool_map: 工具名 → Tool 对象映射（由 build_all_tools 产出）。
         workdir: 工作目录，用于 ToolContext。
         ui: UI 适配器，透传给工具用于交互反馈。

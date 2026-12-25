@@ -117,7 +117,7 @@ class VisionWatcher:
     后台 daemon 线程持续读摄像头帧 + mediapipe 检测手势和人脸。
     检测到事件（手势变化/人脸出现消失）时触发 on_event 回调。
 
-    использование:::
+    用法::
 
         watcher = VisionWatcher(on_event=lambda e: print(e.description))
         if watcher.start():
@@ -312,7 +312,7 @@ class VisionWatcher:
                 "frame_count": self._frame_count,
                 "gesture_enabled": self._enable_gesture and self._gesture_recognizer is not None,
                 "face_enabled": self._enable_face and self._face_detector is not None,
-                "current_gesture": _GESTURE_CN.get(self._gesture_stable or "None", "нет"),
+                "current_gesture": _GESTURE_CN.get(self._gesture_stable or "None", "无"),
                 "face_present": self._face_present,
                 "face_count": self._face_count,
             }
@@ -439,7 +439,7 @@ class VisionWatcher:
 
         if should_fire:
             cn = _GESTURE_CN.get(current, current)
-            old_cn = _GESTURE_CN.get(old or "None", "нет") if old else "нет"
+            old_cn = _GESTURE_CN.get(old or "None", "无") if old else "无"
             self._last_event_time = time.time()  # 重置空闲计时
             event = VisionEvent(
                 event_type=EventType.GESTURE,

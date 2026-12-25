@@ -338,7 +338,7 @@ class QwenASR:
                 conv.close()
             except Exception:
                 pass
-            return {"text": "", "duration": 0.0, "error": f"pyaudio не установлено: {e}"}
+            return {"text": "", "duration": 0.0, "error": f"pyaudio 未安装: {e}"}
 
         pa = pyaudio.PyAudio()
         stream = pa.open(
@@ -401,7 +401,7 @@ class QwenASR:
                     audio_b64 = base64.b64encode(frame).decode("ascii")
                     conv.append_audio(audio_b64)
                 except Exception as e:
-                    callback.fail(f"голосовой сервис отключён: {type(e).__name__}: {e}")
+                    callback.fail(f"语音服务连接已断开：{type(e).__name__}: {e}")
                     break
 
                 if on_partial and callback.partial_text:
@@ -509,7 +509,7 @@ class QwenASR:
         try:
             dashscope, OmniRealtimeConversation, _, _, _ = _import_qwen_omni()
         except ImportError as e:
-            callback._error = f"dashscope не установлено: {e}"
+            callback._error = f"dashscope 未安装: {e}"
             return None
 
         if not self._api_key:

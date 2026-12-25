@@ -238,7 +238,7 @@ class BridgeServer:
         服务绑定 0.0.0.0 以便局域网内手机可连（token 认证兜底）。
         """
         if websockets is None:
-            raise RuntimeError("Отсутствует библиотека websockets, выполните: pip install websockets")
+            raise RuntimeError("缺少 websockets 库，请运行: pip install websockets")
 
         # 保存当前 loop，供主线程 broadcast 使用
         self._loop = asyncio.get_running_loop()
@@ -285,12 +285,12 @@ class BridgeServer:
     def broadcast(self, event: str, data: Any) -> None:
         """线程安全地把事件广播给所有已连接的 WebSocket 客户端。
 
-        Вызывается из терминала ПК (главный поток), синхронизирует сообщения / ответы помощника с ПК на телефон.
-        Внутри события передаются в asyncio loop подпотока BridgeServer для выполнения.
+        由电脑终端（主线程）调用，把电脑端发送的消息 / 助手回复同步到手机端。
+        内部把事件投递到 BridgeServer 子线程的 asyncio loop 中执行。
 
         Args:
-            event: имя события, например "user_message" / "assistant_text" / "done".
-            data: данные события, любой JSON-сериализуемый объект.
+            event: 事件名，如 "user_message" / "assistant_text" / "done"。
+            data: 事件数据，任意可 JSON 序列化的对象。
 
         @author aceFelix
         """
@@ -358,7 +358,7 @@ class BridgeServer:
                 self.end_headers()
                 self.wfile.write(body)
 
-            def do_GET(self):  # noqa: N802 - соглашение BaseHTTPRequestHandler
+            def do_GET(self):  # noqa: N802 - BaseHTTPRequestHandler 约定
                 """处理 GET：/ 返回 index.html，/api/config 返回配置，其它走静态文件。"""
                 parsed = urlparse(self.path)
                 path = parsed.path
@@ -395,7 +395,7 @@ class BridgeServer:
                 content_length = int(self.headers.get("Content-Length", 0))
                 # 10MB 上限，防恶意大文件
                 if content_length <= 0 or content_length > 10 * 1024 * 1024:
-                    self._send_json({"ok": False, "error": "Файл слишком большой или пуст"}, 400)
+                    self._send_json({"ok": False, "error": "文件过大或为空"}, 400)
                     return
                 data = self.rfile.read(content_length)
                 # 简单存盘到 uploads/，文件名用时间戳
@@ -411,7 +411,7 @@ class BridgeServer:
                     with open(os.path.join(upload_dir, fname), "wb") as f:
                         f.write(data)
                 except Exception as e:
-                    self._send_json({"ok": False, "error": f"Ошибка сохранения: {e}"}, 500)
+                    self._send_json({"ok": False, "error": f"保存失败: {e}"}, 500)
                     return
                 self._send_json({"ok": True, "name": fname, "path": f"/{fname}"})
 
@@ -551,7 +551,7 @@ class BridgeServer:
     async def _handle_message_command(self, ws, data: dict) -> None:
         """内置 message 指令处理器：手机 PWA 发来的对话文本。
 
-        Вход через диспетчеризацию по таблице обработчиков, поведение полностью совпадает с исходной диспетчеризацией if/elif.
+        从处理器表分发进入，行为与原 if/elif 分发完全一致。
 
         @author aceFelix
         """
@@ -565,16 +565,16 @@ class BridgeServer:
     ) -> Any:
         """在主线程 loop 中加锁执行 query_loop.run。
 
-        Все query（мобильный и ПК）выполняются в loop главного потока, чтобы избежать межпоточных UI-проблем.
-        Сериализация через threading.Lock, защита общих messages от конкурентного изменения.
+        所有 query（手机端和电脑端）都在主线程 loop 执行，避免跨线程 UI 问题。
+        用 threading.Lock 串行化，保护共享 messages 不被并发修改。
 
         Args:
-            text: текст пользовательского ввода.
-            ctx: ToolContext（общие messages）。
-            images: необязательный список изображений.
+            text: 用户输入文本。
+            ctx: ToolContext（共享 messages）。
+            images: 可选图片列表。
 
         Returns:
-            Возвращаемое значение query_loop.run（QueryStats）。
+            query_loop.run 的返回值（QueryStats）。
 
         @author aceFelix
         """
@@ -615,8 +615,8 @@ class BridgeServer:
     async def _run_query(self, ws, text: str) -> None:
         """跑一轮手机端对话查询，把结果流式推送到 ws。
 
-        Создать отдельный ToolContext（общие messages，права plan），в итоге выполнить через run_query под блокировкой.
-        Процесс: создать ctx + BridgeUI → запустить задачу stream → run_query → завершение（finish + done）。
+        创建独立 ToolContext（共享 messages，plan 权限），最终通过 run_query 加锁执行。
+        流程：建 ctx + BridgeUI → 启动 stream 任务 → run_query → 收尾（finish + done）。
         """
         abort_event = asyncio.Event()
         self._current_abort = abort_event
@@ -646,7 +646,7 @@ class BridgeServer:
         except asyncio.CancelledError:
             raise
         except Exception as e:
-            ui.error(f"Ошибка запроса: {e}")
+            ui.error(f"查询失败: {e}")
         finally:
             # 1. 投递结束哨兵，让 stream 任务把剩余事件发完再退出
             ui.finish()
@@ -681,12 +681,12 @@ def start_bridge_in_thread(
 ) -> BridgeServer:
     """在独立线程启动 BridgeServer，返回单例。
 
-    Если экземпляр уже запущен, переиспользовать и вернуть существующий（не запускать повторно）。
+    如果已有实例在运行，则复用并返回现有实例（不重复启动）。
 
     Args:
-        main_loop: asyncio loop главного потока（REPL loop），все query выполняются здесь.
-                   При None попытаться получить текущий работающий loop.
-        on_turn_end: колбэк окончания каждого раунда query（десктопный движок внедряет _after_turn для записи на диск）。
+        main_loop: 主线程 asyncio loop（REPL loop），所有 query 在此执行。
+                   为 None 时尝试获取当前运行中的 loop。
+        on_turn_end: 每轮 query 结束回调（桌面注入引擎 _after_turn 落盘）。
 
     @author aceFelix
     """

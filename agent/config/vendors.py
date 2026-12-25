@@ -70,7 +70,7 @@ VENDORS: list[dict] = [
         "default_model": "kimi-k3",
         "default_base_url": "https://api.moonshot.cn/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "xiaomimimo", "name": "小米 MIMO (модели MiMo)",
@@ -78,7 +78,7 @@ VENDORS: list[dict] = [
         "default_model": "mimo-v2.6-flash",
         "default_base_url": "https://api.xiaomimimo.com/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "minimax", "name": "MINIMAX (модели MiniMax)",
@@ -95,7 +95,7 @@ VENDORS: list[dict] = [
             "anthropic": "https://api.minimax.cn/anthropic",
         },
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "tokenhub", "name": "腾讯云 TokenHub (модели Hy)",
@@ -103,7 +103,7 @@ VENDORS: list[dict] = [
         "default_model": "hy4",
         "default_base_url": "https://tokenhub.tencentmaas.com/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "stepfun", "name": "阶跃星辰 StepFun (модели Step)",
@@ -111,7 +111,7 @@ VENDORS: list[dict] = [
         "default_model": "",
         "default_base_url": "https://api.stepfun.com/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "ark", "name": "火山方舟 (модели Doubao)",
@@ -119,7 +119,7 @@ VENDORS: list[dict] = [
         "default_model": "",
         "default_base_url": "https://ark.cn-beijing.volces.com/api/v3",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "qianfan", "name": "百度千帆 (модели ERNIE)",
@@ -127,7 +127,7 @@ VENDORS: list[dict] = [
         "default_model": "",
         "default_base_url": "https://qianfan.baidubce.com/v2",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "huaweimaas", "name": "华为云 MaaS (модели openPangu)",
@@ -135,7 +135,7 @@ VENDORS: list[dict] = [
         "default_model": "openpangu-2.0-pro",
         "default_base_url": "https://api.modelarts-maas.com/openai/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "openai", "name": "OpenAI (модели GPT)",
@@ -151,7 +151,7 @@ VENDORS: list[dict] = [
         "default_model": "gemini-3.5",
         "default_base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "anthropic", "name": "Anthropic (модели Claude)",
@@ -169,7 +169,7 @@ VENDORS: list[dict] = [
         "default_model": "",
         "default_base_url": "https://api.x.ai/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "siliconflow", "name": "SiliconFlow (硅基流动)",
@@ -177,7 +177,7 @@ VENDORS: list[dict] = [
         "default_model": "deepseek-ai/deepseek-v4-flash",
         "default_base_url": "https://api.siliconflow.cn/v1",
         "provider_sdk": "openai",
-        "provider_sdk_desc": "OpenAI совместимо",
+        "provider_sdk_desc": "OpenAI 兼容",
     },
     {
         "key": "custom", "name": "Другие (OpenAI-совместимые сервисы)",

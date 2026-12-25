@@ -160,7 +160,7 @@ class FileGuard:
             encoding="utf-8",
         )
 
-【нужно】         logger.info(f"[FileGuard] Снимок создан: {snap_id} ({len(paths)} путей, причина: {reason})")
+        logger.info(f"[FileGuard] 快照已创建: {snap_id} ({len(paths)} 个路径, 原因: {reason})")
 
         # 自动清理旧快照
         self._cleanup_old_snapshots()
@@ -177,14 +177,14 @@ class FileGuard:
         manifest_path = snap_dir / _MANIFEST
 
         if not manifest_path.exists():
-            logger.warning(f"[FileGuard] снимок не существует: {snap_id}")
+            logger.warning(f"[FileGuard] 快照不存在: {snap_id}")
             return False
 
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         snapshot = Snapshot.from_dict(data)
 
         if snapshot.rolled_back:
-            logger.warning(f"[FileGuard] снимок уже откачён: {snap_id}")
+            logger.warning(f"[FileGuard] 快照已回滚过: {snap_id}")
             return False
 
         success = True
@@ -192,7 +192,7 @@ class FileGuard:
             try:
                 self._rollback_one(entry)
             except Exception as e:
-【нужно】                 logger.error(f"[FileGuard] Ошибка отката {entry.original_path}: {e}")
+                logger.error(f"[FileGuard] 回滚失败 {entry.original_path}: {e}")
                 success = False
 
         # 标记已回滚
@@ -202,7 +202,7 @@ class FileGuard:
             encoding="utf-8",
         )
 
-【нужно】         logger.info(f"[FileGuard] Откат{'успешно' if success else 'частично не удалось'}: {snap_id}")
+        logger.info(f"[FileGuard] 回滚{'成功' if success else '部分失败'}: {snap_id}")
         return success
 
     def list_snapshots(self) -> list[dict[str, Any]]:
@@ -269,7 +269,7 @@ class FileGuard:
 
         # 大文件不备份内容
         if entry.size > _LARGE_FILE_THRESHOLD:
-【нужно】             logger.info(f"[FileGuard] Пропуск резервного копирования большого файла: {p} ({entry.size / 1024 / 1024:.1f}MB)")
+            logger.info(f"[FileGuard] 跳过大文件备份: {p} ({entry.size / 1024 / 1024:.1f}MB)")
             return entry
 
         # 执行备份
@@ -283,7 +283,7 @@ class FileGuard:
                 shutil.copy2(str(p), str(backup_path))
             entry.backup_path = str(backup_path)
         except Exception as e:
-            logger.warning(f"[FileGuard] резервная копиясбой {p}: {e}")
+            logger.warning(f"[FileGuard] 备份失败 {p}: {e}")
 
         return entry
 
@@ -302,12 +302,12 @@ class FileGuard:
 
         if not entry.backup_path:
             # 没有备份（大文件），无法回滚
-47. 【нужно】             logger.warning(f"[FileGuard] Нет резервной копии，откат невозможен: {entry.original_path}")
+            logger.warning(f"[FileGuard] 无备份，无法回滚: {entry.original_path}")
             return
 
         backup = Path(entry.backup_path)
         if not backup.exists():
-48. 【нужно】             logger.warning(f"[FileGuard] Файл резервной копии потерян: {entry.backup_path}")
+            logger.warning(f"[FileGuard] 备份文件丢失: {entry.backup_path}")
             return
 
         # 恢复
@@ -341,7 +341,7 @@ class FileGuard:
         to_delete = snapshots[: len(snapshots) - self._max_snapshots]
         for _, d in to_delete:
             shutil.rmtree(str(d), ignore_errors=True)
-            logger.debug(f"[FileGuard] очистка старых снимков: {d.name}")
+            logger.debug(f"[FileGuard] 清理旧快照: {d.name}")
 
     @staticmethod
     def _generate_id(reason: str) -> str:

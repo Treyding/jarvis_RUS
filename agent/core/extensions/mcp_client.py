@@ -338,7 +338,7 @@ class MCPClient:
     async def connect(self, name: str, config: dict[str, Any]) -> McpConnection | None:
         """连接单个 MCP server。失败返回 None（不抛异常，调用方按需处理）。"""
         if not self._available:
-            self._last_errors[name] = "MCP SDK не установлено"
+            self._last_errors[name] = "MCP SDK 未安装"
             return None
         if self._owner_loop is None:
             try:

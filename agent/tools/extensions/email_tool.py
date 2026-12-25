@@ -135,7 +135,7 @@ class SendEmailTool(Tool):
 
             return load_settings(ctx.workdir)
         except Exception as e:
-88. 【нужно】             logger.warning("Ошибка загрузки конфигурации почты: %s", e)
+            logger.warning("加载邮件配置失败: %s", e)
             return None
 
     def _build_email_addresses(self, raw: str) -> list[str]:
@@ -255,7 +255,7 @@ class SendEmailTool(Tool):
                 self._attach_file(msg, path)
                 attached_names.append(path.name)
             except Exception as e:
-89. 【нужно】                 logger.warning("Ошибка прикрепления файла %s: %s", path, e)
+                logger.warning("附加文件失败 %s: %s", path, e)
                 return ToolResult.error(f"附加文件失败 {path}: {e}")
 
         # 所有实际接收者（用于 SMTP rcpt）
@@ -270,15 +270,15 @@ class SendEmailTool(Tool):
             finally:
                 server.quit()
         except smtplib.SMTPAuthenticationError as e:
-90. 【нужно】             logger.warning("Ошибка аутентификации почты: %s", e)
+            logger.warning("邮件认证失败: %s", e)
             return ToolResult.error(
                 f"邮件认证失败：请检查 [email].smtp_user 和 [email].smtp_password（授权码）是否正确。"
             )
         except smtplib.SMTPException as e:
-1.              logger.warning("Ошибка SMTP: %s", e)
+            logger.warning("SMTP 错误: %s", e)
             return ToolResult.error(f"SMTP 错误: {e}")
         except Exception as e:
-2.              logger.warning("Не удалось отправить письмо: %s", e)
+            logger.warning("发送邮件失败: %s", e)
             return ToolResult.error(f"发送邮件失败: {e}")
 
         result = f"✓ 邮件已发送\n  收件人: {', '.join(recipients)}"

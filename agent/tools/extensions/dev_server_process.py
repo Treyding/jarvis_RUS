@@ -47,7 +47,7 @@ def load_registry() -> list[dict]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as e:
-【нужно】         logger.warning("Ошибка чтения реестра серверов разработки: %s", e)
+        logger.warning("读取开发服务器登记表失败: %s", e)
         return []
     if isinstance(data, list):
         return [e for e in data if isinstance(e, dict)]
@@ -63,7 +63,7 @@ def save_registry(entries: list[dict]) -> None:
             json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8"
         )
     except Exception as e:
-82. 【нужно】         logger.warning("Ошибка записи в реестр серверов разработки: %s", e)
+        logger.warning("写入开发服务器登记表失败: %s", e)
 
 
 def register_server(entry: dict) -> None:
@@ -208,7 +208,7 @@ def find_pids_by_port(port: int) -> list[int]:
                 timeout=10,
             )
         except Exception as e:
-83. 【нужно】             logger.warning("Ошибка запроса порта через netstat: %s", e)
+            logger.warning("netstat 查询端口失败: %s", e)
             return []
         for line in out.stdout.splitlines():
             if "LISTENING" not in line.upper():
@@ -235,7 +235,7 @@ def find_pids_by_port(port: int) -> list[int]:
             timeout=10,
         )
     except Exception as e:
-84. 【нужно】         logger.warning("Ошибка запроса порта через lsof: %s", e)
+        logger.warning("lsof 查询端口失败: %s", e)
         return []
     for tok in out.stdout.split():
         try:

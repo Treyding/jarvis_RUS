@@ -146,16 +146,16 @@ class ThinkingPanel:
             # Live 每次刷新都能看到最新文字在原地滚动
             lines = display.split("\n")
             if len(lines) > self._MAX_LINES:
-                display = "...(первые строки опущены)\n" + "\n".join(lines[-self._MAX_LINES:])
+                display = "...（前略）\n" + "\n".join(lines[-self._MAX_LINES:])
         if len(display) > 1200:
             # 行数少但单行超长的兜底，防止一行巨长文本撑爆面板
-            display = display[:800] + "\n... [мышление продолжается] ...\n" + display[-250:]
+            display = display[:800] + "\n... [思考继续] ...\n" + display[-250:]
         from agent.ui.themes import get_theme
 
         theme = get_theme(self._theme_provider())
         return Panel(
             Text(display, style=theme.dim),
-            title="💭 Мышление",
+            title="💭 思考过程",
             title_align="left",
             border_style=theme.structure,
             expand=False,
@@ -174,8 +174,8 @@ class ThinkingPanel:
         """
         display = self.buf.lstrip("\n")
         if len(display) > 1200:
-            display = display[:800] + "\n... [мышление продолжается] ...\n" + display[-250:]
-        return f"\n---- Мышление ----\n{display}\n------------------\n"
+            display = display[:800] + "\n... [思考继续] ...\n" + display[-250:]
+        return f"\n---- 思考过程 ----\n{display}\n------------------\n"
 
     def _stop_handles_locked(self) -> None:
         """停掉所有记录的 Live（调用方必须已持有 ``_lock``）。
@@ -220,7 +220,7 @@ class ThinkingPanel:
             try:
                 from agent.core.diag import diag_warn
 
-                diag_warn("ui", f"В панели мышления осталось {len(handles)} Live-дескрипторов, принудительно закрываю")
+                diag_warn("ui", f"思考面板 Live 残留 {len(handles)} 个，已强制收口")
             except Exception:
                 pass
 

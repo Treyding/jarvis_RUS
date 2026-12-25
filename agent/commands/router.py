@@ -85,7 +85,7 @@ from agent.commands.handlers.tool_commands import (
     handle_tools,
 )
 from agent.commands.handlers.undo_commands import handle_undo  # W3.2 副作用账本 @author aceFelix
-from agent.commands.handlers.trace_commands import handle_trace  # Видимость операций (2026-11)
+from agent.commands.handlers.trace_commands import handle_trace  # 操作可见性（2026-11）
 from agent.commands.handlers.update_commands import handle_update
 from agent.commands.handlers.voice_commands import (
     handle_listen,
@@ -101,7 +101,7 @@ from agent.commands.handlers.wechat_commands import (
     handle_disconnect_wechat,
 )
 from agent.commands.handlers.config_commands import handle_config_show
-from agent.commands.handlers.prefs_commands import handle_prefs  # Этап 12 P3 реестр предпочтений
+from agent.commands.handlers.prefs_commands import handle_prefs  # 阶段 12 P3 偏好账本
 from agent.core.message import Message
 from agent.core.orchestrator import ToolOrchestrator
 from agent.core.query_loop import QueryLoop
@@ -161,7 +161,7 @@ COMMAND_HANDLERS: dict[str, CommandHandler] = {
     "/clear": handle_clear,
     "/compact": handle_compact,
     "/cost": handle_cost,
-    "/c": handle_cost,  # сокращение /cost (точное совпадение, не влияет на /clear /compact и т.п.)
+    "/c": handle_cost,  # /cost 缩写（精确匹配，不影响 /clear /compact 等）
     "/context": handle_context,
     "/rewind": handle_rewind,
     "/diff": handle_diff,
@@ -218,7 +218,7 @@ COMMAND_HANDLERS: dict[str, CommandHandler] = {
     # 系统维护层：只读体检与安全诊断（/clean 带参数时走前缀表）
     "/disk": handle_disk,
     "/health": handle_health,
-    "/clean": handle_clean,   # голый /clean — не «полная очистка», а подсказка по использованию
+    "/clean": handle_clean,   # 裸 /clean 不是“全清”，而是给用法提示
     # 能力自我修复的急停开关（/repair 不带参给闸门状态与台账）@author aceFelix
     "/repair": handle_repair,
     # 操作可见性（2026-11）：回看最近一轮操作轨迹 @author aceFelix
@@ -236,7 +236,7 @@ PREFIX_HANDLERS: list[tuple[str, CommandHandler]] = [
     ("/mode ", handle_mode),
     ("/save ", handle_save),
     ("/load ", handle_load),
-    ("/load", handle_load),  # /load без аргументов всё равно идёт через handle_load
+    ("/load", handle_load),  # /load 无参数时仍走 handle_load
     ("/plugin install ", handle_plugin),
     ("/plugin uninstall ", handle_plugin),
     ("/plugin search", handle_plugin),
@@ -265,9 +265,9 @@ PREFIX_HANDLERS: list[tuple[str, CommandHandler]] = [
     # 被当成普通对话发给模型——用户看到的是“敲了命令什么都没发生”。
     # `/init full` 同样中招过（handler 里早有分流，但路由一直没配前缀）。
     ("/init ", handle_init),
-    ("/me ", handle_me),  # форма с аргументами /me set|clear|reset|undo|init
-    ("/workdir ", handle_workdir),  # /workdir <путь>|default|reset
-    ("/lease ", handle_lease),  # /lease list|revoke|выдача с аргументами @author aceFelix
+    ("/me ", handle_me),  # /me set|clear|reset|undo|init 带参形态
+    ("/workdir ", handle_workdir),  # /workdir <路径>|default|reset
+    ("/lease ", handle_lease),  # /lease list|revoke|签发带参 @author aceFelix
     ("/undo ", handle_undo),   # /undo list|cancel|<id>|--task <id> @author aceFelix
     ("/prefs ", handle_prefs),  # /prefs forget <id>|clear @author aceFelix
     ("/tasks ", handle_tasks),  # /tasks add|show|pause|resume|cancel|advance|delete @author aceFelix

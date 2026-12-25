@@ -62,7 +62,7 @@ def draw_tool_detail(canvas: Any, entry: dict[str, Any], *, window_w: int, pad: 
         pad, top, window_w - pad, bottom,
         fill=BG_PANEL, outline=RULE, width=1,
     )
-    _text(pad + 10, top + 18, "инструментподробнее // DETAIL", fill=CYAN, font=FONT_LABEL)
+    _text(pad + 10, top + 18, "工具详情 // DETAIL", fill=CYAN, font=FONT_LABEL)
     _text(
         window_w - pad - 10,
         top + 18,
@@ -73,10 +73,10 @@ def draw_tool_detail(canvas: Any, entry: dict[str, Any], *, window_w: int, pad: 
 
     ok = entry.get("ok")
     if ok is True:
-        status = f"успешно · {_fmt_ms(entry.get('ms')) or '—'}"
+        status = f"成功 · {_fmt_ms(entry.get('ms')) or '—'}"
         color = GREEN
     elif ok is False:
-        status = f"сбой · {_fmt_ms(entry.get('ms')) or '—'}"
+        status = f"失败 · {_fmt_ms(entry.get('ms')) or '—'}"
         color = RED
     else:
         status = "运行中"
@@ -116,7 +116,7 @@ def draw_tool_detail(canvas: Any, entry: dict[str, Any], *, window_w: int, pad: 
 
     if ok is False:
         error = str(entry.get("error") or "").strip()
-        _text(pad + 10, top + 176, "ошибка // ERROR", fill=RED, font=FONT_LABEL)
+        _text(pad + 10, top + 176, "错误 // ERROR", fill=RED, font=FONT_LABEL)
         _text(
             pad + 10,
             top + 196,

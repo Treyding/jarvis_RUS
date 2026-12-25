@@ -41,12 +41,12 @@ def _progress_printer(ui):
             bucket = pct // 25
             if bucket != state["bucket"]:
                 state["bucket"] = bucket
-【нужно】                 ui.info(f"загрузка установочного пакета… {pct}%")
+                ui.info(f"下载安装包… {pct}%")
         else:
             bucket = min(3, done // (4 << 20))
             if bucket != state["bucket"]:
                 state["bucket"] = bucket
-【нужно】                 ui.info(f"загрузка установочного пакета… {done // (1 << 20)} MB")
+                ui.info(f"下载安装包… {done // (1 << 20)} MB")
 
     return _cb
 
@@ -59,15 +59,15 @@ def _do_upgrade(ctx: CommandContext, latest: str) -> bool:
     from agent import update as update_mod
 
     ui = ctx.ui
-【нужно】     ui.info("загружается пакет обновления（около 12–13MB）…")
+    ui.info("正在下载升级安装包（约 12–13MB）…")
     ok, output = update_mod.run_upgrade(
         on_progress=_progress_printer(ui), latest=latest
     )
     if not ok:
-【нужно】         ui.error(output.splitlines()[-1] if output else "обновление не удалось")
+        ui.error(output.splitlines()[-1] if output else "升级失败")
         cmd = update_mod.upgrade_command()
         if cmd:
-【нужно】             ui.info("можно выполнить вручную：" + " ".join(cmd))
+            ui.info("可手动执行：" + " ".join(cmd))
         elif update_mod.detect_installer() == "installer":
             ui.info(
                 "也可到 https://gitcode.com/acefelix/jarvis/releases 手动下载安装。"
@@ -75,11 +75,11 @@ def _do_upgrade(ctx: CommandContext, latest: str) -> bool:
         return False
 
     if update_mod.detect_installer() != "installer":
-【нужно】         ui.info("обновление завершено，перезапустите jarvis для вступления в силу。")
+        ui.info("升级完成，请重启 jarvis 生效。")
         return False
 
     ui.info(output)
-【нужно】     ui.info("jarvis скоро завершит работу и покажет окно прогресса установки；не нужно отмечать компоненты или нажимать“Далее”。")
+    ui.info("jarvis 即将退出并显示安装进度窗口；无需勾选组件或点击“下一步”。")
     time.sleep(1.5)  # 留时间给用户看清提示
     ctx.should_exit = True
     return True
@@ -113,15 +113,15 @@ def handle_update(ctx: CommandContext, stripped: str) -> bool:
     cur = update_mod.current_version()
     latest = update_mod.latest_version()
     if not latest:
-83.          ui.info(f"Текущая версия {cur}；не удалось подключиться к PyPI / GitCode для проверки обновлений（офлайн или сеть ограничена）。")
+        ui.info(f"当前版本 {cur}；无法连接 PyPI / GitCode 检查更新（离线或网络受限）。")
         return True
 
     if not update_mod.is_newer(latest, cur):
-84.          ui.info(f"Установлена последняя версия {cur}。")
+        ui.info(f"当前已是最新版本 {cur}。")
         return True
 
     if not _confirm_upgrade(ui, latest, cur):
-85.          ui.info("Отменено；позже можно снова выполнить /update。")
+        ui.info("已取消；稍后可再执行 /update。")
         return True
 
     _do_upgrade(ctx, latest)
@@ -150,31 +150,31 @@ def run_update_cli() -> int:
     cur = update_mod.current_version()
     latest = update_mod.latest_version()
     if not latest:
-【нужно】         ui.error(f"текущая версия {cur}；не удалось подключиться к PyPI / GitCode для проверки обновлений。")
+        ui.error(f"当前版本 {cur}；无法连接 PyPI / GitCode 检查更新。")
         return 1
     if not update_mod.is_newer(latest, cur):
-【нужно】         ui.info(f"сейчас уже последняя версия {cur}。")
+        ui.info(f"当前已是最新版本 {cur}。")
         return 0
 
-【нужно】     ui.info(f"найдена новая версия {latest}（текущая {cur}），начинается обновление…")
-    ui.info("Скачивается пакет обновления (около 12–13 МБ)…")
+    ui.info(f"发现新版本 {latest}（当前 {cur}），开始升级…")
+    ui.info("正在下载升级安装包（约 12–13MB）…")
     ok, output = update_mod.run_upgrade(
         on_progress=_progress_printer(ui), latest=latest
     )
     if not ok:
-        ui.error(output.splitlines()[-1] if output else "сбой обновления")
+        ui.error(output.splitlines()[-1] if output else "升级失败")
         cmd = update_mod.upgrade_command()
         if cmd:
-【нужно】             ui.info("можно выполнить вручную：" + update_mod.format_command(cmd))
+            ui.info("可手动执行：" + update_mod.format_command(cmd))
         elif update_mod.detect_installer() == "installer":
-【нужно】             ui.info("также можно на https://gitcode.com/acefelix/jarvis/releases вручную скачать и установить。")
+            ui.info("也可到 https://gitcode.com/acefelix/jarvis/releases 手动下载安装。")
         return 1
 
     ui.info(output)
     if update_mod.detect_installer() == "installer":
-【нужно】         ui.info("jarvis скоро завершит работу и покажет окно прогресса установки；не нужно отмечать компоненты или нажимать“Далее”。")
+        ui.info("jarvis 即将退出并显示安装进度窗口；无需勾选组件或点击“下一步”。")
         time.sleep(1.5)
     else:
-【нужно】         ui.info("обновление завершено，перезапустите jarvis для вступления в силу。")
+        ui.info("升级完成，请重新启动 jarvis 生效。")
     return 0
 

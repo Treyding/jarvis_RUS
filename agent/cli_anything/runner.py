@@ -45,13 +45,13 @@ def _validate_command(command: str) -> list[str]:
     """
     parts = shlex.split(command, posix=False)
     if not parts:
-        raise ValueError("harness command пуст")
+        raise ValueError("harness command 为空")
     first = parts[0].lower()
     # 允许绝对路径的 python / node
     if Path(first).name.lower() in ("python", "python3", "node", "node.exe", "npm", "npx"):
         return parts
     if not any(first.startswith(prefix) for prefix in _ALLOWED_COMMAND_PREFIXES):
-        raise ValueError(f"harness command не разрешён: {command}")
+        raise ValueError(f"harness command 不被允许: {command}")
     return parts
 
 
@@ -76,7 +76,7 @@ def _build_args(harness: Harness, kwargs: dict[str, Any]) -> list[str]:
             value = arg.default
 
         if arg.required and value is None:
-            raise ValueError(f"Отсутствует обязательный параметр: {arg.name}")
+            raise ValueError(f"缺少必填参数: {arg.name}")
 
         if value is None:
             continue
@@ -131,7 +131,7 @@ def _build_args(harness: Harness, kwargs: dict[str, Any]) -> list[str]:
     unknown = set(kwargs.keys()) - provided - {"harness_dir", "workdir"}
     if unknown:
         import logging
-        logging.getLogger(__name__).warning("Игнорируются неизвестные параметры: %s", sorted(unknown))
+        logging.getLogger(__name__).warning("忽略未知参数: %s", sorted(unknown))
 
     return result
 
@@ -201,7 +201,7 @@ async def run_harness(
 
     cmd.extend(harness_args)
 
-    logger.debug("Выполнение harness команды: %s", " ".join(cmd))
+    logger.debug("执行 harness 命令: %s", " ".join(cmd))
 
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -219,7 +219,7 @@ async def run_harness(
             await proc.wait()
             return {
                 "stdout": "",
-                "stderr": f"Таймаут выполнения harness (>{timeout}s)",
+                "stderr": f"harness 执行超时（>{timeout}s）",
                 "exit_code": -1,
                 "error": "timeout",
             }
@@ -233,5 +233,5 @@ async def run_harness(
             "error": "",
         }
     except Exception as e:
-        logger.exception("Исключение при выполнении harness")
+        logger.exception("harness 执行异常")
         return {"stdout": "", "stderr": str(e), "exit_code": -1, "error": str(e)}

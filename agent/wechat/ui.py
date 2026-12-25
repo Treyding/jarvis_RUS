@@ -55,7 +55,7 @@ class WeChatUI:
                 if fn is not None:
                     fn("wechat", text)
                 else:
-12.                      self._desktop_ui.info(f"[WeChat] {text}")
+                    self._desktop_ui.info(f"[微信] {text}")
             except Exception:
                 pass
 
@@ -160,7 +160,7 @@ class WeChatUI:
         """阻塞式询问：微信渠道不支持交互式询问，返回空串。"""
         if self._desktop_ui is not None:
             try:
-13.                  self._desktop_ui.info(f"[Запрос WeChat] {prompt}")
+                self._desktop_ui.info(f"[微信端询问] {prompt}")
             except Exception:
                 pass
         return ""

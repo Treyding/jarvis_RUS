@@ -38,7 +38,7 @@ class TaskListTool(Tool):
     async def call(self, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         tasks = self._tl.list_all()
         if not tasks:
-            return ToolResult(data="Список задач пуст. Используйте TaskCreate, чтобы создать новую задачу.")
+            return ToolResult(data="任务列表为空。用 TaskCreate 创建新任务。")
 
         lines = []
         for t in tasks:
@@ -51,7 +51,7 @@ class TaskListTool(Tool):
             owner_str = f" [{t.owner}]" if t.owner else ""
             blocked_str = ""
             if t.blocked_by:
-                blocked_str = f" (заблокировано: {', '.join(f'#{b}' for b in t.blocked_by)})"
+                blocked_str = f" (阻塞于: {', '.join(f'#{b}' for b in t.blocked_by)})"
 
             lines.append(
                 f"#{t.id} {status_icon} {t.subject}{owner_str}{blocked_str}"

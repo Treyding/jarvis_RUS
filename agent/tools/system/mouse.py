@@ -101,7 +101,7 @@ class MouseClickTool(Tool):
         try:
             pyautogui = _import_pyautogui()
         except ImportError as e:
-            return ToolResult.error(f"pyautogui не установлено: {e}")
+            return ToolResult.error(f"pyautogui 未安装: {e}")
 
         x = int(args["x"])
         y = int(args["y"])
@@ -148,22 +148,22 @@ class MouseDragTool(Tool):
         "properties": {
             "start_x": {
                 "type": "integer",
-                "description": "x начальной точки",
+                "description": "拖拽起点 x 坐标",
                 "minimum": 0,
             },
             "start_y": {
                 "type": "integer",
-                "description": "y начальной точки",
+                "description": "拖拽起点 y 坐标",
                 "minimum": 0,
             },
             "end_x": {
                 "type": "integer",
-                "description": "x конечной точки перетаскивания",
+                "description": "拖拽终点 x 坐标",
                 "minimum": 0,
             },
             "end_y": {
                 "type": "integer",
-                "description": "y конечной точки",
+                "description": "拖拽终点 y 坐标",
                 "minimum": 0,
             },
             "button": {
@@ -202,7 +202,7 @@ class MouseDragTool(Tool):
             try:
                 int(val)
             except (TypeError, ValueError):
-                return ValidationResult.fail(f"{key} должно быть целым числом: {val!r}")
+                return ValidationResult.fail(f"{key} 必须是整数: {val!r}")
         btn = args.get("button", "left")
         if btn not in ("left", "right", "middle"):
             return ValidationResult.fail(f"button 非法: {btn}")
@@ -221,7 +221,7 @@ class MouseDragTool(Tool):
         try:
             pyautogui = _import_pyautogui()
         except ImportError as e:
-            return ToolResult.error(f"pyautogui не установлено: {e}")
+            return ToolResult.error(f"pyautogui 未安装: {e}")
 
         start_x = int(args["start_x"])
         start_y = int(args["start_y"])
@@ -306,7 +306,7 @@ class MouseMoveTool(Tool):
         try:
             pyautogui = _import_pyautogui()
         except ImportError as e:
-            return ToolResult.error(f"pyautogui не установлено: {e}")
+            return ToolResult.error(f"pyautogui 未安装: {e}")
 
         x = int(args["x"])
         y = int(args["y"])
@@ -338,7 +338,7 @@ class MouseScrollTool(Tool):
         "properties": {
             "clicks": {
                 "type": "integer",
-                "description": "кол-во прокрутки: положительное=вверх, отрицательное=вниз (напр. 3 или -5)",
+                "description": "滚动量，正=向上 负=向下（如 3 或 -5）",
             },
             "x": {"type": "integer", "description": "可选: 在此 x 坐标滚（不填=当前位置）", "minimum": 0},
             "y": {"type": "integer", "description": "可选: 在此 y 坐标滚（不填=当前位置）", "minimum": 0},
@@ -357,7 +357,7 @@ class MouseScrollTool(Tool):
         try:
             c = int(args.get("clicks"))
         except (TypeError, ValueError):
-            return ValidationResult.fail(f"clicks должно быть целым числом: {args.get('clicks')!r}")
+            return ValidationResult.fail(f"clicks 必须是整数: {args.get('clicks')!r}")
         if c == 0:
             return ValidationResult.fail("clicks 不能为 0")
         return ValidationResult.pass_()
@@ -369,7 +369,7 @@ class MouseScrollTool(Tool):
         try:
             pyautogui = _import_pyautogui()
         except ImportError as e:
-            return ToolResult.error(f"pyautogui не установлено: {e}")
+            return ToolResult.error(f"pyautogui 未安装: {e}")
 
         clicks = int(args["clicks"])
         x = args.get("x")

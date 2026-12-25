@@ -78,11 +78,11 @@ async def init_mcp_tools(talk: Any, ui: Any) -> list[dict]:
             })
 
         talk._mcp_client = mcp_client  # 保持引用防止 GC
-【нужно】         ui.info(f"MCP: {connected}/{len(config)} server подключено，зарегистрировано {count} инструментов")
+        ui.info(f"MCP: {connected}/{len(config)} server 已连接，注册 {count} 个工具")
     except ImportError:
-        pass  # MCP SDK не установлено
+        pass  # MCP SDK 未安装
     except Exception as e:
-        ui.warn(f"ошибка подключения MCP: {e}")
+        ui.warn(f"MCP 接入异常: {e}")
     return schemas
 
 
@@ -102,8 +102,8 @@ async def load_mcp_tools_async(talk: Any, ui: Any) -> list[dict]:
     try:
         schemas = await init_mcp_tools(talk, ui)
         if schemas:
-【нужно】             ui.info(f"🛠️ Внешние инструменты MCP готовы（+{len(schemas)} единиц），будут зарегистрированы при инициализации сессии")
+            ui.info(f"🛠️ MCP 外部工具已就绪（+{len(schemas)} 个），将随会话初始化注册")
         return schemas
     except Exception as e:
-【нужно】         ui.warn(f"Исключение при загрузке внешних инструментов MCP: {e}")
+        ui.warn(f"MCP 外部工具加载异常: {e}")
         return []

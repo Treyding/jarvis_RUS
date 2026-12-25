@@ -31,56 +31,56 @@ TERMINAL_CHOICES: tuple[str, ...] = (
 RESIDENT_SPECS: tuple[ConfigSpec, ...] = (
     ConfigSpec(
         "resident_enabled", "resident", "enabled", "resident_enabled", "bool",
-        "Переключатель постоянного трея", "При включении доступен python -m agent.resident в трее (выкл = полностью как раньше)",
+        "常驻托盘开关", "开启后可用 python -m agent.resident 常驻托盘（关=完全回到现状）",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=False,
     ),
     ConfigSpec(
         "resident_wake_on_start", "resident", "wake_on_start",
         "resident_wake_on_start", "bool",
-        "Голосовая готовность в трее", "При включении трей сразу переходит в режим ожидания пробуждения (микрофон всегда включён; расход энергии и приватность — на вас)",
+        "常驻即语音待命", "开启后托盘启动即进入唤醒待命（麦克风常开，耗电与隐私自担）",
         tier=TIER_CONFIRM, apply_mode=APPLY_RESTART, default=False,
     ),
     ConfigSpec(
         "particle_theme", "resident", "particle_theme", "resident_particle_theme", "enum",
-        "Тема частиц", "Цвет реактора: jarvis=электрик-синий / friday=неоново-зелёный",
+        "粒子主题", "反应炉颜色：jarvis=电光蓝 / friday=荧光绿",
         apply_mode=APPLY_RESTART, choices=("jarvis", "friday"), default="jarvis",
     ),
     ConfigSpec(
         "particle_style", "resident", "particle_style",
         "resident_particle_style", "enum",
-        "Стиль частиц", "reactor=реактор в стиле SVG / particles=текущие три слоя частиц",
+        "粒子风格", "reactor=SVG 风格反应炉 / particles=现有三层粒子",
         apply_mode=APPLY_RESTART, choices=("reactor", "particles"), default="reactor",
     ),
     ConfigSpec(
         "particle_size", "resident", "particle_size", "resident_particle_size", "int",
-        "Диаметр реактора（px）", "Сторона окна частиц; больше — красивее и прожорливее CPU, максимум 480",
+        "反应炉直径（px）", "粒子窗口边长；越大越好看也越吃 CPU，上限 480",
         apply_mode=APPLY_RESTART, lo=120, hi=480, default=360,
     ),
     ConfigSpec(
         "particle_fps", "resident", "particle_fps", "resident_particle_fps", "int",
-        "Частота кадров частиц", "Прозрачное окно использует программную композицию; выше 30 загрузит CPU на максимум, предел — 30",
+        "粒子帧率", "透明窗口走软件合成，超过 30 会打满 CPU，上限即 30",
         apply_mode=APPLY_RESTART, lo=10, hi=30, default=30,
     ),
     ConfigSpec(
         "idle_hide_seconds", "resident", "idle_hide_seconds",
         "resident_idle_hide_seconds", "float",
-        "Секунды тишины до скрытия", "После стольких секунд без речи окно частиц полностью скрывается (скрытие останавливает таймер и не нагружает CPU)",
+        "静默隐藏秒数", "这么久没说话就把粒子窗口彻底藏起来（隐藏即停表，不占 CPU）",
         apply_mode=APPLY_LIVE, lo=0.0, hi=60.0, default=3.0,
     ),
     ConfigSpec(
         "default_terminal", "resident", "default_terminal", "resident_default_terminal",
         "enum",
-        "Терминал по умолчанию", "Какой терминал открывает ярлык на рабочем столе; auto=определять по cmd→powershell→pwsh→gitbash→wt",
+        "默认终端", "桌面快捷方式用哪种终端打开；auto=按 cmd→powershell→pwsh→gitbash→wt 探测",
         apply_mode=APPLY_LIVE, choices=TERMINAL_CHOICES, default="auto",
     ),
     ConfigSpec(
         "default_workdir", "resident", "default_workdir", "resident_default_workdir", "str",
-        "Стартовая папка терминала", "Папка, в которой ярлык открывает терминал; пусто = использовать глобальный workdir",
+        "终端启动目录", "桌面快捷方式打开终端的目录；空 = 沿用全局 workdir 解析",
         apply_mode=APPLY_LIVE, default="",
     ),
     ConfigSpec(
         "log_max_kb", "resident", "log_max_kb", "resident_log_max_kb", "int",
-        "Лимит лога резидента（KB）", "При превышении размера resident.log ротируется в .1",
+        "常驻日志上限（KB）", "resident.log 超过这个大小就轮转一份 .1 备份",
         apply_mode=APPLY_LIVE, lo=64, hi=10240, default=512,
     ),
 )
