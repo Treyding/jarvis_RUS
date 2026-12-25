@@ -116,11 +116,11 @@ def classify(exc: Exception) -> ClassifiedError:
             category=ErrorCategory.SERVER_ERROR,
             raw_message=raw,
             user_message=_build(
-                raw, "厂商服务暂不可用",
-                "模型服务商自己返回了 5xx/过载——请求已经发出并拿到了对方响应，"
-                "所以这不是你的网络、base_url 或代理的问题（查 HTTP_PROXY 没有意义）。\n"
-                "可稍后重试，或运行 /model <其他厂商模型> 暂时切走。\n"
-                "想让 jarvis 在厂商报错时自动切到备选，请在配置里设置 vendor_fallback。"
+                raw, "сервис вендора временно недоступен",
+                "вендор сам вернул 5xx/перегрузку — запрос уже ушёл и ответ получен, "
+                "это не ваша сеть, base_url или прокси (смотреть HTTP_PROXY бессмысленно).\n"
+                "можно повторить позже или /model <модель другого вендора> для временного переключения.\n"
+                "чтобы jarvis сам переключался на резервного при сбое вендора — включите vendor_fallback в конфигурации."
             ),
         )
 
@@ -133,26 +133,26 @@ def classify(exc: Exception) -> ClassifiedError:
             category=ErrorCategory.AUTH,
             raw_message=raw,
             user_message=_build(
-                raw, "鉴权失败",
-                "API Key 无效、已过期或未配置。\n"
-                "请检查环境变量 DASHSCOPE_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY。\n"
-                "或运行 /models 命令确认当前模型的 API Key 配置。"
+                raw, "сбой авторизации",
+                "API-ключ недействителен, истёк или не задан.\n"
+                "проверьте переменные DASHSCOPE_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY.\n"
+                "или выполните /models, чтобы проверить настройку API-ключа текущей модели."
             ),
         )
 
     # ── 限流 ──
     if status == 429 or any(kw in raw_lower for kw in (
         "rate_limit", "too many requests", "quota", "throttle",
-        "请求过于频繁", "限流", "频率"
+        "запрос слишком частый", "ограничение частоты", "частота"
     )):
         return ClassifiedError(
             category=ErrorCategory.RATE_LIMIT,
             raw_message=raw,
             user_message=_build(
-                raw, "请求限流",
-                "API 调用频率超限或配额用尽。\n"
-                "请稍后重试，或检查 API 账户的额度余额。\n"
-                "可输入 /model <名称> 切换到其他模型继续使用。"
+                raw, "запрос ограничен по частоте",
+                "превышена частота вызовов API или исчерпана квота.\n"
+                "повторите позже или проверьте остаток квоты API-аккаунта.\n"
+                "можно ввести /model <имя> и переключиться на другую модель."
             ),
         )
 
@@ -165,11 +165,11 @@ def classify(exc: Exception) -> ClassifiedError:
             category=ErrorCategory.MODEL_NOT_FOUND,
             raw_message=raw,
             user_message=_build(
-                raw, "模型不可用",
-                "当前模型不存在或无权访问。\n"
-                "请尝试：\n"
-                "  /models → 查看可用模型列表\n"
-                "  /model <名称> → 切换到其他模型"
+                raw, "модель недоступна",
+                "текущей модели нет или нет права доступа.\n"
+                "попробуйте:\n"
+                "  /models → посмотреть список доступных моделей\n"
+                "  /model <имя> → переключиться на другую модель"
             ),
         )
 
@@ -177,15 +177,15 @@ def classify(exc: Exception) -> ClassifiedError:
     if any(kw in raw_lower for kw in (
         "context_length", "too long", "reduce length",
         "prompt_too_long", "maximum context", "token",
-        "上下文", "超出"
+        "контекст", "превышен"
     )):
         return ClassifiedError(
             category=ErrorCategory.CONTEXT_TOO_LONG,
             raw_message=raw,
             user_message=_build(
-                raw, "上下文过长",
-                "对话历史 Token 数超过了模型上下文窗口上限。\n"
-                "Jarvis 会自动压缩后重试。如持续报错，可运行 /compact 手动压缩。"
+                raw, "контекст слишком длинный",
+                "число токенов истории превысило лимит контекстного окна модели.\n"
+                "jarvis автоматически сожмёт и повторит. При повторных ошибках — /compact для ручной компрессии."
             ),
         )
 
@@ -199,10 +199,10 @@ def classify(exc: Exception) -> ClassifiedError:
             category=ErrorCategory.NETWORK,
             raw_message=raw,
             user_message=_build(
-                raw, "请求超时",
-                "等待 API 响应超时（请求已发出，但模型迟迟未开始返回）。\n"
-                "如果用的是推理型模型，思考耗时较长时会更容易触发。\n"
-                "可先重试一次；连续发生时切到 /model <非推理模型> 试试。"
+                raw, "Запрос превысил время ожидания",
+                "Ждали ответ API (запрос ушёл, но модель так и не начала отвечать).\n"
+                "С моделями с рассуждением это бывает чаще — рассуждение долгое.\n"
+                "Разок можно повторить; если повторяется — переключитесь на /model <модель без рассуждения>."
             ),
         )
     if any(kw in raw_lower for kw in (
@@ -214,49 +214,45 @@ def classify(exc: Exception) -> ClassifiedError:
             category=ErrorCategory.NETWORK,
             raw_message=raw,
             user_message=_build(
-                raw, "连接被中断",
-                "服务端在响应完成前断开了连接。这通常是**上游临时故障**或网关\n"
-                "空闲超时，不是你本地网络的问题（此时查 HTTP_PROXY 没有意义）。\n"
-                "重试一次通常可恢复；若每次都在同一位置断开，请把日志反馈给维护者。"
+                raw, "соединение прервано",
+                "сервер оборвал соединение до завершения ответа. Обычно это временный сбой вышестоящего узла или шлюза\n"
+                "таймаут простоя, не проблема вашей сети (смотреть HTTP_PROXY сейчас бессмысленно).\n"
+                "обычно помогает один повтор; если рвётся всякий раз в одном месте — передайте логи сопровождающему."
             ),
         )
     if any(kw in raw_lower for kw in (
-        "timeout", "connection", "refused",
-        "network", "resolve"
+        "connection error", "connect failed", "connection refused",
+        "ssl", "dns", "name resolution", "proxy"
     )):
         return ClassifiedError(
             category=ErrorCategory.NETWORK,
             raw_message=raw,
             user_message=_build(
-                raw, "网络错误",
-                "API 服务连接失败或超时。\n"
-                "请检查网络连接，或确认 base_url 配置是否正确。\n"
-                "如使用代理，请检查 HTTP_PROXY 环境变量。"
+                raw, "сетевая ошибка",
+                "не удалось подключиться к API или таймаут.\n"
+                "проверьте сетевое соединение и правильность base_url.\n"
+                "при использовании прокси проверьте переменную HTTP_PROXY."
             ),
         )
-
-    # ── 服务端错误 ──
     if 500 <= status < 600:
         return ClassifiedError(
             category=ErrorCategory.SERVER_ERROR,
             raw_message=raw,
             user_message=_build(
-                raw, "服务端错误",
-                "LLM API 服务暂时异常。通常短暂存在，稍后自动恢复。\n"
-                "如持续出现，可运行 /model <备选> 切换到其他厂商。"
+                raw, "ошибка сервера",
+                "временный сбой LLM API. Обычно кратковременный, восстановится сам.\n"
+                "если повторяется — /model <резервная> для перехода к другому вендору."
             ),
         )
-
-    # ── 参数错误 ──
     if 400 <= status < 500:
         return ClassifiedError(
             category=ErrorCategory.BAD_REQUEST,
             raw_message=raw,
             user_message=_build(
-                raw, "请求参数错误",
-                "发送给 API 的请求格式不正确。\n"
-                "可能是模型不支持当前工具格式，或参数类型不匹配。\n"
-                "尝试 /model 切换到兼容的模型。"
+                raw, "ошибка параметров запроса",
+                "некорректный формат запроса к API.\n"
+                "возможно, модель не поддерживает формат инструментов или не совпали типы параметров.\n"
+                "попробуйте /model с совместимой моделью."
             ),
         )
 
@@ -264,7 +260,7 @@ def classify(exc: Exception) -> ClassifiedError:
     return ClassifiedError(
         category=ErrorCategory.UNKNOWN,
         raw_message=raw,
-        user_message=_build(raw, "调用失败", "LLM API 返回了未识别的错误。"),
+        user_message=_build(raw, "сбой вызова", "LLM API вернул нераспознанную ошибку."),
     )
 
 
@@ -274,7 +270,7 @@ def _build(raw: str, title: str, explanation: str) -> str:
     格式：原始错误 + 分类标题 + 通俗解释
     """
     return (
-        f"原始错误: {raw}\n"
+        f"исходная ошибка: {raw}\n"
         f"\n[ {title} ]\n"
         f"{explanation}"
     )
@@ -295,17 +291,17 @@ def effective_category(exc: BaseException) -> str:
     if cat:
         return cat
     text = str(exc).lower()
-    if any(kw in text for kw in ("网络错误", "请求超时", "连接被中断")):
+    if any(kw in text for kw in ("сетевая ошибка", "запрос таймаут", "соединение прервано")):
         return ErrorCategory.NETWORK.value
-    if "请求限流" in text:
+    if "запрос ограничен по частоте" in text:
         return ErrorCategory.RATE_LIMIT.value
-    if any(kw in text for kw in ("厂商服务暂不可用", "服务端错误")):
+    if any(kw in text for kw in ("сервис вендора временно недоступен", "ошибка сервера")):
         return ErrorCategory.SERVER_ERROR.value
-    if "鉴权失败" in text:
+    if "сбой авторизации" in text:
         return ErrorCategory.AUTH.value
-    if "模型不可用" in text:
+    if "модель недоступна" in text:
         return ErrorCategory.MODEL_NOT_FOUND.value
-    if "上下文过长" in text:
+    if "контекст слишком длинный" in text:
         return ErrorCategory.CONTEXT_TOO_LONG.value
     return ""
 

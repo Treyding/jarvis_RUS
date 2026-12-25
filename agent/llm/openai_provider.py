@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+import asyncio
 from typing import Any, AsyncIterator
 
 from agent.llm.text_tool_calls import TextualToolCallGuard
@@ -69,9 +70,9 @@ def _tool_images_message(images: list[ImageContent]) -> dict[str, Any]:
     @author aceFelix
     """
     selected = images[-_MAX_TOOL_IMAGES:]
-    hint = "（以下是工具结果附带的图片"
+    hint = "(далее изображения из результатов инструментов"
     if len(images) > len(selected):
-        hint += f"，共 {len(images)} 张，仅保留最近 {len(selected)} 张"
+        hint += f", всего {len(images)} шт., оставлены только последние {len(selected)} шт.)"
     hint += "）"
     parts: list[dict[str, Any]] = [{"type": "text", "text": hint}]
     for image in selected:
@@ -188,7 +189,7 @@ def _messages_to_openai(
                 # 「纯图片消息」（没有文字块可挂）必须兜住：直接丢掉会让用户这一条
                 # 整条消失——模型侧连“收到过但没发图”的痕迹都没有，比省略更错。
                 # @author aceFelix
-                note = f"\n[附带图片{IMAGE_OMITTED_NOTE}]"
+                note = f"\n[есть изображение{IMAGE_OMITTED_NOTE}]"
                 if user_content:
                     user_content[0]["text"] += note
                 else:
@@ -205,7 +206,7 @@ def _messages_to_openai(
                         # 无视觉能力：写清省略了几张图（措辞与另两家同源）
                         img_count = len(b.images)
                         tool_content = (
-                            b.content + f"\n[附带 {img_count} 张图片{IMAGE_OMITTED_NOTE}]"
+                            b.content + f"\n[есть {img_count} изображений{IMAGE_OMITTED_NOTE}]"
                         )
                     else:
                         # OpenAI 规范要求 role="tool" 的 content 为 string，图塞不进这里；
@@ -213,7 +214,7 @@ def _messages_to_openai(
                         # （2026-11-12 实机：此前只拼「[附带 N 张图片]」就结束，图被丢掉，
                         # 模型因此回报「拿不到画面」。）
                         tool_content = b.content + (
-                            f"\n[附带 {len(b.images)} 张图片，见下一条消息]"
+                            f"\n[есть {len(b.images)} изображений, см. следующее сообщение]"
                         )
                         pending_images.extend(b.images)
                     out.append(
@@ -354,6 +355,41 @@ def normalize_usage(usage_obj: Any, cached: int, created: int) -> Usage:
     )
 
 
+_QUOTA_MARKERS = ("quota", "insufficient_balance", "insufficient balance", "balance", "billing", "exhausted", "limit exceeded", "no funds", "over quota")
+
+
+def _is_rate_limit(exc: Exception) -> bool:
+    """True только для 429 по частоте (rate_limit), не по квоте/балансу.
+
+    429 от cloud.ru при исчерпанной квоте приходит с тем же status_code,
+    но в тексте error.message сидят quota/balance-маркеры — ретраить их
+    бессмысленно (повторы только добавят задержку). Возвращаем False.
+    """
+    _code = getattr(exc, "status_code", 0) or 0
+    if _code == 429:
+        body = ""
+        try:
+            inner = getattr(exc, "body", None)
+            if isinstance(inner, dict):
+                msg = inner.get("error") or inner
+                body = json.dumps(msg, ensure_ascii=False)
+            elif isinstance(inner, str):
+                body = inner
+        except Exception:
+            body = ""
+        body = body.lower()
+        if any(m in body for m in _QUOTA_MARKERS):
+            return False
+        try:
+            msg = getattr(exc, "message", "") or ""
+        except Exception:
+            msg = ""
+        if isinstance(msg, str) and any(m in msg.lower() for m in _QUOTA_MARKERS):
+            return False
+        return True
+    return _code >= 500
+
+
 class OpenAIProvider(LLMProvider):
     """OpenAI 兼容 provider。"""
 
@@ -375,7 +411,7 @@ class OpenAIProvider(LLMProvider):
             from openai import AsyncOpenAI  # type: ignore
         except ImportError as e:  # pragma: no cover
             raise ProviderError(
-                "openai 包未安装，请运行: pip install openai"
+                "пакет openai не установлен, выполните: pip install openai"
             ) from e
         if model:
             self.default_model = model
@@ -610,7 +646,37 @@ class OpenAIProvider(LLMProvider):
 
         stream = None
         try:
-            stream = await self._client.chat.completions.create(**request_kwargs)
+            # ── 429/5xx ретраи с backoff (1с/2с/4с, до 3 попыток) ──
+            # 429 от cloud.ru (GigaChat-оркестратор) приходит именно отсюда
+            # (openai SDK кидает APIStatusError со status_code), а не из
+            # deepseek.py — тот ходит в Yandex отдельным urlopen. Ретраи
+            # только на отказ запроса (не на потоковые куски), идемпотентно:
+            # тот же request_kwargs, без смены модели/ключа.
+            last_exc: Exception | None = None
+            for _attempt in range(3):
+                try:
+                    # --- surrogate guard (auto-inserted) ---
+                    import re as _re
+                    _SR = _re.compile(r'[\ud800-\udfff]')
+                    def _san(o):
+                        if isinstance(o, str): return _SR.sub('\ufffd', o)
+                        if isinstance(o, list): return [_san(x) for x in o]
+                        if isinstance(o, dict): return {k: _san(v) for k, v in o.items()}
+                        return o
+                    request_kwargs["messages"] = _san(request_kwargs.get("messages", []))
+                    if request_kwargs.get("tools"):
+                        request_kwargs["tools"] = _san(request_kwargs["tools"])
+                    # --- /surrogate guard ---
+                    stream = await self._client.chat.completions.create(**request_kwargs)
+                    break
+                except Exception as _exc:
+                    last_exc = _exc
+                    if _attempt < 2 and _is_rate_limit(_exc):
+                        await asyncio.sleep(1 << _attempt)
+                        continue
+                    raise
+            if stream is None:
+                raise last_exc  # недостижимо, но честно
             final_usage = Usage()
             finish_reason = "stop"
             async for chunk in stream:
@@ -697,8 +763,8 @@ class OpenAIProvider(LLMProvider):
             # @author aceFelix
             _total = time.monotonic() - _t0
             get_logger().info(
-                "LLM 计时: 首包思考 %.2fs | 首字正文 %.2fs | 全程 %.2fs | "
-                "思考 %d 字 | 正文 %d 字",
+                "LLM-тайминг: первое мышление %.2fs | первый текст %.2fs | весь цикл %.2fs | "
+                "мышление %d зн. | текст %d зн.",
                 _t_first_think if _t_first_think is not None else -1.0,
                 _t_first_text if _t_first_text is not None else -1.0,
                 _total, _think_chars, _text_chars,

@@ -17,7 +17,7 @@ v0.1 实现最核心的闭环:
         # 继续下一轮，让模型看到工具结果
 
 防护:
-- max_iterations: 防止无限循环（默认 25）
+- max_iterations: 防止无限循环（默认 30）
 - abort_event: 用户中断
 - 单轮失败不炸主循环，错误回灌给模型让它自我修正
 """
@@ -304,7 +304,7 @@ class QueryLoop:
             return True
         except Exception as e:
             if ctx.ui:
-                ctx.ui.warn(f"上下文压缩失败，继续使用完整历史: {e}")
+                ctx.ui.warn(f"Сжатие контекста не удалось, продолжаю с полной историей: {e}")
             return False
 
     async def run(
@@ -319,7 +319,7 @@ class QueryLoop:
         传入的 images 会作为 user message 的 image content block 一并发给模型。
         """
         stats = QueryStats()
-        self._network_retried = False  # 每轮重置重试计数
+        self._network_retried = False  # счётчик повторов сбрасывается каждый цикл
 
         # ---- Hook: user_prompt ----
         # 钩子可以修改用户输入（modify_input 为字符串则替换）
@@ -332,7 +332,7 @@ class QueryLoop:
             if hook_result.modify_input is not None and isinstance(hook_result.modify_input, str):
                 user_text = hook_result.modify_input
         except Exception:
-            pass  # 非关键异常，不影响主流程
+            pass  # некритично, основной поток не блокируем
 
         # 追加用户消息（文本 + 可选图片）
         content_blocks: list[ContentBlock] = [TextContent(text=user_text)]
@@ -346,7 +346,7 @@ class QueryLoop:
             if skill_content:
                 content_blocks.insert(0, TextContent(text=skill_content))
         except Exception:
-            pass  # skill 加载失败不影响主流程
+            pass  # сбой загрузки skill не блокирует основной поток
 
         if images:
             content_blocks.extend(images)
@@ -373,7 +373,7 @@ class QueryLoop:
                 max_output_tokens=self._compact_max_output_tokens,
             )
             if frozen and ctx.ui:
-                ctx.ui.info(f"上下文冻结完成（活跃 {layered.active_tokens()} → 总计 {layered.total_tokens()} tokens）")
+                ctx.ui.info(f"Контекст заморожен (активные {layered.active_tokens()} → всего {layered.total_tokens()} tokens)")
             # 压缩成功后，把摘要持久化到会话记忆文件
             if frozen and layered.last_compact_result:
                 update_session_memory(ctx.workdir, layered.last_compact_result)
@@ -435,10 +435,10 @@ class QueryLoop:
                             update_session_memory(ctx.workdir, layered.last_compact_result)
                         if ctx.ui:
                             ctx.ui.warn(
-                                f"上下文过长，已自动压缩后重试"
+                                f"Контекст слишком длинный — автоматически сжато и повторено"
                                 f"（{layered.total_tokens()} tokens）"
                             )
-                        continue  # 重试本轮
+                        continue  # повторить цикл
                 # 网络类错误：自动重试一次（1.5s 退避），最多重试 1 次。
                 # 判据改用分类，不再匹配「网络错误」这四个字：旧写法把**用户可见文案**
                 # 当控制流开关，谁改一句提示语就会让这条分支静默失效、测试还全绿。
@@ -453,34 +453,34 @@ class QueryLoop:
                     self._network_retried = True
                     # 记下第一次失败的真实原因（含 cause 链）：重试成功后这里
                     # 是唯一的现场，不记就再也查不到了。
-                    logger.warning("LLM 网络错误，1.5s 后重试一次: %r", e, exc_info=True)
+                    logger.warning("Сетевая ошибка LLM, повтор через 1.5 c: %r", e, exc_info=True)
                     await asyncio.sleep(1.5)
                     if ctx.ui:
-                        ctx.ui.warn("网络异常，自动重试中...")
-                    continue  # 重试本轮
+                        ctx.ui.warn("Сетевой сбой, автоматический повтор...")
+                    continue  # повторить цикл
                 # Provider 故障转移：尝试切到备选厂商
                 if self._try_failover():
                     if ctx.ui:
-                        ctx.ui.warn(f"主 provider 失败，已切到备选厂商: {e}")
-                    continue  # 重试本轮
+                        ctx.ui.warn(f"Основной provider упал, переключено на резервного вендора: {e}")
+                    continue  # повторить цикл
 
                 # LLM 错误: 通知并结束（不回灌错误给 LLM，避免循环）
                 # exc_info=True 才能把底层 cause 链写进日志：APIConnectionError
                 # 的 str 只有「Connection error.」，真正原因（DNS / TLS / 服务端
                 # 断开 / 代理）只能在 cause 里看到。
                 logger.error(
-                    "LLM 调用失败（stopped_reason=provider_error）: %r", e,
+                    "Сбой вызова LLM (stopped_reason=provider_error): %r", e,
                     exc_info=True,
                 )
                 if ctx.ui:
-                    ctx.ui.error(f"LLM 调用失败: {e}")
+                    ctx.ui.error(f"Ошибка вызова LLM: {e}")
                 stats.stopped_reason = "provider_error"
                 break
 
             # 过滤空 assistant 消息
             if not assistant_msg.content:
                 if ctx.ui:
-                    ctx.ui.error("模型返回了空回复，未加入对话历史")
+                    ctx.ui.error("Модель вернула пустой ответ, в историю не добавлено")
                 stats.stopped_reason = "empty_response"
                 break
 
@@ -503,9 +503,9 @@ class QueryLoop:
                     stats.stopped_reason = "truncation_fuse"
                     if ctx.ui:
                         ctx.ui.warn(
-                            f"输出连续 {cont_streak} 次被截断（思考占满了 max_tokens 预算），"
-                            "已熔断停止，避免无意义空转。"
-                            "建议：/config 提高 max_tokens（当前可能仅 4096）或简述任务后重试"
+                            f"Вывод {cont_streak} раз подряд обрезан (мышление заняло весь бюджет max_tokens), "
+                            f"плавкий предохранитель сработал — цикл остановлен, чтобы не жечь вхолостую. "
+                            f"Совет: /config поднять max_tokens (возможно, всего 4096) или кратко переформулировать задачу и повторить"
                         )
                     break
                 # 截断轮若已含 tool_use，必须补占位结果后再续写：provider 侧的
@@ -521,14 +521,12 @@ class QueryLoop:
                         make_placeholder_results(truncated_uses, reason=REASON_TRUNCATED)
                     )
                 continuation.append(TextContent(
-                    text=(
-                        "[输出被截断，请从中断处继续，不要重复已输出的内容。"
-                        "注意：成品（代码/文档）必须通过工具调用（如 FileWrite）交付，"
-                        "禁止在思考或正文里用散文继续写代码片段]"
-                    )
+                    text=("[Вывод обрезан — продолжайте с места обрыва, не повторяйте уже выданное. "
+                          "Внимание: готовые артефакты (код/документация) сдаются только через вызовы инструментов (например FileWrite), "
+                          "запрещено дописывать фрагменты кода прозой в мышлении или в основном тексте]")
                 ))
                 if ctx.ui:
-                    ctx.ui.warn("⚠ 输出被截断（max_tokens），自动续写...")
+                    ctx.ui.warn("⚠ Вывод обрезан (max_tokens), автоматическое продолжение...")
                 layered.append(Message(role="user", content=continuation))
                 continue
 
@@ -560,7 +558,7 @@ class QueryLoop:
                 ))
                 stats.stopped_reason = "aborted"
                 ctx.abort_event.set()
-                ctx.abort_event = asyncio.Event()  # 重置，否则后续 run() 直接跳过
+                ctx.abort_event = asyncio.Event()  # сброс, иначе последующий run() сразу пропустится
                 break
             except Exception as e:
                 # 编排器自身异常（恢复执行器/hook 等非工具内异常）：补齐占位结果
@@ -570,7 +568,7 @@ class QueryLoop:
                     content=make_placeholder_results(tool_uses, reason=REASON_EXEC_ERROR),
                 ))
                 if ctx.ui:
-                    ctx.ui.error(f"工具执行异常: {type(e).__name__}: {e}")
+                    ctx.ui.error(f"Исключение при выполнении инструмента: {type(e).__name__}: {e}")
                 stats.stopped_reason = "tool_error"
                 break
 
@@ -598,8 +596,8 @@ class QueryLoop:
                 # 被熔断，CSS 已改成新布局而 HTML 还没跟上——文件是坏的，收尾那句话
                 # 却说"完成"。用户拿到半成品却毫不知情，比慢更糟。@author aceFelix
                 ctx.ui.warn(
-                    f"达到最大迭代次数 {self._max_iterations}，强制停止"
-                    f"（改动可能停在中间态：继续之前先确认产物还能跑，别当成已完成）"
+                    f"Достигнут лимит итераций ({self._max_iterations}), принудительная остановка"
+                    f"(изменения могли остаться в промежуточном состоянии: прежде чем продолжать, проверьте, что результат рабочий — не считайте задачу завершённой)"
                 )
 
         # ---- Hook: assistant_response ----
@@ -626,7 +624,7 @@ class QueryLoop:
                     "ctx": ctx,
                 })
         except Exception:
-            pass  # 非关键异常，不影响主流程
+            pass  # некритично, основной поток не блокируем
 
         # 会话级累计（本轮 usage 并入，供 /cost 展示缓存命中统计与金额）
         # 金额按**本笔请求实际发生的时段**结算：会话跨峰谷时，用 /cost 那一刻的

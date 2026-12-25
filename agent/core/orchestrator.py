@@ -45,45 +45,45 @@ from agent.core.tool import Tool, ToolRegistry
 from agent.core.tool_pairing import REASON_ORPHAN, make_placeholder_result
 from agent.permissions import PermissionChecker
 
-#: ``ctx.extra`` 里累计本回合权限拒绝的键。由宿主预先创建（与 ``effect_ids``
+#: в ``ctx.extra`` копятся ключи отказов прав этого хода; заранее создаёт хост (с ``effect_ids``
 #: 同一套路：必须是同一个列表对象，否则编排器往里追加的项宿主读不到）。
 #: 用途见 :func:`record_denial`。
 EXTRA_DENIALS = "denials"
 
 
 def record_denial(ctx: ToolContext, tool_name: str, reason: str) -> None:
-    """把一次权限拒绝记进 ``ctx.extra["denials"]``（宿主据此判定“本回合受阻”）。
+    """Записать один отказ прав в ``ctx.extra["denials"]`` (по нему хост судит «ход заблокирован»).
 
-    为什么需要这个而不是让宿主去解析模型/子代理的文本汇报：无人值守的后台步骤
-    被拦下时，子代理会如实汇报“需要授权”，但汇报是自然语言，拿关键词去匹配既
-    会漏判也会误判。编排器这里是被拦下的**第一现场**，记一条结构化事实比事后
-    猜文本可靠得多。
+    Зачем это, а не разбор текста модели/субагента хостом: фоновый шаг без человека
+    при перехвате субагент честно пишет «нужна авторизация», но это естественный язык —
+    по ключевым словам и пропуск, и ложное срабатывание. Оркестратор — первое место перехвата,
+    запись структурированного факта надёжнее, чем угадывание по тексту.
 
-    只记工具名与原因，不记参数全文：参数可能含密钥/正文等敏感内容，而判断
-    “需不需要授权”用不到它们。
+    Пишем только имя инструмента и причину, не полный текст аргументов: там могут быть
+    ключи/тело — а для решения «нужна ли авторизация» они не нужны.
 
     @author aceFelix
     """
     bucket = ctx.extra.get(EXTRA_DENIALS) if ctx.extra is not None else None
     if not isinstance(bucket, list):
-        return  # 宿主没开这个容器就不记（主会话等路径不必为后台任务付这个代价）
+        return  # контейнер не открыт хостом — не пишем (главной сессии незачем платить за фоновые задачи)
     bucket.append({"tool": tool_name, "reason": (reason or "")[:200]})
 
 
 def capability_block_reason(tool_name: str, *, force: bool = False) -> str:
-    """能力前置门：该工具现在跑不跑得起来（空串 = 放行）。
+    """Предварительный шлюз возможностей: инструмент сейчас вообще может запуститься (пусто = пуск).
 
-    为什么存在：以前“工具有没有”等价于“包能不能 import”，所以 playwright 包在、
-    浏览器内核根本没装时，`BrowserNavigate` 照样被当成可用工具——模型撞上后拿到
-    “未知错误”并自动重试两轮，一个任务因此绕了四十来次工具调用。现在调用前就给出
-    “缺什么 + 实测证据 + 可复制补法”，不拦就等于让模型去猜。
+    Почему существует: раньше «есть ли инструмент» = «пакет импортируется», поэтому при наличии
+    пакета playwright и НЕ установленном ядре BrowserNavigate всё равно считался доступным —
+    модель получала «неизвестная ошибка» и ретраила 2 круга; задача делала ~40 лишних вызовов.
+    Теперь до вызова даём «чего не хватает + замер + воспроизводимый способ», иначе модель гадает.
 
-    `force=True` 只给“即将产生外部副作用”且距上次判定已隔了一段真实时间的调用点
-    （不可逆动作到点执行）；普通工具调用走 TTL 缓存，不然一个任务上百次调用会把
-    探测成本乘上次数。
+    `force=True` — только точкам вызова с будущим внешним эффектом и с реальным интервалом
+    с прошлого решения (необратимое — к моменту выполнения); обычные вызовы идут через TTL-кэш,
+    иначе цена замера умножается на число вызовов (сотни за задачу).
 
-    本函数**不能弄坏主流程**：探测层自己出错（缺依赖、未预期异常）时必须放行，
-    让工具自己跑一次——宁可漏拦，不可把正常调用误判成不可用。
+    Функция НЕ должна ломать главный поток: при сбое слоя замера (нет зависимости, неожиданное исключение) — пускаем,
+    даём инструменту самому выполниться. Лучше пропустить перехват, чем ошибочно пометить вызов недоступным.
 
     @author aceFelix
     """
@@ -91,7 +91,7 @@ def capability_block_reason(tool_name: str, *, force: bool = False) -> str:
         from agent.capabilities import tool_block_reason
 
         return tool_block_reason(tool_name, force=force)
-    except Exception:  # noqa: BLE001 - 辅佐能力不得拖垮工具执行
+    except Exception:  # noqa: BLE001 - вспомогательные возможности не должны валить выполнение инструмента
         return ""
 
 
@@ -114,7 +114,7 @@ class _PendingCall:
 class ToolOrchestrator:
     """工具编排器。
 
-    持有 ToolRegistry + PermissionChecker，负责把模型返回的 tool_use 批量调度执行。
+    Держит ToolRegistry + PermissionChecker; массово планирует и выполняет tool_use от модели.
     """
 
     def __init__(
@@ -136,11 +136,11 @@ class ToolOrchestrator:
     ) -> list[ToolResultContent]:
         """执行一批 tool_use，返回对应的 tool_result 列表（顺序与输入一致）。
 
-        流程:
-        1. 校验工具存在、权限通过
-        2. 按并发安全分两组: safe（并行）+ unsafe（串行）
-        3. 执行，收集结果
-        4. 结果落回 ToolResultContent（含 is_error 标记）
+        Поток:
+        1. проверка существования инструмента и прав
+        2. по concurrency-безопасности: safe (параллельно) + unsafe (последовательно)
+        3. выполнение, сбор результатов
+        4. результат — в ToolResultContent (флаг is_error)
         """
         if not tool_uses:
             return []
@@ -161,17 +161,17 @@ class ToolOrchestrator:
             if tool is None:
                 results_by_id[tu.id] = ToolResultContent(
                     tool_use_id=tu.id,
-                    content=f"错误: 未知工具 '{tu.name}'",
+                    content=f"Ошибка: неизвестный инструмент '{tu.name}'",
                     is_error=True,
                 )
                 if ctx.ui:
-                    ctx.ui.warn(f"模型调用了未知工具: {tu.name}")
+                    ctx.ui.warn(f"Модель вызвала неизвестный инструмент: {tu.name}")
                 continue
 
             # 权限校验：五层管线结论后再过 W1 运行时层闸门
             # （授权租约→away 分流；DENY 不可放宽，fail-closed）
             # 模式以 ctx 为准：EnterPlanMode / ExitPlanMode 在运行时改
-            # ctx.permission_mode，不把该值传进 checker 就只是“记了个状态”，
+            # ctx.permission_mode — без передачи в checker это просто «записанное состояние»,
             # 写操作仍按旧模式放行（2026-11 修复）。ctx 为空/非法时回退
             # checker 构造模式，保持原有行为。@author aceFelix
             mode_override = None
@@ -210,17 +210,17 @@ class ToolOrchestrator:
                     perm = PermissionResult.ask(loop_msg)
             decision = await self._resolve_permission(perm, tool, tu, ctx)
             if decision.behavior == PermissionBehavior.DENY:
-                reason = decision.reason or "权限拒绝"
+                reason = decision.reason or "Доступ отклонён"
                 # 受阻的第一现场登记：任务脊柱靠它把“被拦下”与“干完了”分开，
                 # 绝不把权限拒绝当成一次正常完成报出去（见 record_denial）
                 record_denial(ctx, tu.name, reason)
                 results_by_id[tu.id] = ToolResultContent(
                     tool_use_id=tu.id,
-                    content=f"权限拒绝: {reason}",
+                    content=f"Доступ отклонён: {reason}",
                     is_error=True,
                 )
                 if ctx.ui:
-                    ctx.ui.warn(f"拒绝执行 {tu.name}: {reason}")
+                    ctx.ui.warn(f"Выполнение отклонено {tu.name}: {reason}")
                 continue
 
             pending.append(_PendingCall(tool_use=tu, tool=tool, note=soft_note))
@@ -236,7 +236,7 @@ class ToolOrchestrator:
                 continue
             got = results_by_id.get(call.tool_use.id)
             if got is not None and not got.is_error:
-                got.content = f"{got.content}\n\n[提示] {call.note}"
+                got.content = f"{got.content}\n\n[Подсказка] {call.note}"
 
         # 3. 按输入顺序对齐输出（缺失项补占位结果，保证与输入等长）
         # 调度异常/中断可能让个别调用拿不到结果；若直接过滤掉，历史里就会留下
@@ -267,7 +267,7 @@ class ToolOrchestrator:
             return perm
         if not ctx.ui:
             # 无 UI 又需要询问，fail-closed 拒绝
-            return PermissionResult.deny("需要用户确认但当前环境无 UI")
+            return PermissionResult.deny("Требуется подтверждение, но UI недоступен")
 
         # 通过 UI 问用户：异步宿主（serve 引擎循环）优先 ask_user_async，
         # 同步阻塞版会饿死宿主事件循环导致 answer_user 自死锁；
@@ -279,12 +279,12 @@ class ToolOrchestrator:
         else:
             answer = ctx.ui.ask_user(question)
         normalized = answer.strip().lower()
-        if normalized in ("y", "yes", "允许", "好", "确认"):
-            return PermissionResult.allow("用户确认")
-        if normalized in ("a", "always", "总是"):
+        if normalized in ("y", "yes", "yes_ru", "да", "д", "разрешаю", "разрешить"):
+            return PermissionResult.allow("Пользователь подтвердил")
+        if normalized in ("a", "always", "всегда", "навсегда"):
             # v0.1: 不持久化到规则集，仅会话内放行
-            return PermissionResult.allow("用户选择总是允许（本会话）")
-        return PermissionResult.deny("用户拒绝")
+            return PermissionResult.allow("Пользователь выбрал «всегда разрешить» (эта сессия)")
+        return PermissionResult.deny("Пользователь отказал")
 
     @staticmethod
     def _format_ask(tool: Tool, tu: ToolUseContent, reason: str | None) -> str:
@@ -294,12 +294,12 @@ class ToolOrchestrator:
             args_str = json.dumps(tu.input, ensure_ascii=False, indent=2)
         except Exception:
             args_str = str(tu.input)
-        header = f"工具 {tu.name} 请求执行"
+        header = f"Инструмент {tu.name} запрашивает выполнение"
         if reason:
             header += f"（{reason}）"
         return (
             f"{header}:\n{args_str}\n\n"
-            "输入 [y] 允许 / [a] 总是允许 / 其他键拒绝: "
+            "Ввод [y] разрешить / [a] всегда разрешить / другая клавиша — отказ: "
         )
 
     async def _execute_pending(
@@ -324,7 +324,7 @@ class ToolOrchestrator:
             if ctx.abort_event.is_set():
                 results[p.tool_use.id] = ToolResultContent(
                     tool_use_id=p.tool_use.id,
-                    content="已取消（用户中断）",
+                    content="Отменено (прервано пользователем)",
                     is_error=True,
                 )
                 continue
@@ -342,7 +342,7 @@ class ToolOrchestrator:
                             p.tool_use.id,
                             ToolResultContent(
                                 tool_use_id=p.tool_use.id,
-                                content="已取消（用户中断）",
+                                content="Отменено (прервано пользователем)",
                                 is_error=True,
                             ),
                         )
@@ -359,7 +359,7 @@ class ToolOrchestrator:
     async def _run_one(self, p: _PendingCall, ctx: ToolContext) -> ToolResultContent:
         """执行单个工具调用，封装异常。
 
-        S-02 改进：记录所有工具调用的审计日志。
+        S-02: журнал аудита всех вызовов инструментов.
         """
         import time as _time
         t0 = _time.time()
@@ -378,18 +378,18 @@ class ToolOrchestrator:
             }
             hook_result = await get_hooks().trigger(HookEvent.TOOL_BEFORE, hook_payload)
             if not hook_result.allow:
-                reason = hook_result.reason or "钩子拒绝执行"
+                reason = hook_result.reason or "Хук отклонил выполнение"
                 if ctx.ui:
-                    ctx.ui.warn(f"钩子拒绝执行 {tool.name}: {reason}")
+                    ctx.ui.warn(f"Хук отклонил выполнение {tool.name}: {reason}")
                 return ToolResultContent(
                     tool_use_id=tu.id,
-                    content=f"钩子拒绝: {reason}",
+                    content=f"Хук отклонил: {reason}",
                     is_error=True,
                 )
             # 钩子可修改输入
             effective_input = hook_result.modify_input or tu.input
         except Exception:
-            effective_input = tu.input  # 钩子系统异常时不阻塞工具执行
+            effective_input = tu.input  # при сбое хуков не блокируем выполнение инструмента
 
         # ---- 能力前置门（S2）----
         # 位置刻意在“能不能做”（权限、W1、钩子）全部定案之后、不可逆延时窗口与
@@ -401,7 +401,7 @@ class ToolOrchestrator:
         blocked_reason = capability_block_reason(tool.name)
         if blocked_reason:
             if ctx.ui:
-                ctx.ui.warn(f"能力缺失，未执行 {tool.name}")
+                ctx.ui.warn(f"Возможность недоступна, не выполнено {tool.name}")
             return ToolResultContent(
                 tool_use_id=tu.id,
                 content=blocked_reason,
@@ -457,7 +457,7 @@ class ToolOrchestrator:
             except asyncio.CancelledError:
                 raise
             except Exception as e:
-                result = ToolResult.error(f"工具执行异常: {type(e).__name__}: {e}")
+                result = ToolResult.error(f"Ошибка выполнения инструмента: {type(e).__name__}: {e}")
 
         # 序列化结果给 LLM
         data = result.data
@@ -476,7 +476,7 @@ class ToolOrchestrator:
                 error_msg=str(result.data) if result.is_error else "",
             )
         except Exception:
-            pass  # 审计失败不影响工具执行
+            pass  # сбой аудита не влияет на выполнение инструмента
 
         # ---- W3.2 副作用账本：把这次真实影响记成可执行的补偿计划 ----
         # 位置在审计之后、结果序列化之前：只记"确实执行完且未报错"的那些。
@@ -488,7 +488,7 @@ class ToolOrchestrator:
         if isinstance(data, str):
             content_str = data
         elif data is None:
-            content_str = "(无输出)"
+            content_str = "(нет вывода)"
         else:
             import json
 
@@ -522,10 +522,10 @@ class ToolOrchestrator:
             preview = 500
             content_str = (
                 content_str[:preview]
-                + f"\n\n... [结果超长，已截断。完整结果 {len(content_str)} 字符"
+                + f"\n\n... [результат слишком длинный, обрезан. Полный результат {len(content_str)} символов"
             )
             if persisted_path:
-                content_str += f"，已保存到 {persisted_path}"
+                content_str += f", сохранено в {persisted_path}"
             content_str += (
                 "] ...\n\n"
                 + content_str[-preview:]
@@ -603,20 +603,20 @@ class ToolOrchestrator:
     ) -> ToolResultContent | None:
         """不可逆调用先入延时窗口；返回给模型的结果内容，None 表示不拦。
 
-        为什么要返回一个正常结果而不能什么都不返：本轮历史里已经留下了这个
-        tool_use，缺对应 tool_result 会让该会话之后所有请求被 API 拒收（见
+        Зачем возвращать нормальный результат, а не ничего: в истории хода уже остался этот
+        tool_use; без tool_result все последующие запросы сессии будут отвергнуты API (см.
         docs/fixlogs/agent-runtime/dangling-tool-use-fix.md）。
 
-        为什么文案里必须写死「不要绕道」：实机测过（2026-10-21），只告诉模型
-        「已排队、稍后自动执行」时，它会自己判断「换个工具效果一样」，转头用
-        Bash/curl 把被拦下的那件事真做掉——窗口拦的是一条工具调用，不拦等价
-        路径就等于没拦，而且用户以为拦住了（详见
+        Почему в тексте обязательно «не обходить»: замер на машине (2026-10-21) —
+        если сказать лишь «поставлено в очередь, выполнится позже», модель решает «другой инструмент — то же самое»
+        и идёт делать это через Bash/curl — окно перехватывает один вызов инструмента; не перехватить
+        эквивалентный путь = не перехватить вовсе, а пользователь думает, что перехвачено (см.
         docs/fixlogs/w1-w3/w3-delay-window-bypass-fix.md）。
         @author aceFelix
         """
         cfg = actions_config(ctx)
         if not cfg["enabled"] or cfg["window_s"] <= 0:
-            return None  # 窗口关闭：执行照常，由 _record_effect 记一笔"不可撤销"
+            return None  # окно закрыто: выполнение как обычно, _record_effect пометит "неотменяемо"
         # yolo 下默认不再挂第二道闸：那个"点头"已经发生在权限层，
         # 再挂倒计时等于把同一个决定问两遍。可用 actions_hold_in_yolo 打开。
         # @author aceFelix
@@ -647,7 +647,7 @@ class ToolOrchestrator:
             reversible=False,
             # 外发动作的补偿计划写不出真实回滚，只能如实标"不可撤销"：窗口到点之后
             # 连补偿的说法都不能编，否则 /undo 会给出一个假的"已撤销"。
-            undo_spec={"kind": UNDO_NONE, "reason": "该动作已离开本机，无法撤回"},
+            undo_spec={"kind": UNDO_NONE, "reason": "Действие уже покинуло эту машину, отменить нельзя"},
             state=STATE_HELD,
             due_at=_time.time() + window_s,
             workdir=ctx.workdir,
@@ -656,35 +656,35 @@ class ToolOrchestrator:
             task_id=str((ctx.extra or {}).get("task_id", "") or ""),
         )
         if not journal.record(rec):
-            return None  # 账本写不进就退回原行为：无人能查的"延后执行"比立即执行更糟
+            return None  # если запись в журнал не проходит — вернуть исходное поведение: "отложенное выполнение", которое никто не увидит, хуже немедленного
 
         loop = asyncio.get_running_loop()
         get_window().schedule(
             rec.id, window_s,
             lambda: loop.create_task(self._fire_irreversible(rec, ctx)),
             loop=loop,
-            # label 是给权限层看的：窗口未结案时它要解释“为什么这条命令突然
-            # 不自动放行”，不能为了取名字去重读整本账（见 tools/bash.py）
+            # label для слоя прав: пока окно не закрыто, он объясняет «почему эта команда вдруг
+            # не автопропускает» — нельзя ради имени перечитывать весь журнал (см. tools/bash.py)
             label=preview,
         )
         note_effect_id(ctx, rec.id)
         text = (
-            f"已排入 {window_s:.0f} 秒待发窗口，尚未执行：{preview}。\n"
-            f"期间输入 /undo cancel 可撤回；到点自动执行，执行结果另行播报。\n"
-            # 这段「不要绕道」是给模型看的行为约束，缺它就等于把拦截留成摆设：
-            # 模型换一条等价路径就能把用户以为拦住的外发动作做掉。
-            "【不要绕道】窗口结案前不得改用其它工具或命令行达成同一目的"
-            "（如 Bash/curl、脚本、浏览器模拟发送或抓取）——那样用户以为已被拦住的"
-            "动作会照常发生。请如实告知用户已排入待发窗口并等待；确实不能等就说明"
-            "受阻原因，由用户决定，不要自行找替代通路。"
+            f"Поставлено в окно отправки через {window_s:.0f} с, ещё не выполнено: {preview}.\n"
+            f"Пока идёт — /undo cancel отменит; по наступлению времени выполнится само, результат объявим отдельно.\n"
+            # этот блок «не обходить» — поведенческое ограничение для модели; без него перехват = декорация:
+            # модель сменой эквивалентного пути выполнит внешнее действие, которое пользователь считал перехваченным.
+            "[Не обходить] до закрытия окна нельзя достигать той же цели другими инструментами или из командной строки"
+            "(Bash/curl, скрипт, эмуляция браузера для отправки или перехвата) — иначе пользователь решит, что действие перехвачено,"
+            "а оно произойдёт как обычно. Честно скажите пользователю: поставлено в окно отправки, ждём; если ждать нельзя — объясните,"
+            "причину блокировки — пусть решает пользователь, не ищите обход сами."
         )
         if ctx.ui:
             try:
-                ctx.ui.info(f"待发窗口已开启（{window_s:.0f}s）：{preview}")
+                ctx.ui.info(f"Окно отправки открыто ({window_s:.0f} с): {preview}")
             except Exception:
                 pass
-            # 也要给 UI 一个收尾的 tool_result：上面的 tool_use 已经开了一张工具卡片，
-            # 不给它结果就会永远转圈（桌面/工作台都靠 tool_result 结案）
+            # дать UI закрывающий tool_result: tool_use выше открыл карточку инструмента,
+            # без результата карточка будет крутиться вечно (десктоп/панель закрывают по tool_result)
             try:
                 ctx.ui.tool_result(tool.name, tu.id, text, is_error=False)
             except Exception:
@@ -694,13 +694,13 @@ class ToolOrchestrator:
     async def _fire_irreversible(self, rec: Any, ctx: ToolContext) -> None:
         """延时窗口到点：按账本里冻结的那一份参数真执行。
 
-        三个刻意的设计：
-        1. 不再走权限管线——用户在窗口前已经确认过一次，重走一遍会因这里没有
-           可用 UI 而 fail-closed 拒掉自己刚批准的动作（无 UI 时 ASK 直接 DENY）；
-        2. 用的是账本里的 args 而不是对方的 tool_use——模型后续改口也不该影响
-           已经排队的动作，这是"冻结参数"的全部意义；
-        3. 用户按了停止就不再发——中断意味着人还在且反悔了，此时自动执行外发动作
-           是最不该发生的事。
+        три намеренных решения:
+        1. больше не идти через конвейер прав — пользователь уже подтвердил перед окном; повторный проход
+           fail-closed отверг бы своё же только что одобренное действие (без UI ASK = DENY);
+        2. берём args из журнала, а не tool_use собеседника — смена решения моделью не должна влиять
+           на уже поставленное в очередь — в этом весь смысл «заморозки параметров»;
+        3. после «стоп» больше не отправляем — прерывание = человек на месте и передумал;
+           автозапуск внешнего действия в этот момент — худшее, что может случиться.
         @author aceFelix
         """
         from agent.core.actions import STATE_APPLIED, STATE_CANCELLED, STATE_FAILED, STATE_HELD, get_journal
@@ -708,13 +708,13 @@ class ToolOrchestrator:
         journal = get_journal()
         current = journal.get(rec.id)
         if current is None or current.state != STATE_HELD:
-            return  # 已被 /undo cancel 撤走，或被上一轮重置
+            return  # снято /undo cancel или сброшено предыдущим циклом
         if ctx.abort_event.is_set():
-            journal.set_state(rec.id, STATE_CANCELLED, error="用户已中断本轮，预约动作按取消处理")
+            journal.set_state(rec.id, STATE_CANCELLED, error="Пользователь прервал цикл, запланированное действие отменено")
             return
         tool = self._registry.get(rec.tool)
         if tool is None:
-            journal.set_state(rec.id, STATE_FAILED, error="工具已不在注册表中，无从执行")
+            journal.set_state(rec.id, STATE_FAILED, error="Инструмента больше нет в реестре, выполнить неоткуда")
             return
 
         # 一个最小上下文：ui 置空（本轮 UI 的归属轮次已结束，工具不该往已收尾的对话里
@@ -739,21 +739,21 @@ class ToolOrchestrator:
         if held_block:
             journal.set_state(rec.id, STATE_FAILED, error=held_block[:200])
             if ctx.ui:
-                ctx.ui.warn(f"能力缺失，预约动作未执行：{rec.label}")
+                ctx.ui.warn(f"Способность недоступна, запланированное действие не выполнено: {rec.label}")
             return
         try:
             result = await tool.call(dict(rec.args), fire_ctx)
-        except Exception as e:  # noqa: BLE001 - 定时器回调里绝不能冒泡
+        except Exception as e:  # noqa: BLE001 - в таймерном колбэке нельзя всплывать
             journal.set_state(rec.id, STATE_FAILED, error=f"{type(e).__name__}: {e}"[:200])
-            note = f"预约动作执行失败：{rec.label} — {type(e).__name__}"
+            note = f"Ошибка выполнения запланированного действия: {rec.label} — {type(e).__name__}"
         else:
             if result.is_error:
                 detail = str(result.data)[:160]
                 journal.set_state(rec.id, STATE_FAILED, error=detail)
-                note = f"预约动作执行失败：{rec.label} — {detail}"
+                note = f"Ошибка выполнения запланированного действия: {rec.label} — {detail}"
             else:
                 journal.set_state(rec.id, STATE_APPLIED)
-                note = f"预约动作已执行：{rec.label}"
+                note = f"Запланированное действие выполнено: {rec.label}"
         # 反馈只在"说得出"的时候说：原轮次的 UI 在 REPL/桌面下通常还活着，能收到；
         # 收不到就算了，动作本身已经执行完，报告缺失不该再抛错打断事件循环。
         try:
@@ -774,18 +774,18 @@ class ToolOrchestrator:
     ) -> None:
         """把一次已执行的副作用记进账本。
 
-        补偿计划的**优先级**（2026-10 重排）：
-        1. 外发动作（不可逆）→ 如实标不可撤销，不留任何假希望；
-        2. 有写前留底 → ``UNDO_FILES``，只撤这次碰过的那几个文件；
-        3. 都没有但本轮有检查点 → ``UNDO_CHECKPOINT``，整轮回滚；
-        4. 连检查点也没有 → **不记**（记不出可执行补偿的条目会让 /undo
-           列出一堆撤不动的行）。
+        приоритет компенсационного плана (пересортировка 2026-10):
+        1. внешнее действие (необратимое) → честно пометить неотменяемым, без ложной надежды;
+        2. есть снимок до записи → UNDO_FILES, откат только файлов, задетых этим разом;
+        3. нет снимка, но есть checkpoint в этом цикле → UNDO_CHECKPOINT, откат всего цикла;
+        4. нет даже checkpoint → НЕ писать (запись невыполнимой компенсации заставит /undo
+           вывести кучу неоткатываемых строк).
 
-        第 2 条是本次新增的主路径：此前本地写一律退到整轮检查点，用户改错
-        一个文件要连带退掉同一轮里所有正确的改动。
+        2-й пункт — новый основной путь: раньше локальная запись откатывалась целиком за цикл; исправив
+        один файл, пользователь тянул бы за собой все верные правки того же цикла.
 
         Args:
-            write_snap: 执行前留底的快照 ID（空串=没留底）。
+            write_snap: id снимка до выполнения (пусто = не оставляли).
         @author aceFelix
         """
         cfg = actions_config(ctx)
@@ -815,7 +815,7 @@ class ToolOrchestrator:
             # 窗口关闭（window_s<=0）才会走到这里：确实是执行完了的外发动作。
             # 即便同时留了底也不走文件恢复 —— 外发的那一半收不回来，
             # 只恢复本地文件却回报“已撤销”反而是误报。
-            undo_spec = {"kind": UNDO_NONE, "reason": "该动作已离开本机，无法撤回"}
+            undo_spec = {"kind": UNDO_NONE, "reason": "Действие уже покинуло эту машину, отменить нельзя"}
         elif write_snap:
             undo_spec = {"kind": UNDO_FILES, "snap_id": write_snap}
             reversible = True
@@ -845,9 +845,9 @@ class ToolOrchestrator:
     def _turn_checkpoint_id(ctx: ToolContext) -> str:
         """取本轮的文件检查点 ID。
 
-        判定口径本身已经搬到 ``actions/effect_policy.turn_checkpoint_id``，
-        这里只做转发：测试与外部已有对 ``ToolOrchestrator._turn_checkpoint_id``
-        的直接调用，没必要因为搬家把它们全改一遍。
+        само правило уже перенесено в actions/effect_policy.turn_checkpoint_id,
+        здесь только проброс: у тестов и внешнего кода есть прямые вызовы
+        ToolOrchestrator._turn_checkpoint_id — переписывать всё из-за переезда незачем.
         @author aceFelix
         """
         return turn_checkpoint_id(ctx)

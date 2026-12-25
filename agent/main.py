@@ -112,7 +112,7 @@ async def repl(settings: Settings) -> int:
 
     _wd_note = consume_workdir_note()
     if _wd_note:
-        ui.info(f"[workdir] {_wd_note}（可用 --workdir 指定项目目录）")
+        ui.info(f"[workdir] {_wd_note} (можно --workdir указать каталог проекта)")
 
     # 版本自检（Phase 1）：后台线程查 PyPI 最新版，非阻塞、24h 节流。
     # 检出更新时仅打印一行提示（/update 一键升级），不影响启动速度。
@@ -132,19 +132,19 @@ async def repl(settings: Settings) -> int:
         try:
             count = register_dynamic_tools(registry, workdir=settings.workdir)
             if count > 0 and settings.verbose:
-                ui.info(f"✓ CLI-Anything harness 已注册（{count} 个）")
+                ui.info(f"✓ CLI-Anything harness зарегистрирован ({count} шт.)")
         except Exception as e:
             if settings.verbose:
-                ui.warn(f"harness 异步加载失败: {e}")
+                ui.warn(f"harness асинхронная загрузка не удалась: {e}")
 
     if settings.quick_start:
         if settings.verbose:
-            ui.info("⚡ 快速启动模式：harness 工具后台异步加载")
+            ui.info("⚡ Быстрый запуск: инструменты harness загружаются в фоне")
         threading.Thread(target=_register_harness_in_background, daemon=True).start()
     else:
         harness_count = register_dynamic_tools(registry, workdir=settings.workdir)
         if harness_count > 0 and settings.verbose:
-            ui.info(f"✓ CLI-Anything harness 已注册（{harness_count} 个）")
+            ui.info(f"✓ CLI-Anything harness зарегистрирован ({harness_count} шт.)")
 
     checker = _build_checker(settings)
     recovery = _build_recovery_executor(settings)
@@ -164,15 +164,15 @@ async def repl(settings: Settings) -> int:
                 config = load_mcp_config()
                 if config:
                     # console.status: 显示带 spinner 的临时状态行，退出时自动清除
-                    with ui._console.status(f"正在连接 {len(config)} 个 MCP server..."):
+                    with ui._console.status(f"Подключение {len(config)} MCP-серверов..."):
                         results = await mcp_client.connect_all(config)
                     connected = sum(1 for v in results.values() if v)
                     failed_names = [name for name, ok in results.items() if not ok]
                     if connected:
                         count = register_dynamic_tools(registry, mcp_client)
-                        msg = f"MCP: {connected}/{len(config)} server 已连接，注册 {count} 个工具"
+                        msg = f"MCP: {connected}/{len(config)} серверов подключено, зарегистрировано {count} инструментов"
                         if failed_names:
-                            msg += f"（{', '.join(failed_names)} 连接失败，对应工具不可用）"
+                            msg += f" ({', '.join(failed_names)} не подключились, их инструменты недоступны)"
                         ui.info(msg)
                         # P2 画像双向同步：图谱 → jarvis，启动时预加载知识图谱画像，
                         # 缓存到 profile_bridge，后续 build_system_prompt 的画像段合并注入；
@@ -180,17 +180,17 @@ async def repl(settings: Settings) -> int:
                         try:
                             from agent.core.extensions.profile_bridge import preload_kg_profile
                             if await preload_kg_profile(mcp_client, settings):
-                                ui.info("✓ 知识图谱画像已注入（图谱 → jarvis 同步）")
+                                ui.info("✓ Профиль знаний загружен (граф → синхронизация jarvis)")
                         except Exception:
                             pass
                     else:
-                        ui.warn(f"MCP: 所有 server 连接失败（{', '.join(config.keys())}）")
+                        ui.warn(f"MCP: все серверы не подключились ({', '.join(config.keys())})")
             else:
-                ui.info("MCP SDK 未安装，跳过 MCP 接入（pip install mcp 启用）")
+                ui.info("MCP SDK не установлен, пропуск MCP (включить: pip install mcp)")
         except ImportError:
-            ui.info("MCP 模块不可用，跳过 MCP 接入")
+            ui.info("Модуль MCP недоступен, пропуск MCP")
         except Exception as e:
-            ui.warn(f"MCP 接入异常: {e}")
+            ui.warn(f"Ошибка подключения MCP: {e}")
 
     # 子代理协作工具注入（阶段五第二刀）：Agent Tool 需要 provider 才能派生子 agent/队友
     from agent.collaboration.team import get_team_manager
@@ -204,17 +204,17 @@ async def repl(settings: Settings) -> int:
     if register_subagent_tool(registry, provider=provider, permission_mode=settings.permission_mode,
                                team_mgr=team_mgr, task_list=task_list):
         if settings.verbose:
-            ui.info("✓ 子代理协作工具已注册（Agent/Subagent）")
+            ui.info("✓ Инструменты субагентов зарегистрированы (Agent/Subagent)")
 
     # 多 Agent 协作工具注入（Phase 1）：Team + Task + Message
     team_tool_count = register_team_tools(registry, task_list=task_list, team_mgr=team_mgr)
     if team_tool_count > 0 and settings.verbose:
-        ui.info(f"✓ 多 Agent 协作工具已注册（{team_tool_count} 个）")
+        ui.info(f"✓ Инструменты мульти-агента зарегистрированы ({team_tool_count} шт.)")
 
     # Plan Mode 工具注入（Phase 3）
     plan_tool_count = register_plan_tools(registry)
     if plan_tool_count > 0 and settings.verbose:
-        ui.info(f"✓ 规划模式工具已注册（{plan_tool_count} 个）")
+        ui.info(f"✓ Инструменты режима планирования зарегистрированы ({plan_tool_count} шт.)")
 
     # 定时提醒宿主：把桌面已有的 ScheduleReminder 能力对齐到 CLI/语音端。
     # 此前这批工具只在 agent/serve/app.py 里注册，纯 CLI 说「提醒我」时
@@ -235,10 +235,10 @@ async def repl(settings: Settings) -> int:
         reminder_host.start()
         reminder_tool_count = reminder_host.register_tools(registry)
         if reminder_tool_count > 0 and settings.verbose:
-            ui.info(f"✓ 日程提醒工具已注册（{reminder_tool_count} 个）")
+            ui.info(f"✓ Инструменты расписания зарегистрированы ({reminder_tool_count} шт.)")
     except Exception as e:
         if settings.verbose:
-            ui.warn(f"日程提醒初始化失败（本轮不提供定时提醒）: {e}")
+            ui.warn(f"Инициализация расписания не удалась (таймеры в этом цикле недоступны): {e}")
 
     # P6：人设卡启动补偿——仅 pending（异常退出）或首次无卡时构建，正常启动不重建
     try:
@@ -259,10 +259,10 @@ async def repl(settings: Settings) -> int:
                 from agent.core.tool import register_lsp_tool
                 lsp_tool_count = register_lsp_tool(registry)
                 if lsp_tool_count > 0:
-                    ui.info(f"✓ LSP 代码智能已注册（{len(configs)} 个 server）")
+                    ui.info(f"✓ LSP-интеллект зарегистрирован ({len(configs)} серверов)")
         except Exception as e:
             if settings.verbose:
-                ui.warn(f"LSP 初始化失败: {e}")
+                ui.warn(f"Инициализация LSP не удалась: {e}")
 
     # ToolSearch 工具注册（延迟加载机制的核心）
     if settings.tools_deferred_loading:
@@ -312,11 +312,11 @@ async def repl(settings: Settings) -> int:
         reload_profile_cache()
         try:
             new_provider = _build_provider(settings, model_type=_model_type_for(settings))
-        except Exception as e:  # noqa: BLE001 - 见下
-            return False, f"未能重建 provider（{type(e).__name__}: {e}），旧模型继续可用"
+        except Exception as e:  # noqa: BLE001 - см. ниже
+            return False, f"Не удалось пересоздать provider ({type(e).__name__}: {e}), прежняя модель остаётся доступна"
         model = settings.model or getattr(new_provider, "default_model", "") or ""
         loop.switch_model(new_provider, model)
-        return True, f"已切到 {model}（{settings.vendor}），下一轮请求生效"
+        return True, f"Переключено на {model} ({settings.vendor}), применится со следующего запроса"
 
     set_llm_rebinder(_rebind_llm)
     register_apply_hook(APPLY_LLM, rebuild_llm_stack)
@@ -336,7 +336,7 @@ async def repl(settings: Settings) -> int:
     # 生成本次会话的唯一名称（时间戳），自动保存时写入独立文件
     from datetime import datetime as _dt
     _session_name = f"session-{_dt.now().strftime('%Y%m%d-%H%M%S')}"
-    _title_generated = False   # 2轮后 LLM 自动生成标题
+    _title_generated = False   # заголовок генерирует LLM после 2 оборотов
     _dialog_count = 0
 
     # 消息级回溯检查点：每轮对话前用 shadow git 对工作目录打检查点，/rewind 时可
@@ -350,7 +350,7 @@ async def repl(settings: Settings) -> int:
     # @author aceFelix
     _ckpt_reason = ckpt_mgr.disabled_reason
     if _ckpt_reason:
-        ui.warn(f"文件检查点不可用：{_ckpt_reason}（对话回退仍可用；建议 --workdir 换普通目录）")
+        ui.warn(f"Файловый чекпоинт недоступен: {_ckpt_reason} (откат диалога остаётся; лучше --workdir в обычный каталог)")
     ckpt_runner = BackgroundCheckpointRunner(ckpt_mgr)
     # 副作用账本（W3.2）要靠会话名把记录归人可读的台账；本轮的检查点 cid 则在
     # 轮前补写进 extra，因为 cid 要到轮结束才挂到用户消息上，工具调用时还查不到。
@@ -390,10 +390,10 @@ async def repl(settings: Settings) -> int:
         from agent.core.trace import install_observability
 
         install_observability(settings, ui)
-    except Exception as _obs_exc:  # noqa: BLE001 - 观测层故障不能拦住对话
+    except Exception as _obs_exc:  # noqa: BLE001 - сбой наблюдения не должен блокировать диалог
         from agent.core.diag import diag_warn as _diag_warn
 
-        _diag_warn("observability", f"操作可见性初始化失败: {_obs_exc}")
+        _diag_warn("observability", f"Инициализация наблюдаемости не удалась: {_obs_exc}")
 
     # 阶段 12 P4：用几天后主动提一次「你好像反复在同一个场合改同一项」。
     # 门槛（启动次数 + 天数）与"只提一次"都由 onboarding 掌控；候选来自 P3 的
@@ -402,7 +402,7 @@ async def repl(settings: Settings) -> int:
         from agent.config import onboarding as _onboarding
 
         _onboarding.maybe_suggest_adjustment(ui)
-    except Exception:  # noqa: BLE001 - 提议失败不能拦住启动
+    except Exception:  # noqa: BLE001 - сбой предложения не должен блокировать запуск
         pass
 
     # ---- Hook: session_start ----
@@ -422,7 +422,7 @@ async def repl(settings: Settings) -> int:
         from agent.core.memory.recovery import load_recovery_point, format_recovery_summary, clear_recovery_point
         point = load_recovery_point()
         if point is not None and point.messages:
-            ui.warn("检测到上次会话异常退出，是否恢复？")
+            ui.warn("Обнаружено аварийное завершение прошлой сессии — восстановить?")
             ui.info(format_recovery_summary(point))
             try:
                 answer = await ui.read_user_input_async("[y/N] ")
@@ -433,21 +433,21 @@ async def repl(settings: Settings) -> int:
                 messages.clear()
                 messages.extend(point.messages)
                 if point.workdir and point.workdir != settings.workdir:
-                    ui.info(f"恢复到工作目录: {point.workdir}")
+                    ui.info(f"Восстановлено в рабочий каталог: {point.workdir}")
                     # 注意: 不改 settings.workdir，避免影响 provider 配置；
                     # 工具执行的 workdir 通过 ctx 传递，这里只做提示
                 _dialog_count = point.dialog_count
-                ui.info(f"已恢复 {len(point.messages)} 条消息（{point.dialog_count} 轮对话）")
+                ui.info(f"Восстановлено {len(point.messages)} сообщений ({point.dialog_count} сеансов)")
             else:
                 clear_recovery_point()
                 # 跳过恢复 = 全新会话：清空消息列表并同步 ctx（共享同一列表），
                 # 防标题生成等后续逻辑误读残留上下文。@author aceFelix
                 messages.clear()
-                ui.info("已跳过恢复，恢复点已清除，开始全新会话")
+                ui.info("Восстановление пропущено, точка восстановления очищена, начата новая сессия")
     except Exception as e:
         # 恢复检测失败不阻塞启动
         from agent.core.diag import diag_warn
-        diag_warn("recovery", f"恢复检测异常: {e}")
+        diag_warn("recovery", f"Сбой проверки восстановления: {e}")
 
     # 组装命令路由共享上下文
     cmd_ctx = CommandContext(
@@ -510,7 +510,7 @@ async def repl(settings: Settings) -> int:
                 # 并保留原标题不再重新生成。
                 if cmd_ctx.last_load_info:
                     info = cmd_ctx.last_load_info
-                    cmd_ctx.last_load_info = None  # 只消费一次
+                    cmd_ctx.last_load_info = None  # потребить один раз
                     _session_name = info.get("session_name") or _session_name
                     _dialog_count = info.get("dialog_count") or 0
                     _title_generated = bool(info.get("title_generated"))
@@ -628,11 +628,11 @@ async def repl(settings: Settings) -> int:
                 pass
         except (KeyboardInterrupt, asyncio.CancelledError):
             ctx.abort_event.set()
-            ui.warn("已中断（按回车继续）")
-            ctx = _build_context(settings, ui, messages)  # 重置 abort
+            ui.warn("Прервано (нажмите Enter для продолжения)")
+            ctx = _build_context(settings, ui, messages)  # сброс abort
             cmd_ctx.ctx = ctx
         except Exception as e:
-            ui.error(f"运行出错: {type(e).__name__}: {e}")
+            ui.error(f"Ошибка выполнения: {type(e).__name__}: {e}")
             if settings.debug:
                 import traceback
 
