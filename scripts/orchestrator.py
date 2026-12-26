@@ -234,24 +234,54 @@ def check_daily_limit(quiet: bool = False) -> tuple:
 
 
 # ── call_llm: GigaChat (рутина). --deep → DeepSeek (только при явном --deep) ──
+def _models_toml_path() -> str:
+    # единственный источник канала 1: C:\Jarvis\home\.jarvis\models.toml (тот же, что у главного агента)
+    return os.path.join(os.path.dirname(os.path.dirname(__file__)), "models.toml")
+
+
+def _read_gigachat_creds():
+    """читает [llm.custom_models."GigaChat/GigaChat-4-708B-A41"] из models.toml (api_key/base_url).
+    НЕ вписывает секрет в код — только чтение из файла. Значение api_key не печатает."""
+    import re
+    p = _models_toml_path()
+    if not os.path.exists(p):
+        return None, None, None
+    try:
+        t = open(p, encoding="utf-8").read()
+    except Exception:
+        return None, None, None
+    sec = re.search(r'\[llm\.custom_models\."GigaChat/GigaChat-4-708B-A41"\](.*?)(?=\n\[|\Z)', t, re.S)
+    if not sec:
+        return None, None, None
+    block = sec.group(1)
+    def _val(k):
+        m = re.search(r'%s\s*=\s*"([^"]*)"' % k, block)
+        return m.group(1) if m else None
+    return _val("base_url"), _val("api_key"), "GigaChat/GigaChat-4-708B-A41"
+
+
 def _gigachit(prompt: str) -> str:
     try:
-        # живой путь: agent.bootstrap._build_provider(Settings(vendor/provider_sdk/model/base_url/api_key), model_type="text")
-        # (НЕ прямой OpenAIProvider(stream=True, timeout=90) — таких аргументов нет; stream — async-метод, не параметр)
+        # живой путь: agent.bootstrap._build_provider(Settings(…)) + async provider.stream(model=…, system=…, messages=list[Message], tools=list[ToolDef])
+        # источник канала 1 (GigaChat Cloud.ru): models.toml секция [llm.custom_models."GigaChat/GigaChat-4-708B-A41"]
         from agent.config.settings import Settings
         from agent.bootstrap import _build_provider
+        from agent.llm.base import Message  # stream ждёт объекты Message (.role/.content), не dict
     except Exception as e:
-        return "GigaChat недоступен (импорт bootstrap): %r" % e
+        return "GigaChat недоступен (импорт bootstrap/base): %r" % e
     try:
         import asyncio
-        # model_type не поле Settings (передаётся отдельным аргументом _build_provider);
-        # base_url/api_key берутся из Settings (живой контур). vendor=openai — рутина GigaChat.
-        settings = Settings(vendor="openai", provider_sdk="openai")
+        base_url, api_key, model = _read_gigachat_creds()
+        if not base_url or not api_key:
+            return "GigaChat недоступен: в models.toml нет секции [llm.custom_models.\"GigaChat/GigaChat-4-708B-A41\"] (base_url/api_key)"
+        settings = Settings(vendor="custom", provider_sdk="openai", base_url=base_url, api_key=api_key, model=model)
         p = _build_provider(settings, model_type="text")
 
         async def _run():
             acc = []
-            async for chunk in p.stream(model=p.default_model(), system="", messages=[{"role": "user", "content": prompt}], tools=[]):
+            dm = getattr(p, "default_model", None)
+            model_name = dm if isinstance(dm, str) else (dm() if callable(dm) else model)
+            async for chunk in p.stream(model=model_name, system="", messages=[Message(role="user", content=prompt)], tools=[]):
                 if isinstance(chunk, str):
                     acc.append(chunk)
                 elif isinstance(chunk, dict) and chunk.get("content"):
