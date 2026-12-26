@@ -454,6 +454,18 @@ class ChatEngine(EngineStatusMixin, EngineSessionMixin, EngineTalkMixin, EngineV
         if not composed.strip():
             # 纯图片消息：补一句最小指令文本，让模型有回应落点
             composed = "请结合附带的图片回答。"
+        # Этап 8 (живой контур): авто-retrieval на _каждое_ сообщение пользователя —
+        # блок «## Релевантные факты из прошлого (авто)» инжектится в текст оборота (messages[-1]),
+        # а не в system prompt: _rebuild_system_prompt вызывается только на смену модели/thinking,
+        # на живой ход не пересобирается. Инжект в composed — минимальный путь, не трогает
+        # _system и не даёт промпт-дрейф на каждый ход. Порог len>=10, сбой канала не валит отправку.
+        try:
+            from agent.prompts.system import _auto_retrieval_section
+            _blk = _auto_retrieval_section(composed, getattr(self._settings, "workdir", "") or "")
+            if _blk:
+                composed = composed.rstrip() + "\n" + _blk
+        except Exception:
+            pass
         self._emitter.emit("user_message", text)
         # 轮前检查点：记录工作区"发消息前"状态，绑定到本轮用户消息，
         # 供桌面撤回（checkpoint.rewind）连带回滚文件。
