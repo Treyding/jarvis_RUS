@@ -73,11 +73,18 @@ def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
     要么是完整新内容，绝不出现中间态。
     """
     import os
+    import re as _re
+    _SR = _re.compile(r'[\ud800-\udfff]')
+    def _san(o):
+        if isinstance(o, str): return _SR.sub('\ufffd', o)
+        if isinstance(o, list): return [_san(x) for x in o]
+        if isinstance(o, dict): return {k: _san(v) for k, v in o.items()}
+        return o
 
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
+        json.dumps(_san(data), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     os.replace(tmp, path)

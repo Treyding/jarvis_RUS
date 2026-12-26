@@ -185,6 +185,7 @@ TOOL_VOICE_DESC: dict[str, str] = {
     "CameraShot": "正在拍照",
     "WebFetch": "正在访问网页",
     "WebSearch": "正在搜索网络",
+    "memory_search": "正在搜索记忆",
     "TodoWrite": "正在整理计划",
     "Subagent": "正在派生子代理协助",
     "ListCameras": "正在检测摄像头",
