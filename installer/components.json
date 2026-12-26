@@ -1,0 +1,19 @@
+# Компоненты установщика (этап 11) — как в референсе components.json (extras с размерами).
+# Описания по-русски. Галочки доп. инструментов — визард Inno (Tasks/). Бинарник setup.exe НЕ коммитится.
+{
+  "version": 1,
+  "tools": {
+    "uv":       {"name": "uv",                 "size_mb": 12,  "desc": "Быстрая установка зависимостей (рекомендуется)"},
+    "ffmpeg":   {"name": "FFmpeg",             "size_mb": 48,  "desc": "Аудио/голос (микрофон, TTS-запись)"},
+    "perl":     {"name": "Strawberry Perl",    "size_mb": 120, "desc": "Языковые рантаймы (часть зависимостей)"}
+  },
+  "core": {
+    "name": "Ядро Jarvis",
+    "desc": "Скрипты (orchestrator/verifier/startup_check/checks_registry), шаблоны конфигов (models.toml/settings.toml/PLAN_MEMORY.md), install.py"
+  },
+  "deep": {
+    "name": "Канал --deep (Yandex Studio)",
+    "desc": "Ключ в settings.toml [voice.yandex]. В рутинный оркестратор НЕ подключается — только по явному слову.",
+    "key_placeholder": "<ВСТАВЬ_КЛЮЧ_YANDEX>"
+  }
+}
