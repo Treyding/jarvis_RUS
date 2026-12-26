@@ -248,6 +248,28 @@ async def repl(settings: Settings) -> int:
     except Exception:
         pass
 
+    # 5g (живой старт): ASCII PASS/WARN/FAIL самодиагностика по CHECKS_REGISTRY.
+    # Не блокирует старт (run_all лёгкий — read-only sqlite/fs; <50ms), FAIL не роняет сборку
+    # (degraded-строку в system prompt рисует _startup_degraded_section отдельно).
+    try:
+        import sys
+        from pathlib import Path
+
+        _sc_path = str(Path(r"C:\Jarvis\home\.jarvis\scripts"))
+        if _sc_path not in sys.path:
+            sys.path.insert(0, _sc_path)
+        import startup_check as _sc
+
+        _rep, _nf = _sc.ascii_report()
+        if _nf:
+            import logging
+
+            logging.getLogger("agent.startup").warning("startup_check FAIL:\n" + _rep)
+        elif settings.verbose:
+            ui.info(_rep)
+    except Exception:
+        pass
+
     # LSP 集成
     lsp_tool_count = 0
     if settings.enable_lsp and settings.lsp_servers:
