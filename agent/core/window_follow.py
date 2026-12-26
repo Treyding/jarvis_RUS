@@ -43,6 +43,8 @@ class WindowDirector:
         self.mode = str(getattr(settings, "window_follow", "off") or "off").lower()
         if self.mode not in ("off", "show", "focus"):
             self.mode = "off"
+        # 开关"弹资源管理器定位目录"单独关：off 时 on_file_changed 完全不弹窗（папки не открывать）
+        self.dir_open = str(getattr(settings, "window_follow_dir_open", "off") or "off").lower() in ("on", "show", "focus")
         self.hold_ms = _int_setting(settings, "window_follow_hold_ms", 1200, minimum=0)
         self.dir_throttle_s = _int_setting(
             settings, "window_follow_dir_throttle_s", 60, minimum=0
@@ -117,7 +119,7 @@ class WindowDirector:
         ``read`` 不弹窗——读文件时把资源管理器拽到前台会打断用户。
         相对路径按 ``workdir`` 补全，避免定位到进程启动目录而不是项目目录。
         """
-        if not self.enabled or self.mode == "off":
+        if not self.enabled or self.mode == "off" or not self.dir_open:
             return None
         if operation not in ("write", "edit"):
             return None
