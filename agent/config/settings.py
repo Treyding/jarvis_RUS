@@ -265,7 +265,7 @@ class Settings(ResidentFields, ThemeFields):
     # （置顶可见但不激活），不会抢用户键鼠。详见 docs/plans/visibility/operation-visibility.md。
     trace_enabled: bool = True
     trace_keep_runs: int = 20
-    window_follow: str = "show"           # off / show / focus
+    window_follow: str = "off"           # off / show / focus (26.12: дефолт off — не открывать Проводник и не поднимать окна)
     window_follow_hold_ms: int = 1200     # 置顶保持时长
     window_follow_dir_throttle_s: int = 60  # 同目录弹资源管理器的节流
     window_follow_move: str = "minimal"   # minimal（仅屏外/最小化时挪）/ side（总是挪到右侧）
