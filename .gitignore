@@ -62,3 +62,6 @@ packaging/installer/jarvis-setup.generated.iss
 
 # ---- 沙箱运行时能力缓存（cap_sids 里是本机 SID，绝不能入库）----
 sandbox-cli/
+# установщик (этап 11) — бинарник не коммитится
+installer/dist/
+installer/*.exe

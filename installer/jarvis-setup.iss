@@ -17,7 +17,6 @@ DefaultGroupName=Jarvis
 PrivilegesRequired=lowest
 OutputDir=installer\dist
 OutputBaseFilename=jarvis-setup
-SetupIconFile=installer\icon.ico
 Compression=lzma2/Max
 SolidCompression=yes
 LanguageDetectionMethod=uilanguage
@@ -39,10 +38,10 @@ Name: "core"; Description: "Ядро Jarvis (скрипты, шаблоны ко
 Name: "extras"; Description: "Дополнительные инструменты (uv/ffmpeg/perl — размер из components.json)"; Types: full
 
 [Files]
-Source: "scripts\*"; DestDir: "{app}\scripts"; Flags: recursesubdirs ignoreversion
-Source: "installer\install.py"; DestDir: "{app}"; Flags: ignoreversion
-Source: "installer\templates\*"; DestDir: "{app}\templates"; Flags: recursesubdirs ignoreversion
-Source: "installer\components.json"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\scripts\*"; DestDir: "{app}\scripts"; Flags: recursesubdirs ignoreversion
+Source: "install.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "templates\*"; DestDir: "{app}\templates"; Flags: recursesubdirs ignoreversion
+Source: "components.json"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
 ; движок установки — НАША логика install.py (не переписываем с нуля); --iss = Inno-режим (тихий прогресс <pct>|text)
@@ -61,13 +60,13 @@ begin
     'Ключ Cloud.ru (GigaChat)', 'Введите ключ канала 1 (рутина):',
     'Ключ не выводится целиком — только маска, в логи не пишется.');
   GigaKeyPage.Add('Ключ Cloud.ru:', False);
-  GigaKeyPage.Edits[0].PasswordChar := '*';
+  GigaKeyPage.Edits[0].Password := True;
 
   YandexKeyPage := CreateInputQueryPage(wpSelectDir,
     'Ключ Yandex (--deep)', 'Введите ключ канала 2 (Yandex Studio / DeepSeek) — можно пропустить:',
     'Ключ не выводится целиком — только маска, в логи не пишется.');
   YandexKeyPage.Add('Ключ Yandex:', False);
-  YandexKeyPage.Edits[0].PasswordChar := '*';
+  YandexKeyPage.Edits[0].Password := True;
 
   ProgressPage := CreateOutputProgressPage('Установка', 'Прогресс установки Jarvis…');
 end;
