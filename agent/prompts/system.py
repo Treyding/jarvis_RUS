@@ -572,12 +572,18 @@ def _auto_retrieval_section(last_user_text: str, workdir: str) -> str:
     Формат: <=6 строк (3+3), каждая <=200 символов; нет совпадений → "" (без заголовка)."""
     if not last_user_text or len(last_user_text.strip()) < 10:
         return ""
+    import os, pathlib
+    _wd = pathlib.Path(workdir) if workdir else pathlib.Path.cwd()
+    # 8 (живой контур): БД лежат в .jarvis (родителе workdir=.../workspace), а не в workdir —
+    # как _facts_core_section (parent/FACTS_CORE.md). Fallback: parent -> жёсткий C:\Jarvis\home\.jarvis.
+    _root = _wd.parent if (_wd / "memory_index.db").exists() is False and (_wd.parent / "memory_index.db").exists() else _wd
+    _root = _root if (_root / "memory_index.db").exists() else pathlib.Path(r"C:\Jarvis\home\.jarvis")
     out = []
     try:
-        import os, sqlite3
+        import sqlite3
         from agent.tools.memory.memory_search import MemorySearchTool
         mq = str(last_user_text).strip()
-        _db = os.path.join(workdir, "memory_index.db")
+        _db = str(_root / "memory_index.db")
         if os.path.exists(_db):
             try:
                 con = sqlite3.connect("file:" + _db + "?mode=ro", uri=True)
@@ -596,7 +602,7 @@ def _auto_retrieval_section(last_user_text: str, workdir: str) -> str:
         pass
     try:
         import pathlib
-        _ki = pathlib.Path(workdir) / "knowledge_index.db"
+        _ki = _root / "knowledge_index.db"
         if _ki.exists():
             import importlib.util
             _spec = importlib.util.spec_from_file_location("knowledge_index", str(pathlib.Path(__file__).resolve().parents[2] / "scripts" / "knowledge_index.py")) if (pathlib.Path(__file__).resolve().parents[2] / "scripts" / "knowledge_index.py").exists() else None
