@@ -216,6 +216,7 @@ def compose_system_prompt(
     *,
     model_name: str = "",
     workdir: str | None = None,
+    last_user_text: str = "",
 ) -> str:
     """按 settings 拼完整 system prompt（含末尾的 ``system_prompt_append``）。
 
@@ -236,10 +237,36 @@ def compose_system_prompt(
         enable_thinking=bool(getattr(settings, "enable_thinking", True)),
         settings=settings,
         model_name=model_name,
+        last_user_text=last_user_text,
     )
     append = getattr(settings, "system_prompt_append", "") or ""
     return f"{prompt}\n\n{append}" if append else prompt
 
+
+def _startup_degraded_section() -> str:
+    """5g: если самодиагностика при старте поймала FAIL — пометка в system prompt (не падает сборку)."""
+    try:
+        sys.path.insert(0, str(Path(r"C:\Jarvis\home\.jarvis\scripts")))
+        import startup_check as _sc
+        note = _sc.degraded_note()
+        return (note + chr(10)) if note else ""
+    except Exception:
+        return ""
+
+def _facts_core_section(workdir) -> str:
+    """5e: файл-конституция FACTS_CORE.md (слой выше temporal) — ЦЕЛИКОМ в system prompt, без ретривера/порогов.
+    Файла нет/не читается -> '' (graceful fallback), не ломает сборку."""
+    try:
+        p = Path(workdir).parent / "FACTS_CORE.md" if isinstance(workdir, (str, Path)) else Path(workdir) / "FACTS_CORE.md"
+        if not isinstance(p, Path): p = Path(str(p))
+        cand = p if p.is_file() else Path(__file__).resolve().parent.parent.parent / "home" / ".jarvis" / "FACTS_CORE.md"
+        cand = cand if cand.is_file() else Path(r"C:\Jarvis\home\.jarvis\FACTS_CORE.md")
+        if not cand.is_file():
+            return ""
+        lines = [ln for ln in cand.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        return "# 核心宪法 FACTS_CORE\n" + "\n".join(lines) + "\n"
+    except Exception:
+        return ""
 
 def build_system_prompt(
     workdir: str,
@@ -248,6 +275,7 @@ def build_system_prompt(
     enable_thinking: bool = True,
     settings: object | None = None,
     model_name: str = "",
+    last_user_text: str = "",
 ) -> str:
     """组装完整系统提示。
 
@@ -296,7 +324,16 @@ def build_system_prompt(
             # 后面的工具清单冲淡；同时它是静态文本，不破坏前缀缓存。
             # @author aceFelix
             _SECURITY_SECTION,
+            # 5g: degraded-пометка самодиагностики (FAIL при старте) — в начале промпта, не ломает сборку.
+            _startup_degraded_section(),
+            # 5e: файл-конституция FACTS_CORE.md (слой ВЫШЕ temporal) — целиком, без ретривера/порогов.
+            # ПЕРЕД # 长期记忆 (до memory_section): конституция идёт раньше слоя длинной памяти, не перебивает её.
+            _facts_core_section(workdir),
             memory_section(workdir),
+            # 5d: активные темпоральные факты идёт ПОСЛЕ длинной памяти (оба слоя «记忆» рядом),
+            # до _profile/_schedule секции — ровно место, где факт-исторический слой не перебивает инструментальный блок.
+            _temporal_facts_section(workdir),
+            _auto_retrieval_section(last_user_text, workdir),
             _profile_section(settings),
             # 会话记忆标题内嵌使用守则：记忆是历史快照不是事实——防止
             # agent 拿记忆里的旧断言（如“用户有一个 X 项目”）当必须核实的
@@ -528,3 +565,71 @@ def reload_profile_cache() -> None:
     """/memory 系列命令增删后主动刷新缓存（供下轮 system prompt 重建时生效）。"""
     global _PROFILE_CACHE
     _PROFILE_CACHE = None
+
+def _auto_retrieval_section(last_user_text: str, workdir: str) -> str:
+    """8: автоматический retrieval на каждое сообщение — top-3 из memory_index (FTS5) + top-3 из knowledge_index.
+    Порог: len(last_user_text)>=10 (пустое/короткое → не тратить ресурсы). Сбой канала не валит сборку промпта.
+    Формат: <=6 строк (3+3), каждая <=200 символов; нет совпадений → "" (без заголовка)."""
+    if not last_user_text or len(last_user_text.strip()) < 10:
+        return ""
+    out = []
+    try:
+        import os, sqlite3
+        from agent.tools.memory.memory_search import MemorySearchTool
+        mq = str(last_user_text).strip()
+        _db = os.path.join(workdir, "memory_index.db")
+        if os.path.exists(_db):
+            try:
+                con = sqlite3.connect("file:" + _db + "?mode=ro", uri=True)
+                rows = con.execute(
+                    "SELECT m.text, m.session_id, m.ts FROM messages_fts f JOIN messages m ON m.id=f.rowid WHERE messages_fts MATCH ? ORDER BY f.rank LIMIT 3",
+                    (mq,),
+                ).fetchall()
+                con.close()
+                for r in rows:
+                    t = (r[0] or "").strip()
+                    if t:
+                        out.append("- [memory] %s (session %s, %s)" % (t[:200], r[1] or "?", (r[2] or 0)))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    try:
+        import pathlib
+        _ki = pathlib.Path(workdir) / "knowledge_index.db"
+        if _ki.exists():
+            import importlib.util
+            _spec = importlib.util.spec_from_file_location("knowledge_index", str(pathlib.Path(__file__).resolve().parents[2] / "scripts" / "knowledge_index.py")) if (pathlib.Path(__file__).resolve().parents[2] / "scripts" / "knowledge_index.py").exists() else None
+            if _spec is None:
+                _spec = importlib.util.spec_from_file_location("knowledge_index", r"C:\Jarvis\home\.jarvis\scripts\knowledge_index.py")
+            if _spec and _spec.loader:
+                _mod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod)
+                kfound = _mod.search(str(last_user_text).split(), limit=3)
+                for p, b in kfound:
+                    b = (b or "").strip()
+                    if b:
+                        out.append("- [knowledge] %s (source %s)" % (b[:200], (p or "?").split("\\")[-1]))
+    except Exception:
+        pass
+    if not out:
+        return ""
+    return "\n## Релевантные факты из прошлого (авто)\n" + "\n".join(out[:6]) + "\n"
+
+
+def _temporal_facts_section(workdir: str) -> str:
+    """5d: активные темпоральные факты (valid_to IS NULL) из temporal.db — блок для system prompt."""
+    try:
+        from agent.scripts.temporal_retrieve import fetch_active, render
+        rows = fetch_active(limit=12, min_imp=0.4)
+        if not rows:
+            return ""
+        lines = render(rows, max_lines=12)
+        prefix = chr(10) + "# 活跃时间事实（临时记忆 — 当前有效）" + chr(10)
+        return prefix + chr(10).join(lines) + chr(10)
+    except Exception as e:
+        try:
+            from agent.scripts.temporal_retrieve import log as tlog
+            tlog("temporal facts section unavailable: %s" % str(e)[:200])
+        except Exception:
+            pass
+        return ""
