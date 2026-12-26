@@ -262,6 +262,11 @@ async def repl(settings: Settings) -> int:
 
         _rep, _nf = _sc.ascii_report()
         if _nf:
+            # FAIL — обязательно в консоль при любом режиме (не только в лог).
+            try:
+                ui.error("startup_check FAIL:\n" + _rep)
+            except Exception:
+                print("startup_check FAIL:\n" + _rep, file=sys.stderr)
             import logging
 
             logging.getLogger("agent.startup").warning("startup_check FAIL:\n" + _rep)
