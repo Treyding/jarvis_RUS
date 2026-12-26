@@ -194,11 +194,14 @@ def build_prompt(plan: str, last_report: str, session_text: str = "") -> str:
     return base
 
 
-def log_cost(model: str, input_tokens: int, output_tokens: int, rubles: float) -> None:
+def log_cost(model: str, input_tokens: int, output_tokens: int, rubles: float,
+             channel: str = "gigachat") -> None:
+    """Этап 10①: метка канала (gigachat/deepseek) в costs. Лимит 50₽/100k считает сумму обеих книг."""
     try:
         with open(COSTS, "a", encoding="utf-8") as f:
             f.write(json.dumps({
                 "ts": _iso(), "kind": "orchestrator", "model": model,
+                "channel": channel,
                 "input_tokens": int(input_tokens), "output_tokens": int(output_tokens),
                 "rubles": round(float(rubles), 3),
             }, ensure_ascii=False) + "\n")
@@ -321,9 +324,11 @@ def _gigachit(prompt: str) -> str:
 
 
 def _deepseek(prompt: str) -> str:
+    """Этап 10②: реальный клиент канала 2 (Yandex/DeepSeek), не заглушка 9b.
+    Ключ читается из settings.toml через bridge_deepsk (не печатается, не в коде)."""
     try:
-        from agent.bridge.deepseek import ask_deepseek
-        return "DeepSeek в 9b отключён (рутина — GigaChat; --deep только по явному слову пользователя)."
+        from bridge_deepsk import ask_deepseek
+        return ask_deepseek(prompt)
     except Exception as e:
         return "deepseek import err: %r" % e
 
