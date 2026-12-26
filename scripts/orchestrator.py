@@ -117,6 +117,37 @@ def enqueue(prompt_text: str, status: str = "pending") -> tuple:
     return item, warns, ok
 
 
+def mark_running(item_id: str) -> bool:
+    """исполняющий путь: ставит item status=running И инкремент iterations (0a/1g — счётчик цикла)."""
+    data = load_queue()
+    items, warns = validate_queue(data.get("items", []))
+    for i in items:
+        if str(i.get("id", "")) == str(item_id):
+            i["status"] = "running"
+            try:
+                i["iterations"] = int(i.get("iterations", 0) or 0) + 1
+            except Exception:
+                i["iterations"] = 1
+            data["items"] = items
+            save_queue(data)
+            return True
+    return False
+
+
+def mark_done(item_id: str, result_ref: str = None) -> bool:
+    data = load_queue()
+    items, _ = validate_queue(data.get("items", []))
+    for i in items:
+        if str(i.get("id", "")) == str(item_id):
+            i["status"] = "done"
+            if result_ref is not None:
+                i["result_ref"] = result_ref
+            data["items"] = items
+            save_queue(data)
+            return True
+    return False
+
+
 def read_plan_memory() -> str:
     try:
         if not os.path.exists(PLAN_MEMORY):
@@ -197,24 +228,34 @@ def check_daily_limit(quiet: bool = False) -> tuple:
 # ── call_llm: GigaChat (рутина). --deep → DeepSeek (только при явном --deep) ──
 def _gigachit(prompt: str) -> str:
     try:
-        from agent.llm.providers.openai_client import OpenAIProvider
-        from agent.core.memory.consolidate_facts import model_type_text as _mt  # noqa
+        # живой путь: agent.bootstrap._build_provider(Settings(vendor/provider_sdk/model/base_url/api_key), model_type="text")
+        # (НЕ прямой OpenAIProvider(stream=True, timeout=90) — таких аргументов нет; stream — async-метод, не параметр)
+        from agent.config.settings import Settings
+        from agent.bootstrap import _build_provider
     except Exception as e:
-        return "GigaChat недоступен (импорт): %r" % e
+        return "GigaChat недоступен (импорт bootstrap): %r" % e
     try:
-        p = OpenAIProvider(model_type="text", stream=True, timeout=90)
-        acc = []
-        for chunk in p.stream([{"role": "user", "content": prompt}] if not hasattr(p, "chat") else [{"role": "user", "content": prompt}]):
-            if isinstance(chunk, str):
-                acc.append(chunk)
-            elif isinstance(chunk, dict) and chunk.get("content"):
-                acc.append(chunk["content"])
-            else:
-                try:
-                    acc.append(str(chunk))
-                except Exception:
-                    pass
-        text = "".join(acc)
+        import asyncio
+        # model_type не поле Settings (передаётся отдельным аргументом _build_provider);
+        # base_url/api_key берутся из Settings (живой контур). vendor=openai — рутина GigaChat.
+        settings = Settings(vendor="openai", provider_sdk="openai")
+        p = _build_provider(settings, model_type="text")
+
+        async def _run():
+            acc = []
+            async for chunk in p.stream(model=p.default_model(), system="", messages=[{"role": "user", "content": prompt}], tools=[]):
+                if isinstance(chunk, str):
+                    acc.append(chunk)
+                elif isinstance(chunk, dict) and chunk.get("content"):
+                    acc.append(chunk["content"])
+                else:
+                    try:
+                        acc.append(str(chunk))
+                    except Exception:
+                        pass
+            return "".join(acc)
+
+        text = asyncio.run(_run())
         return text if text.strip() else "(GigaChat вернул пустой ответ)"
     except Exception as e:
         return "GigaChat error: %r" % e
