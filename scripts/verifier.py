@@ -16,20 +16,20 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-# ── абсолютные пути (не относительные) ──
-LAST_REPORT = r"C:\Jarvis\home\.jarvis\reports\last_report.md"
-PLAN_MEMORY = r"C:\Jarvis\home\.jarvis\workspace\PLAN_MEMORY.md"
-REPO = r"C:\Users\Светлана\Documents\jarvis_RUS"
-LOG = r"C:\Jarvis\home\.jarvis\logs\verifier.log"
-QUEUE = r"C:\Jarvis\home\.jarvis\orchestrator_queue.json"
-COSTS = r"C:\Jarvis\home\.jarvis\logs\orchestrator_costs.jsonl"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from jarvis_paths import jarvis_home, logs_dir, queue_path, costs_path, plan_memory, last_report
 
-# прод-базы — только факт существования, без чтения
-PROD_BASES = [
-    r"C:\Jarvis\home\.jarvis\memory_index.db",
-    r"C:\Jarvis\home\.jarvis\temporal.db",
-    r"C:\Jarvis\home\.jarvis\knowledge_index.db",
-]
+# ── пути относительно JARVIS_HOME (env → Settings.workdir.parent → жёсткий последним) ──
+LAST_REPORT = str(last_report())
+PLAN_MEMORY = str(plan_memory())
+REPO = r"C:\Users\Светлана\Documents\jarvis_RUS"
+LOG = str(logs_dir() / "verifier.log")
+QUEUE = str(queue_path())
+COSTS = str(costs_path())
+
+# прод-базы — только факт существования, без чтения (имена БД в JARVIS_HOME)
+PROD_BASES = [str(jarvis_home() / n) for n in
+              ("memory_index.db", "temporal.db", "knowledge_index.db")]
 
 
 def _log(msg: str) -> None:

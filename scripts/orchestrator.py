@@ -14,12 +14,15 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-# ── абсолютные пути (не относительные) ──
-PLAN_MEMORY = r"C:\Jarvis\home\.jarvis\workspace\PLAN_MEMORY.md"
-LAST_REPORT = r"C:\Jarvis\home\.jarvis\reports\last_report.md"
-QUEUE = r"C:\Jarvis\home\.jarvis\orchestrator_queue.json"
-COSTS = r"C:\Jarvis\home\.jarvis\logs\orchestrator_costs.jsonl"
-LOG = r"C:\Jarvis\home\.jarvis\logs\orchestrator.log"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from jarvis_paths import jarvis_home, logs_dir, queue_path, costs_path, plan_memory, last_report
+
+# ── пути относительно JARVIS_HOME (env → Settings.workdir.parent → жёсткий последним) ──
+PLAN_MEMORY = str(plan_memory())
+LAST_REPORT = str(last_report())
+QUEUE = str(queue_path())
+COSTS = str(costs_path())
+LOG = str(logs_dir() / "orchestrator.log")
 VALID_STATUS = {"pending", "running", "done", "rejected"}
 MAX_PROMPT = 1500
 MAX_ITER = 5
@@ -234,9 +237,27 @@ def check_daily_limit(quiet: bool = False) -> tuple:
 
 
 # ── call_llm: GigaChat (рутина). --deep → DeepSeek (только при явном --deep) ──
+def _jarvis_home() -> Path:
+    """Корень конфигов: env JARVIS_HOME → Settings.workdir.parent → жёсткий путь последним.
+    Установщик (этап 11) ставит друга в ~/jarvis_RUS/.jarvis — не фиксированный C:\\Jarvis."""
+    env = os.environ.get("JARVIS_HOME")
+    if env:
+        return Path(env).expanduser().resolve()
+    try:
+        from agent.config.settings import Settings
+        wd = getattr(Settings(), "workdir", "") or ""
+        if wd:
+            p = Path(wd).expanduser().resolve()
+            if (p.parent / "models.toml").exists():
+                return p.parent
+    except Exception:
+        pass
+    return Path(r"C:\Jarvis\home\.jarvis").resolve()
+
+
 def _models_toml_path() -> str:
-    # единственный источник канала 1: C:\Jarvis\home\.jarvis\models.toml (тот же, что у главного агента)
-    return os.path.join(os.path.dirname(os.path.dirname(__file__)), "models.toml")
+    # единственный источник канала 1 — models.toml относительно JARVIS_HOME (не фиксированный путь)
+    return str(_jarvis_home() / "models.toml")
 
 
 def _read_gigachat_creds():

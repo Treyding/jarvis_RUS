@@ -234,9 +234,27 @@ def check_daily_limit(quiet: bool = False) -> tuple:
 
 
 # ── call_llm: GigaChat (рутина). --deep → DeepSeek (только при явном --deep) ──
+def _jarvis_home() -> Path:
+    """Корень конфигов: env JARVIS_HOME → Settings.workdir.parent → жёсткий путь последним.
+    Установщик (этап 11) ставит друга в ~/jarvis_RUS/.jarvis — не фиксированный C:\\Jarvis."""
+    env = os.environ.get("JARVIS_HOME")
+    if env:
+        return Path(env).expanduser().resolve()
+    try:
+        from agent.config.settings import Settings
+        wd = getattr(Settings(), "workdir", "") or ""
+        if wd:
+            p = Path(wd).expanduser().resolve()
+            if (p.parent / "models.toml").exists():
+                return p.parent
+    except Exception:
+        pass
+    return Path(r"C:\Jarvis\home\.jarvis").resolve()
+
+
 def _models_toml_path() -> str:
-    # единственный источник канала 1: C:\Jarvis\home\.jarvis\models.toml (тот же, что у главного агента)
-    return os.path.join(os.path.dirname(os.path.dirname(__file__)), "models.toml")
+    # единственный источник канала 1 — models.toml относительно JARVIS_HOME (не фиксированный путь)
+    return str(_jarvis_home() / "models.toml")
 
 
 def _read_gigachat_creds():

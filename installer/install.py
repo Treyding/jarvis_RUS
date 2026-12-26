@@ -7,7 +7,8 @@
 - канал 1 (рутина) = GigaChat Cloud.ru из models.toml [llm.custom_models."GigaChat/GigaChat-4-708B-A41"];
 - канал 2 (--deep) = Yandex Studio / DeepSeek — только плейсхолдер в settings.toml, в оркестратор НЕ подключаем;
 - секреты пользователя (ключи друга) НИКОГДА не выводятся целиком (маска sk-***last4) и не пишутся в логи;
-- наши ключи/история этапов/прод-базы/PLAN_MEMORY.NEW не копируются — только чистые шаблоны.
+- изоляция окружения: JARVIS_HOME (по умолч. ~/jarvis_RUS/.jarvis) — весь код читает конфиг относительно него,
+  НЕ фиксированный C:\Jarvis (дефект: установки в разных папках подхватывали чужие ключи).
 
 Запуск:  python install.py   (из папки installer/)
 Выход:   0 = всё ок / 1 = проверки не прошли / 2 = venv/зависимости / 3 = копирование / 4 = конфиг /
@@ -23,11 +24,11 @@ import subprocess
 import json
 from pathlib import Path
 
-# ── пути ──────────────────────────────────────────────────────────────────────
+# ── пути (JARVIS_HOME изолирует окружение; дефолт ~/jarvis_RUS/.jarvis) ──────
 HERE = Path(__file__).resolve().parent          # installer/
 REPO = HERE.parent                              # корень репозитория (jarvis_RUS)
-DEST = Path.home() / "jarvis_RUS"               # новая папка пользователя: ~/jarvis_RUS
-HOME_DOT = DEST / ".jarvis"                     # ~/jarvis_RUS/.jarvis
+DEST = Path(os.environ.get("JARVIS_HOME", Path.home() / "jarvis_RUS" / ".jarvis")).resolve()  # фаза 11: изолированный корень
+# (для «нашей» машины жёсткий C:\Jarvis\home\.jarvis — только последним в jarvis_paths._FALLBACK; установщик ставит DEST)
 WORKSPACE = DEST / "workspace"                  # ~/jarvis_RUS/workspace
 LOGS = HOME_DOT / "logs"                        # ~/jarvis_RUS/.jarvis/logs
 TEMPLATES = HERE / "templates"                  # installer/templates (оркестратор с правкой 9f и пр.)
