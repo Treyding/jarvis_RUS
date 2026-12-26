@@ -40,9 +40,9 @@ class WindowDirector:
 
     def __init__(self, settings: Any, backend: Any | None = None) -> None:
         self._backend = backend or Win32Backend()
-        self.mode = str(getattr(settings, "window_follow", "show") or "show").lower()
+        self.mode = str(getattr(settings, "window_follow", "off") or "off").lower()
         if self.mode not in ("off", "show", "focus"):
-            self.mode = "show"
+            self.mode = "off"
         self.hold_ms = _int_setting(settings, "window_follow_hold_ms", 1200, minimum=0)
         self.dir_throttle_s = _int_setting(
             settings, "window_follow_dir_throttle_s", 60, minimum=0
