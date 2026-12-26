@@ -101,6 +101,14 @@ def save_queue(data) -> bool:
 def enqueue(prompt_text: str, status: str = "pending") -> tuple:
     data = load_queue()
     items, warns = validate_queue(data.get("items", []))
+    # 9e: гейт суточного лимита ДО записи — при превышении не писать в очередь (отказ)
+    try:
+        lim_ok, _rub, _tok = check_daily_limit(quiet=True)
+    except Exception:
+        lim_ok, _rub, _tok = True, 0.0, 0
+    if not lim_ok:
+        warns.append("лимит 50р/100k превышен — enqueue отказал (не пишем в очередь)")
+        return None, warns, False
     if status not in VALID_STATUS:
         status = "pending"
     item = {
